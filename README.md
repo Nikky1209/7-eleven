@@ -82,7 +82,9 @@ ERP.esc(text)     // escape text before putting it in innerHTML
 ## Publish with GitHub Pages
 
 Repo **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)`** → Save.
-After a minute the site is live at `https://<username>.github.io/<repo-name>/`.
+After a minute the site is live at **https://nikky1209.github.io/7-eleven/**.
+
+Repository: https://github.com/Nikky1209/7-eleven
 
 ## Tests
 

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>West Jones ERP</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-module="home">
+  <header id="app-nav"></header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>7-Eleven West Jones Residences ERP</h1>
+        <p class="muted" id="store-line"></p>
+      </div>
+    </div>
+
+    <div class="grid" id="stats"></div>
+
+    <h2 style="margin-top:28px">Modules</h2>
+    <div class="grid" id="modules"></div>
+
+    <div class="card" style="margin-top:28px">
+      <h2>Project documents</h2>
+      <ul>
+        <li><a href="docs/00-overall-imrad.md">Overall IMRAD</a>: store problems and how the six modules address them</li>
+        <li><a href="docs/modules/hr/hr-imrad.md">HR IMRAD</a> (Samson Group)</li>
+      </ul>
+    </div>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script src="assets/js/store.js"></script>
+  <script src="data/shared.seed.js"></script>
+  <script src="data/hr.seed.js"></script>
+  <script src="assets/js/nav.js"></script>
+  <script>
+    (function () {
+      const store = ERP.get('shared.store', {});
+      document.getElementById('store-line').textContent = store.address + ' · Open ' + store.hours;
+
+      const today = ERP.isoDate();
+      const emps = ERP.get('hr.employees', []).filter((e) => e.status === 'Active');
+      const onToday = ERP.get('hr.schedule', []).filter((s) => s.date === today);
+      const runs = ERP.get('hr.payrollRuns', []);
+      const last = runs[runs.length - 1];
+      const stats = [
+        ['Active employees', emps.length],
+        ['Scheduled today', onToday.length + ' crew'],
+        ['Products listed', ERP.get('shared.products', []).length],
+        ['Last payroll (net)', last ? ERP.peso(last.totals.net) : 'None yet']
+      ];
+      document.getElementById('stats').innerHTML = stats.map((s) =>
+        '<div class="card"><div class="muted small">' + ERP.esc(s[0]) + '</div><div class="stat">' + ERP.esc(s[1]) + '</div></div>').join('');
+
+      const blurbs = {
+        hr: 'Employees, shift roster, attendance and payroll.',
+        manufacturing: 'In-store food prep, recipes, batches and wastage.',
+        sales: 'POS, payment methods, daily sales.',
+        finance: 'Cash count, expenses, payroll costs, P&L.',
+        procurement: 'Reorder points, deliveries, receiving.',
+        bi: 'Dashboards across all modules.'
+      };
+      document.getElementById('modules').innerHTML = ERP_MODULES.map((m) =>
+        '<a class="card module-card" href="modules/' + m.id + '/index.html"><h3>' + m.name + '</h3><p class="small muted">' + m.group + '</p><p class="small">' + blurbs[m.id] + '</p>' +
+        (m.id === 'hr' ? '<span class="badge ok">Working</span>' : '<span class="badge warn">Starter page</span>') + '</a>').join('');
+    })();
+  </script>
+</body>
+</html>

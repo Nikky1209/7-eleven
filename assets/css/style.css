@@ -1,0 +1,106 @@
+/* Shared styles for all modules. Add module-only styles in your module folder. */
+:root {
+  --orange: #f58220;
+  --green: #008061;
+  --red: #e5322d;
+  --ink: #1f2933;
+  --muted: #627080;
+  --line: #e3e7ec;
+  --bg: #f5f7f9;
+  --card: #ffffff;
+  --ok-bg: #e5f4ef;
+  --warn-bg: #fff3e0;
+  --bad-bg: #fdeceb;
+  --radius: 10px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 24px 16px 40px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 0 0 12px; }
+h3 { font-size: 1rem; margin: 0 0 8px; }
+p { line-height: 1.5; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+a { color: var(--green); }
+
+/* ---------- header / nav ---------- */
+.app-nav { background: #fff; border-bottom: 4px solid var(--orange); display: flex; align-items: center; gap: 16px; padding: 10px 16px; flex-wrap: wrap; position: relative; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.brand small { display: block; color: var(--muted); font-size: .75rem; }
+.brand-mark { display: flex; flex-direction: column; width: 28px; height: 28px; border-radius: 6px; overflow: hidden; }
+.brand-mark i { flex: 1; }
+.brand-mark i:nth-child(1) { background: var(--orange); }
+.brand-mark i:nth-child(2) { background: var(--green); }
+.brand-mark i:nth-child(3) { background: var(--red); }
+.app-nav nav { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+.app-nav nav a { text-decoration: none; color: var(--ink); padding: 8px 12px; border-radius: 8px; font-weight: 500; }
+.app-nav nav a:hover { background: var(--bg); }
+.app-nav nav a.active { background: var(--green); color: #fff; }
+.nav-toggle { display: none; margin-left: auto; font-size: 1.3rem; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+@media (max-width: 760px) {
+  .nav-toggle { display: block; }
+  .app-nav nav { display: none; width: 100%; flex-direction: column; margin: 0; }
+  .app-nav.open nav { display: flex; }
+}
+
+.app-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line); background: #fff; }
+
+/* ---------- layout ---------- */
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.card + .card { margin-top: 16px; }
+.grid .card + .card { margin-top: 0; }
+.stat { font-size: 1.6rem; font-weight: 700; }
+.module-card { text-decoration: none; color: inherit; border-top: 4px solid var(--orange); display: block; }
+.module-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+.row > * { flex: 0 1 auto; }
+
+/* ---------- tabs ---------- */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; overflow-x: auto; }
+.tabs button { background: none; border: none; padding: 10px 14px; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+.tabs button.active { color: var(--green); border-bottom-color: var(--green); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ---------- forms ---------- */
+label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; font-weight: 600; color: var(--muted); }
+input, select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); min-width: 0; }
+input:focus, select:focus { outline: 2px solid var(--orange); outline-offset: 0; }
+.form-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); align-items: end; }
+.btn { font: inherit; font-weight: 600; border: none; border-radius: 8px; padding: 9px 14px; cursor: pointer; background: var(--green); color: #fff; }
+.btn:hover { filter: brightness(1.08); }
+.btn-orange { background: var(--orange); }
+.btn-danger { background: var(--red); }
+.btn-ghost { background: none; color: var(--ink); border: 1px solid var(--line); }
+.btn-sm { padding: 5px 10px; font-size: .85rem; }
+
+/* ---------- tables ---------- */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #fff; font-size: .9rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { background: var(--bg); font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tfoot td { font-weight: 700; background: var(--bg); }
+
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 600; background: var(--bg); }
+.badge.ok { background: var(--ok-bg); color: var(--green); }
+.badge.warn { background: var(--warn-bg); color: #a35400; }
+.badge.bad { background: var(--bad-bg); color: var(--red); }
+.notice { padding: 10px 12px; border-radius: 8px; background: var(--warn-bg); font-size: .9rem; margin-bottom: 12px; }
+.notice.info { background: var(--ok-bg); }
+
+/* ---------- dialog (payslip) ---------- */
+dialog { border: none; border-radius: var(--radius); padding: 0; width: min(520px, calc(100vw - 32px)); }
+dialog::backdrop { background: rgba(0,0,0,.4); }
+.dialog-body { padding: 20px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); }
+
+@media print {
+  .app-nav, .app-footer, .no-print, .tabs { display: none !important; }
+  body { background: #fff; }
+}

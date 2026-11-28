@@ -1,0 +1,13 @@
+/* HR-only styles */
+.roster td, .roster th { text-align: center; }
+.roster td:first-child, .roster th:first-child { text-align: left; }
+.roster select { padding: 4px 6px; font-weight: 600; }
+.roster select[data-v="M"] { background: #fff3e0; }
+.roster select[data-v="A"] { background: #e5f4ef; }
+.roster select[data-v="N"] { background: #e8ebf7; }
+.roster .coverage td { font-size: .8rem; }
+.roster th.holiday { color: var(--red); }
+
+.payslip h3 { margin-top: 16px; }
+.payslip table td { white-space: normal; }
+.payslip .total td { font-weight: 700; border-top: 2px solid var(--ink); }

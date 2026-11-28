@@ -1,0 +1,171 @@
+# Human Resources Module of a Prototype ERP for 7-Eleven West Jones Residences
+
+**Module 1: HR (IMRAD)** · Samson Group
+
+| | |
+|---|---|
+| **Subject store** | 7-Eleven West Jones Residences, Sambag II, Cebu City |
+| **Related doc** | [Overall IMRAD](../../00-overall-imrad.md) |
+| **Status** | Draft v0.1, 28 Nov 2026 |
+
+> Evidence tags are the same as the overall doc: **[S]** sourced, **[I]** inferred, **[V]** to verify on site.
+> Labor-law rates marked **(check)** are from general knowledge of PH law and must be checked against the current DOLE / SSS / PhilHealth / Pag-IBIG tables before coding them.
+
+---
+
+## Abstract
+
+A 24-hour convenience store depends on a small crew covering three shifts every day of the year. For the West Jones Residences branch, the HR burden includes building rosters that match customer peaks, tracking attendance and tardiness, computing payroll under the new Central Visayas minimum wage of ₱582/day with night-shift and holiday premiums, managing government contributions, onboarding a high-turnover crew, and keeping staff safe on night shifts. This module proposes an HR system covering employee records, shift scheduling, attendance, payroll, leave, and training, and feeding labor data to the Finance and BI modules.
+
+---
+
+## 1. Introduction
+
+### 1.1 Background
+
+Philippine 7-Eleven stores operate 24/7. In a franchised store, the franchisee hires and pays its own crew while PSC sets operating standards and supplies the store [R4, R8 in the overall doc]. In Cebu City, wage rules changed recently: Wage Order ROVII-27 raised the Class A daily minimum to **₱582**, effective **14 October 2026** **[S]** [H1].
+
+### 1.2 Problem statement
+
+Store-level HR work such as rosters, time records and payroll computation is commonly done on paper, in group chats, or in spreadsheets **[I]**. This leads to scheduling gaps, payroll errors, late detection of tardiness and absences, and no clear view of labor cost against sales.
+
+### 1.3 Objectives
+
+1. Identify the HR problems of the West Jones branch.
+2. Design an HR module that solves them inside the class ERP.
+3. Define the data the HR module shares with the other five modules.
+
+### 1.4 Scope
+
+**In scope:** employee master records, positions, shift scheduling, attendance (time-in/out), leave, payroll computation and payslips, government contributions, training and certification tracking, offboarding.
+**Out of scope:** actual bank payroll transfer, real biometric hardware (simulated), filing with government agencies.
+
+---
+
+## 2. Methods
+
+### 2.1 Desk research (done)
+
+Same search as the overall doc, plus wage orders for Region VII and general PH labor rules (Labor Code, 13th-month pay, government contributions).
+
+### 2.2 Planned field work (to do)
+
+**Interview: store manager / supervisor (15–20 min)**
+1. How many crew and supervisors work here? How many per shift?
+2. What are the shift times? How are rosters made and shared now?
+3. How is attendance recorded (logbook, biometric, app)?
+4. Who computes payroll and how long does it take? How often are there errors?
+5. How many crew left in the last 6 months? Why?
+6. How long does it take to train a new crew member? What training is required?
+7. What happens when someone is absent on a night shift?
+8. What were the staffing problems during Typhoon Tino or heavy rain?
+
+**Interview: 3–5 crew (10 min each)**
+1. How do you find out your schedule? How far in advance?
+2. Have you had a payslip error? What was it?
+3. How do you file leave or swap shifts?
+4. What would make the job easier?
+
+**Ethics:** get consent, do not record names, and keep notes anonymous (e.g., "Crew A").
+
+---
+
+## 3. Results
+
+### 3.1 HR problems found
+
+| # | Problem | Evidence | Effect on the store |
+|---|---|---|---|
+| H-P1 | **Minimum wage increase** to ₱582/day in Cebu City | **[S]** [H1] | Higher payroll cost; payroll rates must be updated correctly from 14 Oct 2026 |
+| H-P2 | **24/7 shift coverage** with a small crew | **[I]** | Under-staffing at peaks (long queues) or over-staffing at slow hours (wasted labor cost) |
+| H-P3 | **Absences and tardiness** hard to track and cover, especially at night | **[I] [V]** | Night shift may run with one person; service and security suffer |
+| H-P4 | **Complex pay computation**: night differential, overtime, rest days, holidays, 13th-month | **[I]** | Manual errors, underpayment complaints, compliance risk |
+| H-P5 | **High crew turnover** and short-term contracts common in PH retail | **[I]** [H2] | Repeated hiring and training; knowledge lost |
+| H-P6 | **Training load**: POS, food prep and safety, cash handling, customer service | **[I]** | New crew make cash and food-safety errors |
+| H-P7 | **Night-shift safety** and robbery risk | **[S]** Cebu City store hold-up, Jul 2025 [H3]; **[I]** for this store | Crew safety; need for drills and two-person night shifts |
+| H-P8 | **Disaster disruption**: staff unable to report during floods | **[S]** Typhoon Tino flooded over half of Cebu City barangays, Nov 2025 [H4] | Store short-staffed when the community needs it |
+| H-P9 | **No link between labor cost and sales** | **[I]** | Owner cannot see labor cost as % of sales per shift |
+| H-P10 | **Personal data on paper** (IDs, SSS numbers) | **[I]** | Data Privacy Act (RA 10173) risk |
+
+### 3.2 Pay rules the module must compute (check)
+
+| Item | Rule (general PH rules, verify before coding) |
+|---|---|
+| Basic daily rate | ₱582 (Class A, Region VII) [H1] → ₱72.75/hour for 8 hours |
+| Night-shift differential | +10% of hourly rate for work between 10:00 PM and 6:00 AM |
+| Overtime (ordinary day) | +25% of hourly rate |
+| Rest day / special non-working day | +30% |
+| Regular holiday | 200% of daily rate if worked |
+| 13th-month pay | Total basic salary in the year ÷ 12, paid by 24 Dec |
+| Service incentive leave | 5 days/year after one year of service |
+| SSS, PhilHealth, Pag-IBIG | Employee and employer shares per current contribution tables (store as editable settings, not hard-coded) |
+| Withholding tax | Per BIR table; minimum-wage earners are exempt |
+
+### 3.3 Example roster (illustrative only) **[I]**
+
+| Shift | Time | Suggested crew |
+|---|---|---|
+| Morning | 6:00 AM – 2:00 PM | 2–3 (breakfast and lunch rush) |
+| Afternoon | 2:00 PM – 10:00 PM | 2–3 (after-school / after-work rush) |
+| Night | 10:00 PM – 6:00 AM | 2 (safety; receiving deliveries) |
+
+Replace with real numbers after the interview.
+
+---
+
+## 4. Discussion
+
+### 4.1 Proposed HR module features
+
+| Feature | What it does | Solves |
+|---|---|---|
+| **Employee records** | Profile, position, employment type, date hired, government IDs (encrypted / role-restricted), emergency contact | H-P5, H-P10 |
+| **Shift scheduling** | Weekly roster builder; minimum staff per shift rule (e.g., ≥2 at night); shift swap requests with supervisor approval; roster visible to crew | H-P2, H-P3, H-P7 |
+| **Attendance** | Time-in/out (simulated biometric or PIN), auto-flag late, absent, undertime; supervisor alerts on no-shows | H-P3 |
+| **Leave management** | File and approve leave; leave balances; blocks approval if a shift would fall below minimum staff | H-P3 |
+| **Payroll** | Computes basic, night diff, OT, holiday pay, deductions and 13th-month from attendance; generates payslips; wage rates and contribution tables are editable settings | H-P1, H-P4 |
+| **Training tracker** | Onboarding checklist (POS, food safety, cash handling, robbery and fire drill); certification expiry reminders | H-P6, H-P7 |
+| **Emergency staffing** | Mark a day as weather/disaster event; quick contact list; record who can report | H-P8 |
+| **Offboarding & turnover report** | Exit reason, clearance, turnover rate per month | H-P5 |
+| **Roles and access** | Admin / Manager / Supervisor / Crew; crew see only their own data | H-P10 |
+
+### 4.2 Integration with other modules
+
+| HR sends | To | Used for |
+|---|---|---|
+| Payroll totals per period | **Finance** | Expense recording, labor cost |
+| Staff on duty per hour, labor cost per shift | **BI** | Labor cost % of sales, peak hour vs. staff dashboard |
+| Employee / user list and roles | **All modules** | Login and who did what (e.g., cashier on a sale) |
+| Crew assigned to food prep | **Manufacturing** | Who prepared each batch |
+
+| HR receives | From | Used for |
+|---|---|---|
+| Sales per hour | **Sales / BI** | Suggest staff levels for each shift |
+| Cash shortages per cashier/shift | **Finance** | Incident records (handled fairly, with due process) |
+
+### 4.3 Suggested data entities
+
+`Employee`, `Position`, `Shift`, `ShiftAssignment`, `Attendance`, `LeaveRequest`, `PayrollPeriod`, `Payslip`, `Deduction`, `Training`, `EmployeeTraining`, `User` / `Role`.
+
+### 4.4 Limitations
+
+- Store-specific HR facts (headcount, shifts, turnover, current tools) are not public and need the interview.
+- Government contribution rates change; keep them as settings and check the official tables.
+- Prototype only: no real biometric devices or bank transfers.
+
+### 4.5 Next steps for Samson Group
+
+1. Do the interviews in 2.2 and update the tags in 3.1.
+2. Confirm current SSS, PhilHealth and Pag-IBIG tables and holiday rules.
+3. Agree the shared `Employee` / `User` table with the other groups.
+4. Build in this order: Employee records → Scheduling → Attendance → Payroll → Leave → Training.
+
+---
+
+## References
+
+- **[H1]** Daily Tribune. (2026, Oct 14). *Central Visayas wage hike takes effect — DOLE.* https://tribune.net.ph/2026/10/14/central-visayas-wage-hike-takes-effect-dole
+- **[H2]** Daily Tribune. (2025, Apr 30). *Contractualization still hounds workforce.* https://tribune.net.ph/2025/04/30/contractualization-still-hounds-workforce *(headline only; not read in full)*
+- **[H3]** GMA Regional TV. (2025, Jul 17). *Rider seeking cash-in services robs store in Talamban, Cebu City.* https://www.gmanetwork.com/regionaltv/news/109169/rider-seeking-cash-in-services-robs-store-in-talamban-cebu-city/story
+- **[H4]** SunStar Cebu. (2025, Nov 4). *Half of Cebu City submerged as 'Tino' triggers massive floods.* https://www.sunstar.com.ph/cebu/half-of-cebu-city-submerged-as-tino-triggers-massive-floods
+- Labor Code of the Philippines (PD 442), PD 851 (13th-month pay), RA 10173 (Data Privacy Act). *(general references; check current text)*

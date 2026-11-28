@@ -43,8 +43,10 @@
   const footer = document.getElementById('app-footer');
   if (footer) {
     footer.className = 'app-footer';
+    const store = ERP.get('shared.store', {});
     footer.innerHTML =
-      '<span>Class prototype. Not affiliated with Philippine Seven Corp. Data is saved only in this browser.</span>' +
+      '<span><strong>' + ERP.esc(store.name || '') + '</strong> · ' + ERP.esc(store.address || '') + '<br>' +
+      'Class prototype. Not affiliated with Philippine Seven Corp. Data is saved only in this browser.</span>' +
       '<button class="btn btn-ghost btn-sm" id="reset-data">Reset demo data</button>';
     footer.querySelector('#reset-data').addEventListener('click', () => {
       if (window.confirm('Delete all data saved in this browser and load the sample data again?')) {

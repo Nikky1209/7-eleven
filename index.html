@@ -5,34 +5,116 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>West Jones ERP</title>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/home.css">
 </head>
 <body data-module="home">
   <header id="app-nav"></header>
 
-  <section class="hero">
-    <div class="hero-inner">
-      <div>
-        <h1>7-Eleven West Jones Residences ERP</h1>
-        <p id="store-line"></p>
+  <!-- ===== Promo-style carousel ===== -->
+  <section class="carousel" aria-label="Highlights">
+    <div class="slides" id="slides">
+      <div class="slide s1">
+        <div class="slide-inner">
+          <div>
+            <span class="eyebrow">📍 Sambag II, Cebu City</span>
+            <h1>7-Eleven <span class="hl">West Jones</span><br>Store ERP</h1>
+            <p>One system for the whole store: people, food prep, sales, money, stock and reports. Built for a store that never closes.</p>
+            <div class="cta-row">
+              <a class="btn btn-white btn-lg" href="modules/hr/index.html">Open HR module</a>
+              <a class="btn btn-outline btn-lg" href="#modules">See all modules</a>
+            </div>
+          </div>
+          <div class="promo-card">
+            <div class="label">Open 24/7 Every Day</div>
+            <div class="shift-chips">
+              <span class="m">Morning<small>6 AM – 2 PM</small></span>
+              <span class="a">Afternoon<small>2 – 10 PM</small></span>
+              <span class="n">Night<small>10 PM – 6 AM</small></span>
+            </div>
+            <ul><li>Roster warns when a shift is short</li><li>Attendance feeds payroll directly</li></ul>
+          </div>
+        </div>
       </div>
-      <span class="pill">Open 24/7 Every Day</span>
+      <div class="slide s2">
+        <div class="slide-inner">
+          <div>
+            <span class="eyebrow">New wage order · Region VII</span>
+            <h1>Payroll ready for the <span class="hl">₱582</span> minimum wage</h1>
+            <p>Night differential, overtime, holiday pay and SSS, PhilHealth and Pag-IBIG deductions, computed from actual time records.</p>
+            <div class="cta-row"><a class="btn btn-white btn-lg" href="modules/hr/index.html">Run payroll</a></div>
+          </div>
+          <div class="promo-card">
+            <div class="label">Cebu City daily minimum</div>
+            <div class="big">₱582<small> /day</small></div>
+            <ul><li>Effective 14 October 2026</li><li>Below-minimum rates are flagged</li></ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide s3">
+        <div class="slide-inner">
+          <div>
+            <span class="eyebrow">6 groups · 1 system</span>
+            <h1>Data entered once, <span class="hl">used everywhere</span></h1>
+            <p>HR payroll becomes a Finance expense. Sales update stock in Procurement. Everything shows up in BI.</p>
+            <div class="cta-row"><a class="btn btn-white btn-lg" href="#how">How it connects</a></div>
+          </div>
+          <div class="promo-card">
+            <div class="label">Shared store data</div>
+            <div class="flow" style="justify-content:flex-start">
+              <span>HR</span><i>→</i><span>Finance</span><i>→</i><span>BI</span>
+            </div>
+            <ul><li>Shared employee list</li><li>Shared product list</li></ul>
+          </div>
+        </div>
+      </div>
     </div>
+    <button class="car-btn car-prev" aria-label="Previous slide">‹</button>
+    <button class="car-btn car-next" aria-label="Next slide">›</button>
+    <div class="dots" id="dots"></div>
   </section>
 
+  <div class="strip"><div class="strip-inner"><span>24/7 operations</span><span>Real-time roster</span><span>Automatic payroll</span><span>One shared database</span></div></div>
+
   <main>
+    <!-- ===== Quick stats ===== -->
+    <div class="grid stats" id="stats"></div>
 
-    <div class="grid" id="stats"></div>
+    <!-- ===== Modules ===== -->
+    <h2 class="section-title" id="modules">Our Modules</h2>
+    <p class="section-sub">Six connected modules, each built by one group, sharing one set of store data.</p>
+    <div class="mod-grid" id="mod-grid"></div>
 
-    <h2 class="section-title">Our Modules</h2>
-    <p class="section-sub">Six connected modules, one for each group, sharing one set of store data.</p>
-    <div class="grid" id="modules"></div>
+    <!-- ===== How it connects ===== -->
+    <h2 class="section-title" id="how">Why an ERP?</h2>
+    <p class="section-sub">The store's records stop living in separate notebooks and spreadsheets.</p>
+    <div class="feat-grid">
+      <div class="card feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h3>Built for 24/7</h3>
+        <p class="small muted">Three shifts a day, every day. Rosters, attendance and night pay handled in one place.</p>
+      </div>
+      <div class="card feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
+        <h3>Enter once, use everywhere</h3>
+        <div class="flow"><span>Sales</span><i>→</i><span>Procurement</span><i>→</i><span>BI</span></div>
+      </div>
+      <div class="card feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 16V9M11 16V5M16 16v-6M21 16v-3"/></svg></div>
+        <h3>Decide with data</h3>
+        <p class="small muted">See labor cost against sales, wastage, and how rain or outages affect the store.</p>
+      </div>
+    </div>
 
-    <div class="card" style="margin-top:28px">
-      <h2>Project documents</h2>
-      <ul>
-        <li><a href="docs/00-overall-imrad.md">Overall IMRAD</a>: store problems and how the six modules address them</li>
-        <li><a href="docs/modules/hr/hr-imrad.md">HR IMRAD</a> (Samson Group)</li>
-      </ul>
+    <!-- ===== Docs band ===== -->
+    <div class="docs-band">
+      <div>
+        <h2>Project documents</h2>
+        <p>Read the research behind the system in IMRAD format.</p>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-white" href="docs/00-overall-imrad.md">Overall IMRAD</a>
+        <a class="btn btn-outline" href="docs/modules/hr/hr-imrad.md">HR IMRAD</a>
+      </div>
     </div>
   </main>
 
@@ -44,34 +126,83 @@
   <script src="assets/js/nav.js"></script>
   <script>
     (function () {
-      const store = ERP.get('shared.store', {});
-      document.getElementById('store-line').textContent = store.address;
+      const esc = ERP.esc;
+      const ICON = {
+        users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+        chef: '<path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 9.18 0A4 4 0 0 1 18 13.87V21H6z"/><path d="M6 17h12"/>',
+        cart: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
+        wallet: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h2M2 9h20"/>',
+        truck: '<path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+        chart: '<path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/>',
+        clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>',
+        peso: '<path d="M7 21V3h6a5 5 0 0 1 0 10H7M4 7h14M4 10h14"/>'
+      };
+      const svg = (n) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICON[n] + '</svg>';
 
-      const today = ERP.isoDate();
+      /* ---- carousel ---- */
+      const slides = document.getElementById('slides');
+      const n = slides.children.length;
+      const dots = document.getElementById('dots');
+      let i = 0, timer;
+      dots.innerHTML = Array.from({ length: n }, (_, k) => '<button aria-label="Slide ' + (k + 1) + '"></button>').join('');
+      function go(k) {
+        i = (k + n) % n;
+        slides.style.transform = 'translateX(' + (-100 * i) + '%)';
+        Array.from(dots.children).forEach((d, j) => d.classList.toggle('on', j === i));
+      }
+      function auto() { clearInterval(timer); timer = setInterval(() => go(i + 1), 6000); }
+      document.querySelector('.car-prev').onclick = () => { go(i - 1); auto(); };
+      document.querySelector('.car-next').onclick = () => { go(i + 1); auto(); };
+      Array.from(dots.children).forEach((d, j) => { d.onclick = () => { go(j); auto(); }; });
+      go(0); auto();
+
+      /* ---- stats from shared data ---- */
+      const now = new Date();
+      const today = ERP.isoDate(now);
+      const h = now.getHours();
+      const shift = h >= 6 && h < 14 ? 'M' : h >= 14 && h < 22 ? 'A' : 'N';
+      const shiftDate = h < 6 ? ERP.addDays(today, -1) : today;
+      const shiftName = { M: 'morning', A: 'afternoon', N: 'night' }[shift];
       const emps = ERP.get('hr.employees', []).filter((e) => e.status === 'Active');
-      const onToday = ERP.get('hr.schedule', []).filter((s) => s.date === today);
+      const sched = ERP.get('hr.schedule', []).filter((s) => emps.some((e) => e.id === s.employeeId));
+      const onDuty = sched.filter((s) => s.date === shiftDate && s.shift === shift).length;
+      const min = (ERP.get('hr.settings', {}).minShiftStaff) || { M: 2, A: 2, N: 2 };
+      const dow = (now.getDay() + 6) % 7;
+      const monday = ERP.addDays(today, -dow);
+      let short = 0;
+      for (let d = 0; d < 7; d++) {
+        const date = ERP.addDays(monday, d);
+        ['M', 'A', 'N'].forEach((c) => { if (sched.filter((s) => s.date === date && s.shift === c).length < (min[c] || 0)) short++; });
+      }
       const runs = ERP.get('hr.payrollRuns', []);
       const last = runs[runs.length - 1];
       const stats = [
-        ['Active employees', emps.length],
-        ['Scheduled today', onToday.length + ' crew'],
-        ['Products listed', ERP.get('shared.products', []).length],
-        ['Last payroll (net)', last ? ERP.peso(last.totals.net) : 'None yet']
+        ['users', 'g', 'Active employees', emps.length],
+        ['clock', 'o', 'On duty now (' + shiftName + ')', onDuty + ' crew'],
+        ['alert', 'r', 'Short shifts this week', short],
+        ['peso', 'd', 'Last payroll (net)', last ? ERP.peso(last.totals.net) : 'None yet']
       ];
       document.getElementById('stats').innerHTML = stats.map((s) =>
-        '<div class="card"><div class="muted small">' + ERP.esc(s[0]) + '</div><div class="stat">' + ERP.esc(s[1]) + '</div></div>').join('');
+        '<div class="card stat-card"><div class="stat-ico ' + s[1] + '">' + svg(s[0]) + '</div><div><div class="muted small">' + esc(s[2]) + '</div><div class="stat">' + esc(s[3]) + '</div></div></div>').join('');
 
-      const blurbs = {
-        hr: 'Employees, shift roster, attendance and payroll.',
-        manufacturing: 'In-store food prep, recipes, batches and wastage.',
-        sales: 'POS, payment methods, daily sales.',
-        finance: 'Cash count, expenses, payroll costs, P&L.',
-        procurement: 'Reorder points, deliveries, receiving.',
-        bi: 'Dashboards across all modules.'
+      /* ---- module cards ---- */
+      const info = {
+        hr: ['users', 'c-r', 'Employees, 24/7 shift roster, attendance and payroll at the ₱582 minimum wage.', true],
+        manufacturing: ['chef', 'c-o', 'In-store food prep: recipes, hourly production plan, batches, expiry and wastage.'],
+        sales: ['cart', 'c-g', 'Point of sale, cash / e-wallet / card payments, promos and sales by hour.'],
+        finance: ['wallet', 'c-r', 'Shift cash count, expenses, payroll costs, franchise share and profit & loss.'],
+        procurement: ['truck', 'c-o', 'Stock levels, reorder points, deliveries from the DC and receiving.'],
+        bi: ['chart', 'c-g', 'Dashboards: sales trends, labor cost %, wastage and peak hours vs staff.']
       };
-      document.getElementById('modules').innerHTML = ERP_MODULES.map((m) =>
-        '<a class="card module-card" href="modules/' + m.id + '/index.html"><h3>' + m.name + '</h3><p class="small muted">' + m.group + '</p><p class="small">' + blurbs[m.id] + '</p>' +
-        (m.id === 'hr' ? '<span class="badge ok">Working</span>' : '<span class="badge warn">Starter page</span>') + '</a>').join('');
+      document.getElementById('mod-grid').innerHTML = ERP_MODULES.map((m, k) => {
+        const x = info[m.id];
+        return '<a class="mod ' + x[1] + '" href="modules/' + m.id + '/index.html">' +
+          '<div class="mod-top">' + svg(x[0]) + '<span class="num">0' + (k + 1) + '</span></div>' +
+          '<div class="mod-body"><h3>' + esc(m.name === 'BI' ? 'Business Intelligence' : m.name === 'HR' ? 'Human Resources' : m.name) + '</h3>' +
+          '<span class="grp">' + esc(m.group) + '</span><p>' + esc(x[2]) + '</p>' +
+          '<div class="mod-foot">' + (x[3] ? '<span class="badge ok">Working</span>' : '<span class="badge warn">Starter page</span>') + '<span class="go">Open →</span></div></div></a>';
+      }).join('');
     })();
   </script>
 </body>

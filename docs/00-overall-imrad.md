@@ -51,11 +51,57 @@ A franchised 7-Eleven store must hit PSC standards while controlling its own lab
 2. Design a prototype ERP made of six integrated modules, each owned by one group.
 3. Show how each module, and the data shared between them, addresses the problems found.
 
-### 1.4 Scope and limitations
+### 1.4 Rationale
 
-- This is an **academic prototype**. It does not connect to PSC's real POS, CLiQQ, or supply systems; those are simulated.
-- The ERP covers **one store** (with room to add more stores later).
-- Store-specific facts are limited by what is public; see the evidence tags.
+**Why this system is needed (what problem it solves).** The West Jones branch runs 24 hours a day with a small crew, perishable food and a lot of cash, while costs are rising and same-store sales across 7-Eleven Philippines are falling (see 3.1). Today the operator's store-level records (crew schedules, time records, payroll, stock counts, wastage, cash reports, sales summaries) are likely kept in separate paper forms or spreadsheets **[I]**. Because these records are not connected:
+
+- the operator cannot quickly see whether the store is making money each shift or each day;
+- errors in payroll, cash counts and stock counts are found late;
+- staffing is not matched to busy hours, so customers wait or labor cost is wasted;
+- food wastage and stock-outs are not tracked well enough to fix them;
+- the effect of rain, typhoons, power cuts and payment outages on sales cannot be measured.
+
+An ERP puts all of these records in one system, so data entered once by one module (e.g., attendance in HR, a sale in Sales) is used by the others (payroll cost in Finance, dashboards in BI). The goal is fewer manual errors, faster reports, and decisions based on data.
+
+**Who benefits:** the franchise operator and store manager (control and reports), shift supervisors (rosters, cash and stock checks), crew (correct pay, clear schedules), and customers (shorter queues, fewer stock-outs).
+
+### 1.5 Assignment
+
+**Where the system is assigned (deployed):** one store, **7-Eleven West Jones Residences**, Uytengsu St., Sambag II, Cebu City, operated as a franchise (by Merlion Retail Group, per the class brief) under Philippine Seven Corporation. Users are the store's operator/owner, store manager, shift supervisors and crew.
+
+**Who is assigned to each module:**
+
+| # | Module | Group | Main users at the store |
+|---|---|---|---|
+| 1 | Human Resources | Samson Group | Store manager, supervisors, crew (own records) |
+| 2 | Manufacturing | Pialan Group | Crew assigned to food prep |
+| 3 | Sales | Malingin Group | Cashiers, supervisors |
+| 4 | Finance | Montebon Group | Operator, store manager |
+| 5 | Procurement | Capuras Group | Store manager, receiving crew |
+| 6 | Business Intelligence | Galing-galing Group | Operator, store manager |
+
+### 1.6 Scope (system functionalities)
+
+The prototype is a web application (HTML, CSS, JavaScript) with six connected modules:
+
+| Module | Functionalities |
+|---|---|
+| **HR** | Employee records; 24/7 shift roster (Morning / Afternoon / Night) with minimum-staff warnings; time-in/time-out attendance with late, absent, overtime and night-hour tracking; payroll with the ₱582/day Cebu City minimum wage, night differential, overtime, holiday pay and SSS / PhilHealth / Pag-IBIG deductions; payslips; leave and training records |
+| **Manufacturing** | Recipes / bill of materials for in-store food; hourly production plan; batch and expiry tracking; wastage log |
+| **Sales** | Point-of-sale simulation; product list and prices; payment method tracking (cash, e-wallet, card) and failed-payment log; promos; sales by hour and product |
+| **Finance** | Cash count and reconciliation per shift; expense recording (electricity, rent, payroll from HR); franchise fee / revenue share; simple profit and loss |
+| **Procurement** | Stock levels and reorder points; purchase / delivery requests to the distribution center; receiving and discrepancy reports; disaster-ready stock list |
+| **BI** | Dashboards combining all modules: sales trends, labor cost as % of sales, wastage, peak hours vs. staff on duty, effect of weather or outages |
+| **Shared** | One menu for all modules; shared employee and product data; sample data and a reset button |
+
+### 1.7 Limitations
+
+- **Prototype only.** It is a class project for one store and is not used in real operations.
+- **No real integrations.** It does not connect to PSC's real POS, CLiQQ, card/e-wallet terminals, distribution center, biometric devices, banks, or government agencies (SSS, PhilHealth, Pag-IBIG, BIR). These are simulated.
+- **No server or central database.** Data is saved in each browser (localStorage), so it does not sync between computers and can be cleared. User accounts and security are basic.
+- **Simplified rules.** Payroll, tax and contribution rates are simplified and must be checked against current official tables before any real use.
+- **Limited research data.** Little is published about this specific branch. Most store-level problems are inferred **[I]** or still to be verified **[V]** through interviews (see 2.4). PSC figures are national or regional, not for this store.
+- **One branch.** Multi-store features (e.g., comparing branches) are out of scope.
 
 ---
 
@@ -145,9 +191,7 @@ The value of an ERP is the shared data. The main hand-offs to agree on as a clas
 
 ### 4.3 Limitations
 
-- Most store-level problems are **[I]** or **[V]**. The interview in 2.4 is needed to confirm them.
-- Figures from PSC are **national or regional** averages, not this store.
-- The prototype will not connect to real PSC systems.
+See [1.7 Limitations](#17-limitations). The biggest one for the results above: most store-level problems are **[I]** or **[V]** until the interview in 2.4 is done.
 
 ### 4.4 Recommendations / next steps
 

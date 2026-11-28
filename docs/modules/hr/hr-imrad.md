@@ -35,10 +35,57 @@ Store-level HR work such as rosters, time records and payroll computation is com
 2. Design an HR module that solves them inside the class ERP.
 3. Define the data the HR module shares with the other five modules.
 
-### 1.4 Scope
+### 1.4 Rationale
 
-**In scope:** employee master records, positions, shift scheduling, attendance (time-in/out), leave, payroll computation and payslips, government contributions, training and certification tracking, offboarding.
-**Out of scope:** actual bank payroll transfer, real biometric hardware (simulated), filing with government agencies.
+**Why the HR module is needed (what problem it solves).** People are the store's biggest controllable cost and its main risk. A 24/7 store needs crew on every shift, and every peso of payroll must follow the new ₱582/day minimum wage plus night-shift, overtime and holiday rules. When rosters live in group chats, time records in a logbook and payroll in a spreadsheet **[I]**:
+
+- shifts are left short (especially nights), or too many crew are on during slow hours;
+- late arrivals and absences are noticed late and are hard to cover;
+- payroll is slow to compute and prone to errors, which leads to under- or over-payment and complaints;
+- the operator cannot see labor cost against sales;
+- personal data (IDs, SSS numbers) sits on paper.
+
+The HR module puts employee records, the roster, attendance and payroll in one place. Attendance feeds payroll directly, so pay is computed from actual hours. Payroll totals feed Finance, and staffing data feeds BI.
+
+**Who benefits:** the store manager and supervisors (faster rosters and payroll, clear attendance), crew (correct pay, schedules they can see), and the operator (labor cost control and compliance with wage rules).
+
+### 1.5 Assignment
+
+**Where the module is assigned (deployed):** the HR function of **7-Eleven West Jones Residences**, Sambag II, Cebu City.
+
+**Developed by:** Samson Group (Module 1 of 6). See the [overall IMRAD](../../00-overall-imrad.md#15-assignment) for the other groups.
+
+**Users and roles:**
+
+| Role | What they do in the HR module |
+|---|---|
+| Operator / Admin | Sets pay settings, sees all records and payroll runs |
+| Store Manager | Manages employees, approves rosters, leave and payroll |
+| Shift Supervisor | Builds the roster, records and corrects attendance |
+| Crew | Views own schedule, attendance and payslip |
+
+### 1.6 Scope (system functionalities)
+
+| # | Functionality | Status in prototype |
+|---|---|---|
+| 1 | **Employee records**: add, edit and search employees; position, employment type, daily rate, date hired, status; warning if the rate is below ₱582 | Built |
+| 2 | **Shift roster**: weekly Morning / Afternoon / Night roster; staff count per shift with a warning when below the minimum (e.g., fewer than 2 at night); holidays marked | Built |
+| 3 | **Attendance**: record time in / time out, "clock in now"; auto-compute late minutes, hours worked, overtime and night hours, including shifts that cross midnight; absent count (scheduled but no record) | Built |
+| 4 | **Payroll**: compute pay for a period from attendance: basic pay, holiday premium, overtime, night differential, SSS / PhilHealth / Pag-IBIG deductions, net pay; payslip view and print; save payroll runs for Finance and BI | Built |
+| 5 | **Pay settings**: editable minimum wage, premiums, contribution rates and holiday list | Built |
+| 6 | **Leave management**: file and approve leave, leave balances | Planned |
+| 7 | **Training tracker**: onboarding checklist, food-safety, cash-handling and security drills | Planned |
+| 8 | **Offboarding and turnover report** | Planned |
+| 9 | **User roles and login** | Planned |
+
+### 1.7 Limitations
+
+- **Prototype only**, for one store; not used for real payroll.
+- **Simplified pay rules.** SSS, PhilHealth and Pag-IBIG are computed as simple percentages, not the official contribution tables. Withholding tax, 13th-month pay, unworked regular-holiday pay, and holiday-plus-rest-day combinations are not yet computed. All rates must be checked against current official tables.
+- **No real devices or agencies.** Biometric time clocks, bank payroll transfer, and filing with SSS, PhilHealth, Pag-IBIG and BIR are not included.
+- **Browser storage.** Data is saved in each browser (localStorage); it does not sync between computers and has no real login or encryption yet, so do not enter real personal data.
+- **8-hour shifts, no break deduction.** Unpaid meal breaks are not subtracted.
+- **Limited data about the actual store.** Headcount, shift times and turnover are assumptions until the interviews in 2.2 are done.
 
 ---
 
@@ -149,9 +196,7 @@ Replace with real numbers after the interview.
 
 ### 4.4 Limitations
 
-- Store-specific HR facts (headcount, shifts, turnover, current tools) are not public and need the interview.
-- Government contribution rates change; keep them as settings and check the official tables.
-- Prototype only: no real biometric devices or bank transfers.
+See [1.7 Limitations](#17-limitations).
 
 ### 4.5 Next steps for Samson Group
 

@@ -14,6 +14,9 @@
 (function () {
   const PREFIX = 'erp:';
   const seeds = {};
+  // Bump this when the seed data changes shape. Browsers with older demo data
+  // are reset once so every module gets the new sample data.
+  const DATA_VERSION = 2;
 
   function read(key) {
     try {
@@ -41,6 +44,12 @@
 
     /** Fill in any missing keys from the seeds. Safe to call many times. */
     init() {
+      if (read('_version') !== DATA_VERSION) {
+        Object.keys(localStorage).filter((k) => k.startsWith(PREFIX)).forEach((k) => localStorage.removeItem(k));
+        write('_version', DATA_VERSION);
+      }
+      // Seeds run in the order their files are loaded, so a later seed
+      // (e.g. manufacturing) can read data an earlier one (sales) just wrote.
       Object.keys(seeds).forEach((module) => {
         const data = typeof seeds[module] === 'function' ? seeds[module]() : seeds[module];
         Object.keys(data).forEach((k) => {
@@ -90,10 +99,46 @@
       ERP.init();
     },
 
+    /** Shift code for a time "HH:MM": M 6 AM-2 PM, A 2-10 PM, N 10 PM-6 AM. */
+    shiftOf(time) {
+      const h = Number(String(time).split(':')[0]);
+      return h >= 6 && h < 14 ? 'M' : h >= 14 && h < 22 ? 'A' : 'N';
+    },
+
+    /** The date a shift "belongs" to: 1 AM on the 5th is still the night shift of the 4th. */
+    shiftDate(date, time) {
+      return Number(String(time).split(':')[0]) < 6 ? ERP.addDays(date, -1) : date;
+    },
+
+    /** Current time as "HH:MM". */
+    nowTime(d) {
+      d = d || new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    },
+
+    /** Add up a list. ERP.sum(list, x => x.total) */
+    sum(list, fn) {
+      return Math.round((list || []).reduce((t, x) => t + (fn ? fn(x) : x), 0) * 100) / 100;
+    },
+
+    /** Small repeatable random numbers for seed files (same seed = same data). */
+    rng(seedText) {
+      let h = 1779033703;
+      for (let i = 0; i < seedText.length; i++) { h = Math.imul(h ^ seedText.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+      let a = h >>> 0;
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    },
+
     /* ---------- small helpers every module can use ---------- */
 
     peso(n) {
-      return '₱' + Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      n = Number(n || 0);
+      return (n < -0.004 ? '−₱' : '₱') + Math.abs(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     },
 
     /** Escape text before putting it in innerHTML. */

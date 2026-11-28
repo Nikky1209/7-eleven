@@ -114,6 +114,7 @@
       <div class="cta-row">
         <a class="btn btn-white" href="docs/00-overall-imrad.md">Overall IMRAD</a>
         <a class="btn btn-outline" href="docs/modules/hr/hr-imrad.md">HR IMRAD</a>
+        <a class="btn btn-outline" href="docs/integration.md">How modules connect</a>
       </div>
     </div>
   </main>
@@ -123,8 +124,15 @@
   <script src="assets/js/store.js"></script>
   <script src="data/shared.seed.js"></script>
   <script src="data/hr.seed.js"></script>
+  <script src="data/sales.seed.js"></script>
+  <script src="data/manufacturing.seed.js"></script>
+  <script src="data/procurement.seed.js"></script>
+  <script src="data/finance.seed.js"></script>
+  <script src="data/bi.seed.js"></script>
   <script src="data/accounts.js"></script>
   <script src="assets/js/nav.js"></script>
+  <script src="assets/js/inventory.js"></script>
+  <script src="modules/sales/pos.js"></script>
   <script>
     (function () {
       const esc = ERP.esc;
@@ -178,7 +186,12 @@
       }
       const runs = ERP.get('hr.payrollRuns', []);
       const last = runs[runs.length - 1];
+      const sales = SalesPOS.summarize(ERP.get('sales.transactions', []).filter((t) => t.date === today));
+      const inv = ERPInventory.load(), onHand = ERPInventory.onHand(inv), rules = ERP.get('procurement.stockRules', {});
+      const toReorder = Object.keys(rules).filter((k) => (onHand[k] || 0) <= rules[k].reorderPoint).length;
       const stats = [
+        ['cart', 'g', "Today's sales (" + sales.count + ' transactions)', ERP.peso(sales.net)],
+        ['truck', 'o', 'Items to reorder', toReorder],
         ['users', 'g', 'Active employees', emps.length],
         ['clock', 'o', 'On duty now (' + shiftName + ')', onDuty + ' crew'],
         ['alert', 'r', 'Short shifts this week', short],
@@ -190,16 +203,16 @@
       /* ---- module cards ---- */
       const info = {
         hr: ['users', 'c-r', 'Employees, 24/7 shift roster, attendance and payroll at the ₱582 minimum wage.', true],
-        manufacturing: ['chef', 'c-o', 'In-store food prep: recipes, hourly production plan, batches, expiry and wastage.'],
-        sales: ['cart', 'c-g', 'Point of sale, cash / e-wallet / card payments, promos and sales by hour.'],
-        finance: ['wallet', 'c-r', 'Shift cash count, expenses, payroll costs, franchise share and profit & loss.'],
-        procurement: ['truck', 'c-o', 'Stock levels, reorder points, deliveries from the DC and receiving.'],
-        bi: ['chart', 'c-g', 'Dashboards: sales trends, labor cost %, wastage and peak hours vs staff.']
+        manufacturing: ['chef', 'c-o', 'In-store food prep: recipes, production plan by cooking time, batches, expiry and wastage.', true],
+        sales: ['cart', 'c-g', 'Point of sale, cash / GCash / Maya / card payments, failed-payment log, promos and daily sales report.', true],
+        finance: ['wallet', 'c-r', 'Profit & loss, shift cash count, expenses, supplier payables and payroll cost from HR.', true],
+        procurement: ['truck', 'c-o', 'Stock levels, reorder points, purchase orders, receiving, suppliers and typhoon-ready stock.', true],
+        bi: ['chart', 'c-g', 'Dashboards: sales trends, labor cost %, wastage, payment failures and peak hours vs staff.', true]
       };
       const me = ERP_AUTH.user();
       if (me) {
         const my = document.getElementById('my-module');
-        if (me.role === 'admin') { my.textContent = 'Open HR module'; }
+        if (me.role === 'admin') { my.href = 'modules/bi/index.html'; my.textContent = 'Open the dashboard'; }
         else { my.href = 'modules/' + me.role + '/index.html'; my.textContent = 'Open my module'; }
       }
       document.getElementById('mod-grid').innerHTML = ERP_MODULES.map((m, k) => {

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Manufacturing | West Jones ERP</title>
   <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="manufacturing.css">
 </head>
 <body data-module="manufacturing">
   <header id="app-nav"></header>
@@ -13,35 +14,137 @@
     <div class="page-head">
       <div>
         <h1>Manufacturing</h1>
-        <p class="muted small">Module 2 · Pialan Group</p>
+        <p class="muted small">Module 2 · Pialan Group · In-store food prep: recipes, production plan, batches and wastage</p>
       </div>
+      <div class="grid mini-stats" id="mfg-stats"></div>
     </div>
 
-    <div class="notice">Starter page. This group replaces it with the working module.</div>
-
-    <div class="card">
-      <h2>Planned features</h2>
-      <ul>
-        <li>Recipes / bill of materials for in-store food (hotdogs, siopao, rice meals, coffee)</li>
-        <li>Hourly production plan</li>
-        <li>Batch and expiry tracking</li>
-        <li>Wastage log</li>
-      </ul>
+    <div class="tabs" role="tablist">
+      <button class="active" data-tab="board">Food counter now</button>
+      <button data-tab="plan">Production plan</button>
+      <button data-tab="batches">Batches</button>
+      <button data-tab="wastage">Wastage</button>
+      <button data-tab="recipes">Recipes (BOM)</button>
     </div>
 
-    <div class="card">
-      <h2>Shared data example</h2>
-      <div id="shared-demo"></div>
-    </div>
+    <!-- ===== Board ===== -->
+    <section class="tab-panel active" id="tab-board">
+      <div class="notice info" id="board-slot"></div>
+      <div class="station-grid" id="board"></div>
+      <div class="card" style="margin-top:16px">
+        <h2>Expired on the counter</h2>
+        <p class="small muted">Food past its holding time that the system thinks is still on display. Throw it away and log it.</p>
+        <div class="table-wrap"><table id="expired-table"></table></div>
+      </div>
+    </section>
+
+    <!-- ===== Plan ===== -->
+    <section class="tab-panel" id="tab-plan">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <h2>Suggested batch size per cooking time</h2>
+            <p class="small muted" id="plan-hint"></p>
+          </div>
+          <label>Date <input type="date" id="plan-date"></label>
+        </div>
+        <div class="table-wrap"><table id="plan-table"></table></div>
+        <p class="small muted">Each cell: <strong>suggested</strong> / made on this date. Orange = made less than suggested, red = made nothing.</p>
+      </div>
+    </section>
+
+    <!-- ===== Batches ===== -->
+    <section class="tab-panel" id="tab-batches">
+      <div class="card">
+        <h2>Record a batch</h2>
+        <form id="batch-form" class="form-grid">
+          <label>Product <select name="productId" required></select></label>
+          <label>Quantity <input name="qty" type="number" min="1" required></label>
+          <label>Date <input name="date" type="date" required></label>
+          <label>Time <input name="time" type="time" required></label>
+          <label>Prepared by <select name="preparedBy"></select></label>
+          <div class="row"><button class="btn" type="submit">Save batch</button></div>
+        </form>
+        <div id="batch-check" style="margin-top:12px"></div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2>Batches</h2>
+          <label>Date <input type="date" id="batch-date"></label>
+        </div>
+        <div class="table-wrap"><table id="batch-table"></table></div>
+      </div>
+    </section>
+
+    <!-- ===== Wastage ===== -->
+    <section class="tab-panel" id="tab-wastage">
+      <div class="grid" id="waste-kpis"></div>
+      <div class="card" style="margin-top:16px">
+        <h2>Log wastage</h2>
+        <form id="waste-form" class="form-grid">
+          <label>Item <select name="sku" required></select></label>
+          <label>Quantity <input name="qty" type="number" min="0" step="any" required></label>
+          <label>Reason <select name="reason"><option>Expired</option><option>Damaged</option><option>Spoiled</option><option>Quality issue</option><option>Dropped / spilled</option></select></label>
+          <label>Date <input name="date" type="date" required></label>
+          <label class="span-all">Note <input name="note"></label>
+          <div class="row"><button class="btn btn-danger" type="submit">Log wastage</button></div>
+        </form>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h2>Wastage by item (last 7 days)</h2>
+          <div class="table-wrap"><table id="waste-by-item"></table></div>
+        </div>
+        <div class="card">
+          <h2>Wastage log</h2>
+          <div class="table-wrap" style="max-height:420px;overflow-y:auto"><table id="waste-table"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Recipes ===== -->
+    <section class="tab-panel" id="tab-recipes">
+      <div class="card">
+        <h2>Recipes and food cost</h2>
+        <p class="small muted">Cost per unit comes from the raw material costs in Procurement. Finance uses it to work out the cost of food sold.</p>
+        <div class="table-wrap"><table id="recipe-table"></table></div>
+      </div>
+      <div class="card">
+        <h2 id="recipe-form-title">Edit recipe</h2>
+        <form id="recipe-form">
+          <div class="form-grid">
+            <label>Product <select name="productId" required></select></label>
+            <label>Station <input name="station" required></label>
+            <label>Makes (yield) <input name="yield" type="number" min="1" value="1" required></label>
+            <label>Holding time (hours) <input name="shelfLifeHours" type="number" min="0" step="0.5" value="4"></label>
+            <label class="check"><input type="checkbox" name="madeToOrder"> Made to order (no batches)</label>
+          </div>
+          <div class="table-wrap" style="margin-top:12px"><table id="recipe-lines"></table></div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn btn-ghost btn-sm" type="button" id="recipe-add-line">+ Add material</button>
+            <span class="small muted" id="recipe-cost"></span>
+          </div>
+          <div class="row" style="margin-top:12px"><button class="btn" type="submit">Save recipe</button><button class="btn btn-ghost" type="button" id="recipe-del">Delete recipe</button></div>
+        </form>
+      </div>
+    </section>
   </main>
 
   <footer id="app-footer"></footer>
 
+  <!-- Shared data: every page loads ALL seed files, in this order -->
   <script src="../../assets/js/store.js"></script>
   <script src="../../data/shared.seed.js"></script>
   <script src="../../data/hr.seed.js"></script>
+  <script src="../../data/sales.seed.js"></script>
+  <script src="../../data/manufacturing.seed.js"></script>
+  <script src="../../data/procurement.seed.js"></script>
+  <script src="../../data/finance.seed.js"></script>
+  <script src="../../data/bi.seed.js"></script>
   <script src="../../data/accounts.js"></script>
   <script src="../../assets/js/nav.js"></script>
+  <script src="../../assets/js/inventory.js"></script>
+  <!-- This module -->
   <script src="manufacturing.js"></script>
 </body>
 </html>

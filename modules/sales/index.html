@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sales | West Jones ERP</title>
   <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="sales.css">
 </head>
 <body data-module="sales">
   <header id="app-nav"></header>
@@ -13,35 +14,186 @@
     <div class="page-head">
       <div>
         <h1>Sales</h1>
-        <p class="muted small">Module 3 · Malingin Group</p>
+        <p class="muted small">Module 3 · Malingin Group · Point of sale, payments, promos and daily sales</p>
       </div>
+      <div class="grid mini-stats" id="sales-today"></div>
     </div>
 
-    <div class="notice">Starter page. This group replaces it with the working module.</div>
-
-    <div class="card">
-      <h2>Planned features</h2>
-      <ul>
-        <li>POS simulation</li>
-        <li>Payment methods (cash, e-wallet, card) and failed-payment log</li>
-        <li>Promos</li>
-        <li>Sales by hour and product</li>
-      </ul>
+    <div class="tabs" role="tablist">
+      <button class="active" data-tab="pos">Point of sale</button>
+      <button data-tab="transactions">Transactions</button>
+      <button data-tab="report">Daily sales report</button>
+      <button data-tab="promos">Promos</button>
+      <button data-tab="products">Products &amp; stock</button>
     </div>
 
-    <div class="card">
-      <h2>Shared data example</h2>
-      <div id="shared-demo"></div>
-    </div>
+    <!-- ===== POS ===== -->
+    <section class="tab-panel active" id="tab-pos">
+      <div class="pos">
+        <div class="card pos-items">
+          <div class="row" style="justify-content:space-between">
+            <div class="chips" id="cat-chips"></div>
+            <input id="pos-search" placeholder="Search item" aria-label="Search items">
+          </div>
+          <div class="item-grid" id="item-grid"></div>
+        </div>
+
+        <div class="card pos-cart">
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <h2 style="margin:0">Current sale</h2>
+            <label class="inline">Cashier <select id="pos-cashier"></select></label>
+          </div>
+          <div id="cart-lines" class="cart-lines"></div>
+          <label class="check"><input type="checkbox" id="pos-senior"> Senior citizen / PWD discount (20%)</label>
+          <div id="cart-totals" class="cart-totals"></div>
+
+          <div class="pay-methods" id="pay-methods"></div>
+
+          <div id="pay-cash">
+            <div class="row">
+              <label>Cash received (₱) <input type="number" min="0" step="0.01" id="pos-tendered"></label>
+              <div class="quick-cash" id="quick-cash"></div>
+            </div>
+            <p class="change-line">Change: <strong id="pos-change">—</strong></p>
+            <button class="btn btn-lg-full" id="pos-pay-cash">Complete sale</button>
+          </div>
+
+          <div id="pay-digital" hidden>
+            <label>Reference no. <input id="pos-ref" placeholder="e.g. 1029384756"></label>
+            <p class="small muted">Simulation: press <em>Payment confirmed</em> if the customer's e-wallet or card went through, or <em>Payment failed</em> to log a failed attempt.</p>
+            <div class="row">
+              <button class="btn" id="pos-pay-ok">Payment confirmed</button>
+              <button class="btn btn-danger" id="pos-pay-fail">Payment failed</button>
+            </div>
+            <label style="margin-top:8px">Failure reason
+              <select id="pos-fail-reason"><option>No confirmation received</option><option>Network timeout</option><option>Insufficient balance</option><option>Card declined</option><option>Terminal offline</option></select>
+            </label>
+          </div>
+
+          <div class="row" style="margin-top:12px"><button class="btn btn-ghost btn-sm" id="pos-clear">Clear sale</button></div>
+          <p class="small muted" id="pos-msg"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Transactions ===== -->
+    <section class="tab-panel" id="tab-transactions">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2>Transactions</h2>
+          <div class="row">
+            <label>Date <input type="date" id="tx-date"></label>
+            <label>Payment
+              <select id="tx-method"><option value="">All</option><option>Cash</option><option>GCash</option><option>Maya</option><option>Card</option></select>
+            </label>
+            <label>Status
+              <select id="tx-status"><option value="">All</option><option>Paid</option><option>Failed</option><option>Voided</option></select>
+            </label>
+          </div>
+        </div>
+        <div class="row small" id="tx-summary"></div>
+        <div class="table-wrap"><table id="tx-table"></table></div>
+        <p class="small muted" id="tx-more"></p>
+      </div>
+    </section>
+
+    <!-- ===== Report ===== -->
+    <section class="tab-panel" id="tab-report">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <h2>Daily sales report</h2>
+            <p class="small muted">Net sales are after promos and senior / PWD discounts. VAT is the 12% already inside the prices. Finance uses these same numbers.</p>
+          </div>
+          <div class="row">
+            <label>Date <input type="date" id="rep-date"></label>
+            <button class="btn btn-ghost btn-sm" id="rep-print">Print</button>
+          </div>
+        </div>
+        <div class="grid" id="rep-kpis"></div>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h2>Sales by hour</h2>
+          <div id="rep-hours" class="hbars"></div>
+        </div>
+        <div class="card">
+          <h2>By payment method</h2>
+          <div class="table-wrap"><table id="rep-methods"></table></div>
+          <h2 style="margin-top:16px">By shift</h2>
+          <div class="table-wrap"><table id="rep-shifts"></table></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Products sold</h2>
+        <div class="table-wrap"><table id="rep-products"></table></div>
+      </div>
+      <div class="card">
+        <h2>Failed payments log</h2>
+        <div class="table-wrap"><table id="rep-failed"></table></div>
+      </div>
+    </section>
+
+    <!-- ===== Promos ===== -->
+    <section class="tab-panel" id="tab-promos">
+      <div class="card">
+        <h2 id="promo-form-title">Add promo</h2>
+        <form id="promo-form" class="form-grid">
+          <input type="hidden" name="id">
+          <label>Promo name <input name="name" required></label>
+          <label>% off <input name="pct" type="number" min="1" max="100" required></label>
+          <label>From time <input name="from" type="time" value="00:00" required></label>
+          <label>To time <input name="to" type="time" value="23:59" required></label>
+          <label>Status <select name="active"><option value="true">Active</option><option value="false">Paused</option></select></label>
+          <fieldset class="span-all"><legend>Products</legend><div class="checks" id="promo-products"></div></fieldset>
+          <fieldset class="span-all"><legend>Days (none checked = every day)</legend><div class="checks" id="promo-days"></div></fieldset>
+          <div class="row">
+            <button class="btn" type="submit">Save promo</button>
+            <button class="btn btn-ghost" type="button" id="promo-cancel">Clear</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Promos</h2>
+        <div class="table-wrap"><table id="promo-table"></table></div>
+      </div>
+    </section>
+
+    <!-- ===== Products ===== -->
+    <section class="tab-panel" id="tab-products">
+      <div class="card">
+        <h2>Price list and stock</h2>
+        <p class="small muted">Prices come from the shared product list (<code>data/shared.seed.js</code>). Stock comes from Procurement and Manufacturing and goes down with every paid sale.</p>
+        <div class="table-wrap"><table id="prod-table"></table></div>
+      </div>
+    </section>
   </main>
+
+  <dialog id="receipt">
+    <div class="dialog-body" id="receipt-body"></div>
+    <div class="dialog-actions no-print">
+      <button class="btn btn-ghost" id="receipt-void">Void sale</button>
+      <button class="btn btn-ghost" id="receipt-print">Print</button>
+      <button class="btn" id="receipt-close">Close</button>
+    </div>
+  </dialog>
 
   <footer id="app-footer"></footer>
 
+  <!-- Shared data: every page loads ALL seed files, in this order -->
   <script src="../../assets/js/store.js"></script>
   <script src="../../data/shared.seed.js"></script>
   <script src="../../data/hr.seed.js"></script>
+  <script src="../../data/sales.seed.js"></script>
+  <script src="../../data/manufacturing.seed.js"></script>
+  <script src="../../data/procurement.seed.js"></script>
+  <script src="../../data/finance.seed.js"></script>
+  <script src="../../data/bi.seed.js"></script>
   <script src="../../data/accounts.js"></script>
   <script src="../../assets/js/nav.js"></script>
+  <script src="../../assets/js/inventory.js"></script>
+  <!-- This module -->
+  <script src="pos.js"></script>
   <script src="sales.js"></script>
 </body>
 </html>

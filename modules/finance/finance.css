@@ -1,0 +1,15 @@
+/* Finance-only styles */
+table.pnl td { white-space: normal; }
+table.pnl tr.strong td { font-weight: 700; }
+table.pnl tr.sub td { font-weight: 700; border-top: 1px solid var(--ink); }
+table.pnl tr.head td { font-weight: 700; color: var(--muted); text-transform: uppercase; font-size: .78rem; padding-top: 14px; }
+table.pnl tr.ind td:first-child { padding-left: 24px; }
+table.pnl tr.neg td.num:nth-child(2) { color: var(--muted); }
+table.pnl tr.total td { font-family: var(--head-font); font-size: 1.3rem; font-weight: 700; color: var(--green); border-top: 3px double var(--ink); }
+table.pnl tr.total.loss td { color: var(--red); }
+.denoms { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 14px 0; }
+.cash-result { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.cash-result > div { background: #faf7ec; border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; }
+.cash-result strong { font-family: var(--head-font); font-size: 1.6rem; color: var(--green); }
+.cash-result .bad strong { color: var(--red); }
+@media (max-width: 600px) { .cash-result { grid-template-columns: 1fr; } }

@@ -1,0 +1,27 @@
+/* Sales-only styles (POS layout, item buttons, receipt) */
+.pos { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
+.pos .card + .card { margin-top: 0; }
+@media (max-width: 900px) { .pos { grid-template-columns: 1fr; } }
+.item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+.item { display: flex; flex-direction: column; gap: 4px; text-align: left; background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--orange); border-radius: 12px; padding: 10px 12px; font: inherit; cursor: pointer; min-height: 104px; }
+.item:hover { border-color: var(--green); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.item.out { opacity: .5; cursor: not-allowed; border-left-color: var(--line); }
+.item strong { font-size: .95rem; line-height: 1.2; }
+.item-cat { font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.item-price { font-family: var(--head-font); font-weight: 700; font-size: 1.2rem; color: var(--green); margin-top: auto; }
+.item-stock { font-size: .75rem; color: var(--muted); }
+.item-stock.warn { color: #a35400; font-weight: 600; }
+.item-stock.bad { color: var(--red); font-weight: 600; }
+.pos-cart { position: sticky; top: 12px; }
+.cart-lines { margin: 10px 0; max-height: 300px; overflow-y: auto; }
+.cart-lines td { white-space: normal; vertical-align: middle; }
+.cart-lines td.qty { white-space: nowrap; text-align: center; }
+.cart-totals { border-top: 1px solid var(--line); padding-top: 8px; margin: 8px 0 12px; }
+.cart-totals > div { display: flex; justify-content: space-between; padding: 2px 0; }
+.cart-totals .total { font-family: var(--head-font); font-size: 1.6rem; font-weight: 700; color: var(--green); }
+.pay-methods { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.quick-cash { display: flex; gap: 6px; flex-wrap: wrap; }
+.change-line { font-size: 1.1rem; margin: 8px 0; }
+.receipt h2 { margin-bottom: 0; }
+.receipt table td { white-space: normal; }
+.receipt .total td { font-weight: 700; border-top: 2px solid var(--ink); }

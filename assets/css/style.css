@@ -153,3 +153,40 @@ dialog::backdrop { background: rgba(0,0,0,.4); }
 .denied { text-align: center; padding: 40px 28px; max-width: 520px; margin: 0 auto; }
 .denied .lock { font-size: 3rem; }
 @media (max-width: 760px) { .auth-card { grid-template-columns: 1fr; } .auth-side { order: 2; } }
+
+/* ---------- shared bits used by the module pages ---------- */
+.grid.two { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); margin-top: 16px; }
+.grid.two + .card, .card + .grid.two { margin-top: 16px; }
+.mini-stats { grid-template-columns: repeat(3, minmax(130px, 1fr)); gap: 10px; }
+.card.mini { padding: 10px 14px; }
+.card.mini .stat { font-size: 1.5rem; }
+.kpi { background: #faf7ec; border-radius: 12px; padding: 12px 14px; }
+.kpi .stat { font-size: 1.6rem; }
+.kpi.bad .stat { color: var(--red); }
+.kpi.warn .stat { color: #a35400; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font: inherit; font-size: .85rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer; color: var(--ink); }
+.chip.on { background: var(--green); border-color: var(--green); color: #fff; }
+label.check { flex-direction: row; align-items: center; gap: 6px; font-weight: 500; color: var(--ink); }
+label.inline { flex-direction: row; align-items: center; gap: 8px; }
+.checks { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px 12px; margin: 0; }
+legend { font-size: .85rem; font-weight: 600; color: var(--muted); padding: 0 4px; }
+.span-all { grid-column: 1 / -1; }
+textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.btn-lg-full { width: 100%; padding: 12px; font-size: 1.05rem; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+/* simple horizontal bars (no chart library needed) */
+.hbars { display: grid; gap: 3px; }
+.hbar { display: grid; grid-template-columns: 52px 1fr 72px; gap: 8px; align-items: center; font-size: .8rem; }
+.hbar .bar { background: #f3efe0; border-radius: 4px; height: 12px; overflow: hidden; }
+.hbar .bar i { display: block; height: 100%; background: var(--green); border-radius: 4px; }
+.hbar .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.hbar .lbl { color: var(--muted); }
+tr.low td { background: #fff7ea; }
+tr.out td { background: #fdeef0; }
+@media (max-width: 600px) {
+  .mini-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  .card.mini .stat { font-size: 1.1rem; }
+  .card.mini { padding: 8px 10px; }
+}

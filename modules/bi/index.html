@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Business Intelligence | West Jones ERP</title>
+  <title>BI | West Jones ERP</title>
   <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="bi.css">
 </head>
 <body data-module="bi">
   <header id="app-nav"></header>
@@ -13,35 +14,129 @@
     <div class="page-head">
       <div>
         <h1>Business Intelligence</h1>
-        <p class="muted small">Module 6 · Galing-galing Group</p>
+        <p class="muted small">Module 6 · Galing-galing Group · One dashboard that reads every module</p>
+      </div>
+      <div class="row">
+        <div class="chips" id="range"></div>
+        <button class="btn btn-ghost btn-sm" id="bi-print">Print</button>
       </div>
     </div>
 
-    <div class="notice">Starter page. This group replaces it with the working module.</div>
-
-    <div class="card">
-      <h2>Planned features</h2>
-      <ul>
-        <li>Sales trends</li>
-        <li>Labor cost as % of sales</li>
-        <li>Wastage</li>
-        <li>Peak hours vs staff on duty</li>
-      </ul>
+    <div class="tabs" role="tablist">
+      <button class="active" data-tab="dash">Dashboard</button>
+      <button data-tab="ops">Operations</button>
+      <button data-tab="events">Weather &amp; outages</button>
+      <button data-tab="targets">Targets</button>
     </div>
 
-    <div class="card">
-      <h2>Shared data example</h2>
-      <div id="shared-demo"></div>
-    </div>
+    <!-- ===== Dashboard ===== -->
+    <section class="tab-panel active" id="tab-dash">
+      <div class="grid kpis" id="kpis"></div>
+      <div class="card" style="margin-top:16px">
+        <h2>Net sales per day</h2>
+        <p class="small muted">Orange bars are days with a logged event (rain, outage ...). Dashed line = daily target. Hover a bar for details.</p>
+        <div id="ch-daily"></div>
+        <details><summary class="small">Show as table</summary><div class="table-wrap"><table id="tb-daily"></table></div></details>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h2>Labor cost as % of sales</h2>
+          <p class="small muted">HR attendance × pay rules ÷ Sales. Dashed line = the most it should be.</p>
+          <div id="ch-labor"></div>
+        </div>
+        <div class="card">
+          <h2>Top products</h2>
+          <p class="small muted">Net sales in the period.</p>
+          <div id="ch-top" class="hbars"></div>
+        </div>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h2>How customers pay</h2>
+          <div id="ch-pay"></div>
+          <div class="table-wrap" style="margin-top:12px"><table id="tb-pay"></table></div>
+        </div>
+        <div class="card">
+          <h2>Wastage by item</h2>
+          <p class="small muted">Cost of food and materials thrown away (Manufacturing).</p>
+          <div id="ch-waste" class="hbars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Operations ===== -->
+    <section class="tab-panel" id="tab-ops">
+      <div class="card">
+        <h2>Peak hours vs staff on duty</h2>
+        <p class="small muted">Two charts on the same hours, so you can see if the roster follows the customers. Average per day over the period.</p>
+        <h3 style="margin-top:12px">Average sales per hour</h3>
+        <div id="ch-hour"></div>
+        <h3 style="margin-top:12px">Average crew on duty per hour (HR roster)</h3>
+        <div id="ch-staff"></div>
+        <div id="hour-insight"></div>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h2>Stock alerts</h2>
+          <p class="small muted">From Procurement reorder points.</p>
+          <div class="table-wrap"><table id="tb-stock"></table></div>
+        </div>
+        <div class="card">
+          <h2>Cash over / short by shift</h2>
+          <p class="small muted">From Finance cash counts.</p>
+          <div class="table-wrap"><table id="tb-cash"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Events ===== -->
+    <section class="tab-panel" id="tab-events">
+      <div class="card">
+        <h2>Effect on sales</h2>
+        <p class="small muted">Each event day compared with the average of normal days in the sample.</p>
+        <div class="table-wrap"><table id="tb-events"></table></div>
+      </div>
+      <div class="card">
+        <h2>Log an event</h2>
+        <form id="ev-form" class="form-grid">
+          <label>Date <input type="date" name="date" required></label>
+          <label>Type <select name="type"><option>Heavy rain</option><option>Typhoon signal</option><option>Flood</option><option>Power outage</option><option>System / POS down</option><option>Holiday</option><option>Payday</option><option>Other</option></select></label>
+          <label class="span-all">Note <input name="note"></label>
+          <div class="row"><button class="btn" type="submit">Add event</button></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===== Targets ===== -->
+    <section class="tab-panel" id="tab-targets">
+      <div class="card">
+        <h2>Targets</h2>
+        <p class="small muted">Used for the dashed lines and red tiles. Finance and Manufacturing show them too.</p>
+        <form id="tg-form" class="form-grid"></form>
+      </div>
+    </section>
   </main>
 
   <footer id="app-footer"></footer>
 
+  <!-- Shared data: every page loads ALL seed files, in this order -->
   <script src="../../assets/js/store.js"></script>
   <script src="../../data/shared.seed.js"></script>
   <script src="../../data/hr.seed.js"></script>
+  <script src="../../data/sales.seed.js"></script>
+  <script src="../../data/manufacturing.seed.js"></script>
+  <script src="../../data/procurement.seed.js"></script>
+  <script src="../../data/finance.seed.js"></script>
+  <script src="../../data/bi.seed.js"></script>
   <script src="../../data/accounts.js"></script>
   <script src="../../assets/js/nav.js"></script>
+  <script src="../../assets/js/inventory.js"></script>
+  <!-- Other modules' rules this page reuses -->
+  <script src="../hr/payroll.js"></script>
+  <script src="../sales/pos.js"></script>
+  <script src="../finance/pnl.js"></script>
+  <!-- This module -->
+  <script src="charts.js"></script>
   <script src="bi.js"></script>
 </body>
 </html>

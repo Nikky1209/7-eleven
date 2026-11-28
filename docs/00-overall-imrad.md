@@ -188,7 +188,7 @@ The value of an ERP is the shared data. The main hand-offs to agree on as a clas
 | Procurement | Finance | Purchase costs, payables |
 | All | BI | Everything, for dashboards |
 
-> **To decide as a class:** shared employee/user table, shared product list, the database, and the tech stack. One shared `docs/integration.md` is suggested.
+In the prototype all of these hand-offs are working: one shared employee list (HR), one shared product list, and one browser data store (`localStorage`, plain HTML/CSS/JavaScript, no backend). Stock is calculated from every module's records rather than kept by one module. Details are in [`docs/integration.md`](integration.md).
 
 ### 4.3 Limitations
 

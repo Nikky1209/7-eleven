@@ -1,0 +1,11 @@
+/* BI-only styles */
+.kpis { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.kpis .kpi { background: #fff; border: 1px solid var(--line); }
+.bi-axis { font-size: 11px; fill: #5f6b63; font-family: "Barlow", system-ui, sans-serif; }
+.bi-target { fill: #c8102e; font-weight: 600; }
+.bi-tip { position: fixed; z-index: 50; display: none; pointer-events: none; background: #1f2a24; color: #fff; padding: 6px 10px; border-radius: 8px; font-size: .8rem; line-height: 1.4; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+.bi-stack { display: flex; gap: 2px; height: 28px; border-radius: 6px; overflow: hidden; }
+.bi-stack span { display: block; height: 100%; }
+.bi-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; font-size: .85rem; }
+.bi-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+details summary { cursor: pointer; color: var(--green); margin-top: 8px; }

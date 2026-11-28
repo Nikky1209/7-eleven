@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Finance | West Jones ERP</title>
   <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="finance.css">
 </head>
 <body data-module="finance">
   <header id="app-nav"></header>
@@ -13,35 +14,161 @@
     <div class="page-head">
       <div>
         <h1>Finance</h1>
-        <p class="muted small">Module 4 · Montebon Group</p>
+        <p class="muted small">Module 4 · Montebon Group · Profit &amp; loss, shift cash count, expenses, supplier payables and payroll cost</p>
       </div>
+      <div class="grid mini-stats" id="fin-stats"></div>
     </div>
 
-    <div class="notice">Starter page. This group replaces it with the working module.</div>
-
-    <div class="card">
-      <h2>Planned features</h2>
-      <ul>
-        <li>Cash count and reconciliation per shift</li>
-        <li>Expenses (electricity, rent, payroll)</li>
-        <li>Franchise fees / revenue share</li>
-        <li>Simple profit and loss</li>
-      </ul>
+    <div class="tabs" role="tablist">
+      <button class="active" data-tab="pnl">Profit &amp; loss</button>
+      <button data-tab="cash">Shift cash count</button>
+      <button data-tab="expenses">Expenses</button>
+      <button data-tab="payables">Supplier payables</button>
+      <button data-tab="payroll">Payroll cost</button>
+      <button data-tab="settings">Settings</button>
     </div>
 
-    <div class="card">
-      <h2>Shared data example</h2>
-      <div id="shared-demo"></div>
-    </div>
+    <!-- ===== P&L ===== -->
+    <section class="tab-panel active" id="tab-pnl">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <h2>Profit and loss</h2>
+            <p class="small muted">Sales from the Sales module, food cost from Manufacturing recipes, item cost from Procurement, labor from HR attendance.</p>
+          </div>
+          <div class="row">
+            <div class="chips" id="pnl-presets"></div>
+            <label>From <input type="date" id="pnl-from"></label>
+            <label>To <input type="date" id="pnl-to"></label>
+            <button class="btn btn-ghost btn-sm" id="pnl-print">Print</button>
+          </div>
+        </div>
+        <div class="grid" id="pnl-kpis"></div>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h2>Statement</h2>
+          <table id="pnl-table" class="pnl"></table>
+          <p class="small muted" id="pnl-notes"></p>
+        </div>
+        <div class="card">
+          <h2>Day by day</h2>
+          <div class="table-wrap"><table id="pnl-daily"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Cash count ===== -->
+    <section class="tab-panel" id="tab-cash">
+      <div class="card">
+        <h2>Count the drawer at end of shift</h2>
+        <form id="cash-form">
+          <div class="form-grid">
+            <label>Shift date <input type="date" name="date" required></label>
+            <label>Shift <select name="shift"><option value="M">Morning</option><option value="A">Afternoon</option><option value="N">Night</option></select></label>
+            <label>Counted by <select name="countedBy"></select></label>
+          </div>
+          <div class="denoms" id="denoms"></div>
+          <div class="cash-result" id="cash-result"></div>
+          <div class="form-grid"><label class="span-all">Note (explain any over / short) <input name="note"></label></div>
+          <div class="row" style="margin-top:12px"><button class="btn" type="submit">Save count</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2>Cash counts</h2>
+          <div class="row small" id="cash-summary"></div>
+        </div>
+        <div class="table-wrap"><table id="cash-table"></table></div>
+      </div>
+    </section>
+
+    <!-- ===== Expenses ===== -->
+    <section class="tab-panel" id="tab-expenses">
+      <div class="card">
+        <h2 id="exp-form-title">Record expense</h2>
+        <form id="exp-form" class="form-grid">
+          <input type="hidden" name="id">
+          <label>Date <input name="date" type="date" required></label>
+          <label>Category <select name="category"></select></label>
+          <label>Description <input name="description" required></label>
+          <label>Amount (₱) <input name="amount" type="number" min="0" step="0.01" required></label>
+          <label>Paid to <input name="paidTo"></label>
+          <label>Reference / OR no. <input name="reference"></label>
+          <label class="check"><input type="checkbox" name="monthly"> Monthly bill (spread over the month)</label>
+          <div class="row"><button class="btn" type="submit">Save</button><button class="btn btn-ghost" type="button" id="exp-cancel">Clear</button></div>
+        </form>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <div class="row" style="justify-content:space-between">
+            <h2>Expenses</h2>
+            <label>Month <input type="month" id="exp-month"></label>
+          </div>
+          <div class="table-wrap"><table id="exp-table"></table></div>
+        </div>
+        <div class="card">
+          <h2>By category</h2>
+          <div id="exp-cats" class="hbars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Payables ===== -->
+    <section class="tab-panel" id="tab-payables">
+      <div class="card">
+        <h2>Unpaid deliveries</h2>
+        <p class="small muted">Every delivery Procurement receives becomes a bill to pay here.</p>
+        <div class="table-wrap"><table id="ap-open"></table></div>
+      </div>
+      <div class="card">
+        <h2>Payments made</h2>
+        <div class="table-wrap"><table id="ap-paid"></table></div>
+      </div>
+    </section>
+
+    <!-- ===== Payroll ===== -->
+    <section class="tab-panel" id="tab-payroll">
+      <div class="card">
+        <h2>Labor cost by week</h2>
+        <p class="small muted">Worked out from HR attendance with the same pay rules HR uses (modules/hr/payroll.js), so Finance sees labor cost even before HR saves a payroll run.</p>
+        <div class="table-wrap"><table id="labor-weeks"></table></div>
+      </div>
+      <div class="card">
+        <h2>Saved payroll runs from HR</h2>
+        <div class="table-wrap"><table id="labor-runs"></table></div>
+      </div>
+    </section>
+
+    <!-- ===== Settings ===== -->
+    <section class="tab-panel" id="tab-settings">
+      <div class="card">
+        <h2>Finance settings</h2>
+        <div class="notice">Values marked (check) are assumptions for the prototype. Confirm them with the store operator and the franchise agreement.</div>
+        <form id="set-form" class="form-grid"></form>
+      </div>
+    </section>
   </main>
 
   <footer id="app-footer"></footer>
 
+  <!-- Shared data: every page loads ALL seed files, in this order -->
   <script src="../../assets/js/store.js"></script>
   <script src="../../data/shared.seed.js"></script>
   <script src="../../data/hr.seed.js"></script>
+  <script src="../../data/sales.seed.js"></script>
+  <script src="../../data/manufacturing.seed.js"></script>
+  <script src="../../data/procurement.seed.js"></script>
+  <script src="../../data/finance.seed.js"></script>
+  <script src="../../data/bi.seed.js"></script>
   <script src="../../data/accounts.js"></script>
   <script src="../../assets/js/nav.js"></script>
+  <script src="../../assets/js/inventory.js"></script>
+  <!-- Other modules' rules this page reuses -->
+  <script src="../hr/payroll.js"></script>
+  <script src="../sales/pos.js"></script>
+  <!-- This module -->
+  <script src="pnl.js"></script>
   <script src="finance.js"></script>
 </body>
 </html>

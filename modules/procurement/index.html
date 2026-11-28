@@ -13,35 +13,188 @@
     <div class="page-head">
       <div>
         <h1>Procurement</h1>
-        <p class="muted small">Module 5 · Capuras Group</p>
+        <p class="muted small">Module 5 · Capuras Group · Stock levels, purchase orders, receiving and suppliers</p>
       </div>
+      <div class="grid mini-stats" id="proc-stats"></div>
     </div>
 
-    <div class="notice">Starter page. This group replaces it with the working module.</div>
-
-    <div class="card">
-      <h2>Planned features</h2>
-      <ul>
-        <li>Reorder points per product</li>
-        <li>Purchase / delivery requests to the distribution center</li>
-        <li>Receiving and discrepancy reports</li>
-        <li>Disaster-ready stock list</li>
-      </ul>
+    <div class="tabs" role="tablist">
+      <button class="active" data-tab="stock">Stock levels</button>
+      <button data-tab="orders">Purchase orders</button>
+      <button data-tab="receiving">Receiving</button>
+      <button data-tab="suppliers">Suppliers</button>
+      <button data-tab="disaster">Typhoon-ready stock</button>
+      <button data-tab="items">Items &amp; reorder rules</button>
     </div>
 
-    <div class="card">
-      <h2>Shared data example</h2>
-      <div id="shared-demo"></div>
-    </div>
+    <!-- ===== Stock ===== -->
+    <section class="tab-panel active" id="tab-stock">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <h2>Stock on hand</h2>
+            <p class="small muted">Worked out live from deliveries, food production, wastage and paid sales. "Days left" uses the last 7 days' average use.</p>
+          </div>
+          <div class="row">
+            <div class="chips" id="stock-filter"></div>
+            <button class="btn btn-orange" id="stock-reorder">Create orders for low items</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table id="stock-table"></table></div>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h2>Stock count</h2>
+          <p class="small muted">Count the shelf and enter what you find. The difference is saved as an adjustment.</p>
+          <form id="count-form" class="form-grid">
+            <label>Item <select name="sku" required></select></label>
+            <label>System qty <input name="system" disabled></label>
+            <label>Counted qty <input name="counted" type="number" step="any" min="0" required></label>
+            <label>Reason
+              <select name="reason"><option>Count: missing</option><option>Count: extra found</option><option>Damaged in store</option><option>Returned to supplier</option><option>Other</option></select>
+            </label>
+            <label class="span-all">Note <input name="note"></label>
+            <div class="row"><button class="btn" type="submit">Save count</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <h2 id="hist-title">Item history</h2>
+          <p class="small muted" id="hist-hint">Press "History" on a row to see every movement of that item.</p>
+          <div class="table-wrap" style="max-height:360px;overflow-y:auto"><table id="hist-table"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Orders ===== -->
+    <section class="tab-panel" id="tab-orders">
+      <div class="card">
+        <h2 id="po-form-title">New purchase order</h2>
+        <form id="po-form">
+          <input type="hidden" name="id">
+          <div class="form-grid">
+            <label>Supplier <select name="supplierId" required></select></label>
+            <label>Order date <input name="date" type="date" required></label>
+            <label>Expected delivery <input name="expectedDate" type="date" required></label>
+            <label>Note <input name="note"></label>
+          </div>
+          <div class="table-wrap" style="margin-top:12px"><table id="po-lines"></table></div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn btn-ghost btn-sm" type="button" id="po-add-line">+ Add item</button>
+            <span class="muted small" id="po-total"></span>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn" type="submit" name="status" value="Draft">Save as draft</button>
+            <button class="btn btn-orange" type="submit" name="status" value="Sent">Save and send</button>
+            <button class="btn btn-ghost" type="button" id="po-cancel">Clear</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2>Purchase orders</h2>
+          <div class="chips" id="po-filter"></div>
+        </div>
+        <div class="table-wrap"><table id="po-table"></table></div>
+      </div>
+    </section>
+
+    <!-- ===== Receiving ===== -->
+    <section class="tab-panel" id="tab-receiving">
+      <div class="card">
+        <h2>Receive a delivery</h2>
+        <div class="row">
+          <label>Purchase order <select id="rc-po"></select></label>
+          <label>Received by <select id="rc-by"></select></label>
+          <label>Date <input type="date" id="rc-date"></label>
+        </div>
+        <div class="table-wrap" style="margin-top:12px"><table id="rc-lines"></table></div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="rc-save">Save receipt</button><span class="small muted" id="rc-msg"></span></div>
+      </div>
+      <div class="card">
+        <h2>Discrepancy report</h2>
+        <p class="small muted">Deliveries where the quantity received was less or more than ordered.</p>
+        <div class="table-wrap"><table id="disc-table"></table></div>
+      </div>
+      <div class="card">
+        <h2>Receipts</h2>
+        <p class="small muted">Finance pays suppliers from this list.</p>
+        <div class="table-wrap"><table id="rc-table"></table></div>
+      </div>
+    </section>
+
+    <!-- ===== Suppliers ===== -->
+    <section class="tab-panel" id="tab-suppliers">
+      <div class="card">
+        <h2 id="sup-form-title">Add supplier</h2>
+        <form id="sup-form" class="form-grid">
+          <input type="hidden" name="id">
+          <label>Name <input name="name" required></label>
+          <label>Type <select name="type"><option>Company DC</option><option>Direct supplier</option><option>Local supplier</option></select></label>
+          <label>Contact person <input name="contact"></label>
+          <label>Phone <input name="phone"></label>
+          <label>Lead time (days) <input name="leadTimeDays" type="number" min="0" value="1" required></label>
+          <label>Delivery days <input name="deliveryDays" placeholder="e.g. Mon, Wed, Fri"></label>
+          <div class="row"><button class="btn" type="submit">Save</button><button class="btn btn-ghost" type="button" id="sup-cancel">Clear</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Suppliers</h2>
+        <div class="table-wrap"><table id="sup-table"></table></div>
+      </div>
+    </section>
+
+    <!-- ===== Disaster ===== -->
+    <section class="tab-panel" id="tab-disaster">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <h2>Typhoon-ready stock</h2>
+            <p class="small muted">Before a storm signal, keep at least these quantities so the store can serve the building when roads flood or power is cut.</p>
+          </div>
+          <button class="btn btn-orange" id="dis-order">Order the shortfall</button>
+        </div>
+        <div id="dis-score"></div>
+        <div class="table-wrap"><table id="dis-table"></table></div>
+      </div>
+    </section>
+
+    <!-- ===== Items ===== -->
+    <section class="tab-panel" id="tab-items">
+      <div class="card">
+        <h2>Reorder rules</h2>
+        <p class="small muted">Reorder point = order when stock falls to this. Reorder qty = how much to order. Changes save when you press Save.</p>
+        <form id="rules-form"><div class="table-wrap"><table id="rules-table"></table></div>
+          <div class="row" style="margin-top:12px"><button class="btn" type="submit">Save rules</button><span class="small muted" id="rules-msg"></span></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Add raw material</h2>
+        <form id="mat-form" class="form-grid">
+          <label>Name <input name="name" required></label>
+          <label>Unit <input name="unit" required placeholder="pc, kg, pack"></label>
+          <label>Cost per unit (₱) <input name="cost" type="number" min="0" step="0.01" required></label>
+          <div class="row"><button class="btn" type="submit">Add</button></div>
+        </form>
+        <p class="small muted">Manufacturing can then use the new material in its recipes.</p>
+      </div>
+    </section>
   </main>
 
   <footer id="app-footer"></footer>
 
+  <!-- Shared data: every page loads ALL seed files, in this order -->
   <script src="../../assets/js/store.js"></script>
   <script src="../../data/shared.seed.js"></script>
   <script src="../../data/hr.seed.js"></script>
+  <script src="../../data/sales.seed.js"></script>
+  <script src="../../data/manufacturing.seed.js"></script>
+  <script src="../../data/procurement.seed.js"></script>
+  <script src="../../data/finance.seed.js"></script>
+  <script src="../../data/bi.seed.js"></script>
   <script src="../../data/accounts.js"></script>
   <script src="../../assets/js/nav.js"></script>
+  <script src="../../assets/js/inventory.js"></script>
+  <!-- This module -->
   <script src="procurement.js"></script>
 </body>
 </html>

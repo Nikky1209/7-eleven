@@ -9,14 +9,18 @@ Plain **HTML, CSS and JavaScript**. No backend, no install, no build step.
 
 | # | Module | Group | Folder | Status |
 |---|---|---|---|---|
-| 1 | Human Resources | Samson Group | [`modules/hr`](modules/hr) | Working: employees, roster, attendance, payroll |
-| 2 | Manufacturing | Pialan Group | [`modules/manufacturing`](modules/manufacturing) | Starter page |
-| 3 | Sales | Malingin Group | [`modules/sales`](modules/sales) | Starter page |
-| 4 | Finance | Montebon Group | [`modules/finance`](modules/finance) | Starter page |
-| 5 | Procurement | Capuras Group | [`modules/procurement`](modules/procurement) | Starter page |
-| 6 | Business Intelligence | Galing-galing Group | [`modules/bi`](modules/bi) | Starter page |
+| # | Module | Group | Folder | What works | Guide |
+|---|---|---|---|---|---|
+| 1 | Human Resources | Samson Group | [`modules/hr`](modules/hr) | Employees, 24/7 roster, attendance, payroll at ₱582 | [HR IMRAD](docs/modules/hr/hr-imrad.md) |
+| 2 | Manufacturing | Pialan Group | [`modules/manufacturing`](modules/manufacturing) | Food counter board, production plan, batches with expiry, wastage, recipes (BOM) | [Guide](docs/modules/manufacturing/README.md) |
+| 3 | Sales | Malingin Group | [`modules/sales`](modules/sales) | POS (cash, GCash, Maya, card), failed-payment log, senior/PWD, promos, receipts, daily report | [Guide](docs/modules/sales/README.md) |
+| 4 | Finance | Montebon Group | [`modules/finance`](modules/finance) | Profit & loss, shift cash count, expenses, supplier payables, payroll cost | [Guide](docs/modules/finance/README.md) |
+| 5 | Procurement | Capuras Group | [`modules/procurement`](modules/procurement) | Stock levels, reorder, purchase orders, receiving, discrepancies, suppliers, typhoon stock | [Guide](docs/modules/procurement/README.md) |
+| 6 | Business Intelligence | Galing-galing Group | [`modules/bi`](modules/bi) | Dashboard, peak hours vs. staff, weather / outage impact, targets | [Guide](docs/modules/bi/README.md) |
 
-Documents: [Overall IMRAD](docs/00-overall-imrad.md) · [HR IMRAD](docs/modules/hr/hr-imrad.md)
+All six modules work and share data. Each group's job now is to **review, improve and present its own module**: read your guide, try every tab, change what your group wants, and write your module IMRAD (use the HR one as a template).
+
+Documents: [Overall IMRAD](docs/00-overall-imrad.md) · [HR IMRAD](docs/modules/hr/hr-imrad.md) · [How the modules share data](docs/integration.md)
 
 ## Run it on your computer (VS Code)
 
@@ -47,7 +51,7 @@ The accounts live in one file, [`data/accounts.js`](data/accounts.js). This is a
 
 **2. In the code (GitHub).** The repo owner adds each member as a collaborator (repo **Settings → Collaborators**). Each group then edits only its own folder, `modules/<module>/` plus `data/<module>.seed.js`, on its own branch and opens a pull request (see [Team workflow](#team-workflow-github)).
 
-New module pages must load `data/accounts.js` before `assets/js/nav.js` (the starter pages already do).
+Every page loads all seed files, then `data/accounts.js`, then `assets/js/nav.js` (copy the `<script>` block from any module page).
 
 ## Folder layout
 
@@ -59,10 +63,11 @@ data/accounts.js         Demo login accounts (one per group + admin)
 assets/css/style.css     Shared styles (buttons, tables, cards, tabs)
 assets/js/store.js       Shared data layer (ERP.get / ERP.set ...)
 assets/js/nav.js         Shared top menu and footer
+assets/js/inventory.js   Shared stock calculator (stock = deliveries + production - wastage - sales)
 data/shared.seed.js      Sample data used by several modules (store info, products)
-data/hr.seed.js          HR sample data
-modules/<module>/        One folder per group: index.html, <module>.js, optional .css
-docs/                    IMRAD documents
+data/<module>.seed.js    Each module's sample data (sales, manufacturing, procurement, finance, bi, hr)
+modules/<module>/        One folder per group: index.html, <module>.js, optional .css, rules file + test
+docs/                    IMRAD documents, module guides, integration notes
 ```
 
 ## How modules share data
@@ -81,8 +86,10 @@ ERP.esc(text)     // escape text before putting it in innerHTML
 
 **Rules**
 - Only **write** keys that start with your module name (`sales.`, `finance.` ...). Read anything.
-- Put your starting data in `data/<module>.seed.js` with `ERP.registerSeed('<module>', { ... })`, then add a `<script>` line for it on every page, right after the other seed files.
+- Put your starting data in `data/<module>.seed.js` with `ERP.registerSeed('<module>', { ... })`. Seeds load in this order on every page: shared, hr, sales, manufacturing, procurement, finance, bi (later seeds read earlier ones).
+- If you change the shape of seed data, bump `DATA_VERSION` in `assets/js/store.js` so old demo data is reset once.
 - **Reset demo data** (footer button) clears this browser's data and reloads the seeds. Data does not sync between computers.
+- Sample sales, batches, deliveries and cash counts are generated around **today** the first time a browser opens the site, so the demo always looks current.
 
 ### Data already available
 
@@ -95,6 +102,19 @@ ERP.esc(text)     // escape text before putting it in innerHTML
 | `hr.attendance` | HR | Time in / time out records |
 | `hr.payrollRuns` | HR | Saved payroll runs with totals (for Finance and BI) |
 | `hr.settings` | HR | Minimum wage (₱582) and pay rates |
+| `sales.transactions` | Sales | Every sale or failed payment: lines, discounts, total, method, status, cashier |
+| `sales.promos` | Sales | Promos (% off, products, days, time window) |
+| `manufacturing.recipes` | Manufacturing | Bill of materials per food item, holding time |
+| `manufacturing.batches` | Manufacturing | Food cooked: product, qty, time, expiry, materials used |
+| `manufacturing.wastage` | Manufacturing | Food / materials thrown away and why |
+| `procurement.materials` | Procurement | Raw materials with cost |
+| `procurement.suppliers` | Procurement | Suppliers and lead times |
+| `procurement.stockRules` | Procurement | Reorder point, reorder qty, supplier per item |
+| `procurement.purchaseOrders`, `procurement.receipts` | Procurement | Orders and deliveries received |
+| `finance.expenses`, `finance.cashCounts`, `finance.payments` | Finance | Bills, shift drawer counts, supplier payments |
+| `bi.events`, `bi.targets` | BI | Rain / outage log and dashboard targets |
+
+Stock on hand is **calculated** by `ERPInventory.onHand(ERPInventory.load())`, not stored. See [docs/integration.md](docs/integration.md).
 
 ## Team workflow (GitHub)
 
@@ -113,8 +133,11 @@ Repository: https://github.com/Nikky1209/7-eleven
 
 ## Tests
 
-The HR pay rules have a small test you can run with Node.js:
+The money and stock rules have small tests you can run with Node.js:
 
 ```
 node modules/hr/payroll.test.js
+node modules/sales/pos.test.js
+node modules/finance/pnl.test.js
+node assets/js/inventory.test.js
 ```

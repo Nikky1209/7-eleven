@@ -10,117 +10,84 @@
 <body data-module="home">
   <header id="app-nav"></header>
 
-  <!-- ===== Promo-style carousel ===== -->
-  <section class="carousel" aria-label="Highlights">
-    <div class="slides" id="slides">
-      <div class="slide s1">
-        <div class="slide-inner">
-          <div>
-            <span class="eyebrow">📍 Sambag II, Cebu City</span>
-            <h1>7-Eleven <span class="hl">West Jones</span><br>Store ERP</h1>
-            <p>One system for the whole store: people, food prep, sales, money, stock and reports. Built for a store that never closes.</p>
-            <div class="cta-row">
-              <a class="btn btn-white btn-lg" href="modules/hr/index.html" id="my-module">Open my module</a>
-              <a class="btn btn-outline btn-lg" href="#modules">See all modules</a>
-            </div>
-          </div>
-          <div class="promo-card">
-            <div class="label">Open 24/7 Every Day</div>
-            <div class="shift-chips">
-              <span class="m">Morning<small>6 AM – 2 PM</small></span>
-              <span class="a">Afternoon<small>2 – 10 PM</small></span>
-              <span class="n">Night<small>10 PM – 6 AM</small></span>
-            </div>
-            <ul><li>Roster warns when a shift is short</li><li>Attendance feeds payroll directly</li></ul>
-          </div>
+  <!-- ===== Hero: who is logged in, the current shift, and today's live numbers ===== -->
+  <section class="hero2">
+    <div class="hero2-bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+    <div class="hero2-inner">
+      <div class="hero2-copy">
+        <div class="hero2-meta">
+          <span class="pill" id="h-place"></span>
+          <span class="pill live"><b></b><span id="h-clock"></span></span>
         </div>
-      </div>
-      <div class="slide s2">
-        <div class="slide-inner">
-          <div>
-            <span class="eyebrow">New wage order · Region VII</span>
-            <h1>Payroll ready for the <span class="hl">₱582</span> minimum wage</h1>
-            <p>Night differential, overtime, holiday pay and SSS, PhilHealth and Pag-IBIG deductions, computed from actual time records.</p>
-            <div class="cta-row"><a class="btn btn-white btn-lg" href="modules/hr/index.html">Run payroll</a></div>
-          </div>
-          <div class="promo-card">
-            <div class="label">Cebu City daily minimum</div>
-            <div class="big">₱582<small> /day</small></div>
-            <ul><li>Effective 14 October 2026</li><li>Below-minimum rates are flagged</li></ul>
-          </div>
+        <p class="hello" id="h-hello"></p>
+        <h1>7-Eleven <span class="hl">West Jones</span><br>Store ERP</h1>
+        <p class="lede">One system for the whole store: people, food prep, sales, money, stock and reports. Built for a store that never closes.</p>
+        <div class="cta-row">
+          <a class="btn btn-yellow btn-lg" href="modules/bi/index.html" id="my-module">Open the dashboard</a>
+          <a class="btn btn-glass btn-lg" href="#modules">See all modules</a>
         </div>
+        <div class="shift-track" id="h-shifts"></div>
       </div>
-      <div class="slide s3">
-        <div class="slide-inner">
-          <div>
-            <span class="eyebrow">6 groups · 1 system</span>
-            <h1>Data entered once, <span class="hl">used everywhere</span></h1>
-            <p>HR payroll becomes a Finance expense. Sales update stock in Procurement. Everything shows up in BI.</p>
-            <div class="cta-row"><a class="btn btn-white btn-lg" href="#how">How it connects</a></div>
-          </div>
-          <div class="promo-card">
-            <div class="label">Shared store data</div>
-            <div class="flow" style="justify-content:flex-start">
-              <span>HR</span><i>→</i><span>Finance</span><i>→</i><span>BI</span>
-            </div>
-            <ul><li>Shared employee list</li><li>Shared product list</li></ul>
-          </div>
+
+      <aside class="live-card" aria-label="Today at the store">
+        <div class="live-head">
+          <span>Today's sales</span>
+          <span class="badge" id="h-trend"></span>
         </div>
-      </div>
+        <div class="live-big" id="h-sales"></div>
+        <div class="live-sub" id="h-sales-sub"></div>
+        <div class="spark" id="h-spark" aria-label="Sales by hour today"></div>
+        <div class="spark-axis"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div>
+        <div class="live-grid" id="h-mini"></div>
+      </aside>
     </div>
-    <button class="car-btn car-prev" aria-label="Previous slide">‹</button>
-    <button class="car-btn car-next" aria-label="Next slide">›</button>
-    <div class="dots" id="dots"></div>
   </section>
 
-  <div class="strip"><div class="strip-inner"><span>24/7 operations</span><span>Real-time roster</span><span>Automatic payroll</span><span>One shared database</span></div></div>
-
-  <main>
-    <!-- ===== Quick stats ===== -->
-    <div class="grid stats" id="stats"></div>
+  <main class="home">
+    <!-- ===== Needs attention ===== -->
+    <section class="attn" id="attn" aria-label="Needs attention"></section>
 
     <!-- ===== Modules ===== -->
-    <h2 class="section-title" id="modules">Our Modules</h2>
-    <p class="section-sub">Six connected modules, each built by one group, sharing one set of store data.</p>
-    <div class="mod-grid" id="mod-grid"></div>
+    <div class="sec-head" id="modules">
+      <span class="kicker">6 groups · 1 system</span>
+      <h2>Our modules</h2>
+      <p>Each group owns one module. All six share the same store data, live.</p>
+    </div>
+    <div class="mod-grid2" id="mod-grid"></div>
 
-    <!-- ===== How it connects ===== -->
-    <h2 class="section-title" id="how">Why an ERP?</h2>
-    <p class="section-sub">The store's records stop living in separate notebooks and spreadsheets.</p>
-    <div class="feat-grid">
-      <div class="card feat">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-        <h3>Built for 24/7</h3>
-        <p class="small muted">Three shifts a day, every day. Rosters, attendance and night pay handled in one place.</p>
-      </div>
-      <div class="card feat">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
-        <h3>Enter once, use everywhere</h3>
-        <div class="flow"><span>Sales</span><i>→</i><span>Procurement</span><i>→</i><span>BI</span></div>
-      </div>
-      <div class="card feat">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 16V9M11 16V5M16 16v-6M21 16v-3"/></svg></div>
-        <h3>Decide with data</h3>
-        <p class="small muted">See labor cost against sales, wastage, and how rain or outages affect the store.</p>
-      </div>
+    <!-- ===== How data flows ===== -->
+    <div class="sec-head" id="how">
+      <span class="kicker">Enter once, use everywhere</span>
+      <h2>How the modules connect</h2>
+      <p>The store's records stop living in separate notebooks and spreadsheets.</p>
+    </div>
+    <div class="flow-grid" id="flows"></div>
+
+    <!-- ===== Why ===== -->
+    <div class="why">
+      <div class="why-item"><span class="why-ico r" data-ico="clock"></span><div><h3>Built for 24/7</h3><p>Three shifts a day, every day. Roster, attendance, night pay and shift cash counts in one place.</p></div></div>
+      <div class="why-item"><span class="why-ico o" data-ico="box"></span><div><h3>Stock that adds up</h3><p>Every sale, batch, delivery and wastage moves stock automatically. Low items are flagged before they run out.</p></div></div>
+      <div class="why-item"><span class="why-ico g" data-ico="bi"></span><div><h3>Decide with data</h3><p>Labor cost against sales, wastage, payment failures, and how rain or brownouts hit the store.</p></div></div>
     </div>
 
-    <!-- ===== Docs band ===== -->
-    <div class="docs-band">
-      <div>
+    <!-- ===== Docs ===== -->
+    <div class="docs-band2">
+      <div class="docs-ico" data-ico="doc"></div>
+      <div class="docs-copy">
         <h2>Project documents</h2>
-        <p>Read the research behind the system in IMRAD format.</p>
+        <p>The research behind the system in IMRAD format, plus a guide for every module.</p>
       </div>
       <div class="cta-row">
-        <a class="btn btn-white" href="docs/00-overall-imrad.md">Overall IMRAD</a>
-        <a class="btn btn-outline" href="docs/modules/hr/hr-imrad.md">HR IMRAD</a>
-        <a class="btn btn-outline" href="docs/integration.md">How modules connect</a>
+        <a class="btn btn-yellow" href="docs/00-overall-imrad.md">Overall IMRAD</a>
+        <a class="btn btn-glass" href="docs/modules/hr/hr-imrad.md">HR IMRAD</a>
+        <a class="btn btn-glass" href="docs/integration.md">How modules connect</a>
       </div>
     </div>
   </main>
 
   <footer id="app-footer"></footer>
 
+  <!-- Shared data: every page loads ALL seed files, in this order -->
   <script src="assets/js/store.js"></script>
   <script src="data/shared.seed.js"></script>
   <script src="data/hr.seed.js"></script>
@@ -134,103 +101,120 @@
   <script src="assets/js/inventory.js"></script>
   <script src="modules/sales/pos.js"></script>
   <script>
+    /* Home page. Reads every module, writes nothing. */
     (function () {
-      const esc = ERP.esc;
-      const ICON = {
-        users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
-        chef: '<path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 9.18 0A4 4 0 0 1 18 13.87V21H6z"/><path d="M6 17h12"/>',
-        cart: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
-        wallet: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h2M2 9h20"/>',
-        truck: '<path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
-        chart: '<path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/>',
-        clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-        alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>',
-        peso: '<path d="M7 21V3h6a5 5 0 0 1 0 10H7M4 7h14M4 10h14"/>'
-      };
-      const svg = (n) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICON[n] + '</svg>';
-
-      /* ---- carousel ---- */
-      const slides = document.getElementById('slides');
-      const n = slides.children.length;
-      const dots = document.getElementById('dots');
-      let i = 0, timer;
-      dots.innerHTML = Array.from({ length: n }, (_, k) => '<button aria-label="Slide ' + (k + 1) + '"></button>').join('');
-      function go(k) {
-        i = (k + n) % n;
-        slides.style.transform = 'translateX(' + (-100 * i) + '%)';
-        Array.from(dots.children).forEach((d, j) => d.classList.toggle('on', j === i));
-      }
-      function auto() { clearInterval(timer); timer = setInterval(() => go(i + 1), 6000); }
-      document.querySelector('.car-prev').onclick = () => { go(i - 1); auto(); };
-      document.querySelector('.car-next').onclick = () => { go(i + 1); auto(); };
-      Array.from(dots.children).forEach((d, j) => { d.onclick = () => { go(j); auto(); }; });
-      go(0); auto();
-
-      /* ---- stats from shared data ---- */
+      const esc = ERP.esc, peso = ERP.peso, ico = ERP_ICON;
+      const round = (n) => peso(n).replace(/\.\d\d$/, '');
+      const $ = (s) => document.querySelector(s);
+      const me = ERP_AUTH.user() || { name: '', role: '' };
       const now = new Date();
-      const today = ERP.isoDate(now);
+      const today = ERP.isoDate(now), nowT = ERP.nowTime(now);
       const h = now.getHours();
-      const shift = h >= 6 && h < 14 ? 'M' : h >= 14 && h < 22 ? 'A' : 'N';
-      const shiftDate = h < 6 ? ERP.addDays(today, -1) : today;
-      const shiftName = { M: 'morning', A: 'afternoon', N: 'night' }[shift];
+      const shift = ERP.shiftOf(nowT), shiftDate = ERP.shiftDate(today, nowT);
+
+      /* ---- hero text ---- */
+      $('#h-place').innerHTML = ico('pin') + 'Sambag II, Cebu City';
+      $('#h-hello').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', ' + me.name + '!';
+      const tick = () => { $('#h-clock').textContent = new Date().toLocaleString('en-PH', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' · Open now'; };
+      tick(); setInterval(tick, 30000);
+      document.querySelectorAll('[data-ico]').forEach((el) => { el.innerHTML = ico(el.dataset.ico); });
+
+      const my = $('#my-module');
+      if (me.role && me.role !== 'admin') {
+        const m = ERP_MODULES.find((x) => x.id === me.role);
+        my.href = 'modules/' + me.role + '/index.html';
+        my.textContent = 'Open ' + (m ? m.name : 'my module');
+      }
+
+      /* ---- shifts ---- */
       const emps = ERP.get('hr.employees', []).filter((e) => e.status === 'Active');
       const sched = ERP.get('hr.schedule', []).filter((s) => emps.some((e) => e.id === s.employeeId));
-      const onDuty = sched.filter((s) => s.date === shiftDate && s.shift === shift).length;
-      const min = (ERP.get('hr.settings', {}).minShiftStaff) || { M: 2, A: 2, N: 2 };
-      const dow = (now.getDay() + 6) % 7;
-      const monday = ERP.addDays(today, -dow);
-      let short = 0;
-      for (let d = 0; d < 7; d++) {
-        const date = ERP.addDays(monday, d);
-        ['M', 'A', 'N'].forEach((c) => { if (sched.filter((s) => s.date === date && s.shift === c).length < (min[c] || 0)) short++; });
-      }
-      const runs = ERP.get('hr.payrollRuns', []);
-      const last = runs[runs.length - 1];
-      const sales = SalesPOS.summarize(ERP.get('sales.transactions', []).filter((t) => t.date === today));
-      const inv = ERPInventory.load(), onHand = ERPInventory.onHand(inv), rules = ERP.get('procurement.stockRules', {});
-      const toReorder = Object.keys(rules).filter((k) => (onHand[k] || 0) <= rules[k].reorderPoint).length;
-      const stats = [
-        ['cart', 'g', "Today's sales (" + sales.count + ' transactions)', ERP.peso(sales.net)],
-        ['truck', 'o', 'Items to reorder', toReorder],
-        ['users', 'g', 'Active employees', emps.length],
-        ['clock', 'o', 'On duty now (' + shiftName + ')', onDuty + ' crew'],
-        ['alert', 'r', 'Short shifts this week', short],
-        ['peso', 'd', 'Last payroll (net)', last ? ERP.peso(last.totals.net) : 'None yet']
-      ];
-      document.getElementById('stats').innerHTML = stats.map((s) =>
-        '<div class="card stat-card"><div class="stat-ico ' + s[1] + '">' + svg(s[0]) + '</div><div><div class="muted small">' + esc(s[2]) + '</div><div class="stat">' + esc(s[3]) + '</div></div></div>').join('');
+      const onShift = (c) => sched.filter((s) => s.date === shiftDate && s.shift === c).length;
+      const SH = [['M', 'Morning', '6 AM – 2 PM'], ['A', 'Afternoon', '2 – 10 PM'], ['N', 'Night', '10 PM – 6 AM']];
+      $('#h-shifts').innerHTML = SH.map((s) => '<div class="st ' + s[0].toLowerCase() + (s[0] === shift ? ' now' : '') + '"><strong>' + s[1] + (s[0] === shift ? ' <em>NOW</em>' : '') + '</strong><span>' + s[2] + ' · ' + onShift(s[0]) + ' crew</span></div>').join('');
 
-      /* ---- module cards ---- */
+      /* ---- live sales card ---- */
+      const tx = ERP.get('sales.transactions', []);
+      const s = SalesPOS.summarize(tx.filter((t) => t.date === today));
+      const yday = ERP.addDays(today, -1);
+      const ys = SalesPOS.summarize(tx.filter((t) => t.date === yday && t.time <= nowT));
+      $('#h-sales').textContent = peso(s.net);
+      $('#h-sales-sub').textContent = s.count + ' transactions · avg basket ' + peso(s.avg);
+      const diff = ys.net ? Math.round((s.net - ys.net) / ys.net * 100) : 0;
+      const tr = $('#h-trend');
+      tr.textContent = (diff >= 0 ? '▲ ' : '▼ ') + Math.abs(diff) + '% vs yesterday';
+      tr.className = 'badge ' + (diff >= 0 ? 'ok' : 'bad');
+      tr.title = 'Compared with yesterday up to the same time (' + round(ys.net) + ')';
+      const maxH = Math.max.apply(null, s.byHour.concat([1]));
+      $('#h-spark').innerHTML = s.byHour.map((v, i) => '<i class="' + (i === h ? 'cur' : i > h ? 'fut' : '') + '" style="height:' + Math.max(4, v / maxH * 100) + '%" title="' + (i % 12 || 12) + (i < 12 ? ' AM' : ' PM') + ': ' + round(v) + '"></i>').join('');
+
+      const inv = ERPInventory.load(), onHand = ERPInventory.onHand(inv), rules = ERP.get('procurement.stockRules', {});
+      const lowList = Object.keys(rules).filter((k) => (onHand[k] || 0) <= rules[k].reorderPoint);
+      const items = ERPInventory.items(inv);
+      const nameOf = (k) => (items.find((i) => i.sku === k) || { name: k }).name;
+      $('#h-mini').innerHTML = [
+        ['hr', onShift(shift), 'crew on duty'],
+        ['manufacturing', ERP.get('manufacturing.batches', []).filter((b) => b.date === today).reduce((t, b) => t + b.qty, 0), 'food made today'],
+        ['procurement', lowList.length, 'items to reorder']
+      ].map((x) => '<div><span class="mi">' + ico(x[0]) + '</span><strong>' + esc(x[1]) + '</strong><small>' + x[2] + '</small></div>').join('');
+
+      /* ---- needs attention ---- */
+      const digital = tx.filter((t) => t.date === today && t.method !== 'Cash' && t.status !== 'Voided');
+      const failed = digital.filter((t) => t.status === 'Failed').length;
+      const fs = ERP.get('finance.settings', {});
+      const cash = ERP.get('sales.transactions', []);
+      const flagged = ERP.get('finance.cashCounts', []).filter((c) => c.date >= ERP.addDays(today, -6)).filter((c) => {
+        const exp = (fs.cashFloat || 0) + cash.filter((t) => t.status === 'Paid' && t.method === 'Cash' && t.shift === c.shift && ERP.shiftDate(t.date, t.time) === c.date).reduce((a, t) => a + t.total, 0);
+        return Math.abs(c.counted - exp) > (fs.varianceTolerance || 50);
+      });
+      const paidIds = ERP.get('finance.payments', []).map((p) => p.receiptId);
+      const payables = ERP.get('procurement.receipts', []).filter((r) => !paidIds.includes(r.id));
+      const openPO = ERP.get('procurement.purchaseOrders', []).filter((p) => ['Sent', 'Partially received'].includes(p.status));
+      const runs = ERP.get('hr.payrollRuns', []);
+      const attn = [
+        { tone: lowList.length ? 'warn' : 'ok', icon: 'box', title: lowList.length ? lowList.length + ' items to reorder' : 'Stock is OK', text: lowList.length ? lowList.slice(0, 3).map(nameOf).join(', ') + (lowList.length > 3 ? ' +' + (lowList.length - 3) + ' more' : '') + ' · ' + openPO.length + ' order(s) on the way' : 'Everything is above its reorder point.', mod: 'procurement' },
+        { tone: failed ? 'bad' : 'ok', icon: 'wifi', title: failed + ' failed e-wallet / card payment' + (failed === 1 ? '' : 's'), text: 'Today, out of ' + digital.length + ' attempts. Customers were asked to retry or pay cash.', mod: 'sales' },
+        { tone: flagged.length ? 'bad' : 'ok', icon: 'peso', title: flagged.length ? flagged.length + ' cash count' + (flagged.length === 1 ? '' : 's') + ' to check' : 'Cash counts OK', text: flagged.length ? 'Over / short past ±' + peso(fs.varianceTolerance || 50) + ' in the last 7 days.' : 'All shift counts in the last 7 days are within tolerance.', mod: 'finance' },
+        { tone: 'info', icon: 'finance', title: round(ERP.sum(payables, (r) => r.total)) + ' to pay suppliers', text: payables.length + ' unpaid deliveries · last payroll: ' + (runs.length ? round(runs[runs.length - 1].totals.net) : 'none saved yet'), mod: 'finance' }
+      ];
+      $('#attn').innerHTML = '<div class="attn-title"><span>' + ico('alert') + '</span><strong>Needs attention</strong><small>Live from all modules</small></div>' +
+        '<div class="attn-grid">' + attn.map((a) => {
+          const can = ERP_AUTH.canOpen(a.mod);
+          return '<' + (can ? 'a href="modules/' + a.mod + '/index.html"' : 'div') + ' class="attn-card ' + a.tone + '"><span class="ai">' + ico(a.icon) + '</span><div><strong>' + esc(a.title) + '</strong><p>' + esc(a.text) + '</p></div>' + (can ? '<span class="go">' + ico('arrow') + '</span>' : '') + '</' + (can ? 'a' : 'div') + '>';
+        }).join('') + '</div>';
+
+      /* ---- module cards with one live number each ---- */
+      const p7 = SalesPOS.summarize(tx.filter((t) => t.date >= ERP.addDays(today, -7) && t.date < today));
       const info = {
-        hr: ['users', 'c-r', 'Employees, 24/7 shift roster, attendance and payroll at the ₱582 minimum wage.', true],
-        manufacturing: ['chef', 'c-o', 'In-store food prep: recipes, production plan by cooking time, batches, expiry and wastage.', true],
-        sales: ['cart', 'c-g', 'Point of sale, cash / GCash / Maya / card payments, failed-payment log, promos and daily sales report.', true],
-        finance: ['wallet', 'c-r', 'Profit & loss, shift cash count, expenses, supplier payables and payroll cost from HR.', true],
-        procurement: ['truck', 'c-o', 'Stock levels, reorder points, purchase orders, receiving, suppliers and typhoon-ready stock.', true],
-        bi: ['chart', 'c-g', 'Dashboards: sales trends, labor cost %, wastage, payment failures and peak hours vs staff.', true]
+        hr: ['c-r', 'Human Resources', 'Employees, 24/7 shift roster, attendance and payroll at the ₱582 minimum wage.', emps.length + ' active employees'],
+        manufacturing: ['c-o', 'Manufacturing', 'In-store food prep: recipes, production plan by cooking time, batches, expiry and wastage.', ERP.get('manufacturing.recipes', []).length + ' recipes on the menu'],
+        sales: ['c-g', 'Sales', 'Point of sale with cash, GCash, Maya and card, failed-payment log, promos and daily report.', round(s.net) + ' sold today'],
+        finance: ['c-r', 'Finance', 'Profit & loss, shift cash count, expenses, supplier payables and payroll cost from HR.', payables.length + ' supplier bills to pay'],
+        procurement: ['c-o', 'Procurement', 'Stock levels, reorder points, purchase orders, receiving, suppliers and typhoon-ready stock.', lowList.length + ' items to reorder'],
+        bi: ['c-g', 'Business Intelligence', 'Dashboards: sales trends, labor cost %, wastage, payment failures, peak hours vs staff.', round(p7.net / 7) + ' avg daily sales']
       };
-      const me = ERP_AUTH.user();
-      if (me) {
-        const my = document.getElementById('my-module');
-        if (me.role === 'admin') { my.href = 'modules/bi/index.html'; my.textContent = 'Open the dashboard'; }
-        else { my.href = 'modules/' + me.role + '/index.html'; my.textContent = 'Open my module'; }
-      }
-      document.getElementById('mod-grid').innerHTML = ERP_MODULES.map((m, k) => {
-        const x = info[m.id];
-        const ok = ERP_AUTH.canOpen(m.id);
-        if (!ok) {
-          return '<div class="mod locked ' + x[1] + '" title="Log in as ' + esc(m.id) + ' or admin to open">' +
-            '<div class="mod-top">' + svg(x[0]) + '<span class="num">0' + (k + 1) + '</span></div>' +
-            '<div class="mod-body"><h3>' + esc(m.name === 'BI' ? 'Business Intelligence' : m.name === 'HR' ? 'Human Resources' : m.name) + '</h3>' +
-            '<span class="grp">' + esc(m.group) + '</span><p>' + esc(x[2]) + '</p>' +
-            '<div class="mod-foot"><span class="badge">🔒 Locked</span><span class="small muted">Other group</span></div></div></div>';
-        }
-        return '<a class="mod ' + x[1] + '" href="modules/' + m.id + '/index.html">' +
-          '<div class="mod-top">' + svg(x[0]) + '<span class="num">0' + (k + 1) + '</span></div>' +
-          '<div class="mod-body"><h3>' + esc(m.name === 'BI' ? 'Business Intelligence' : m.name === 'HR' ? 'Human Resources' : m.name) + '</h3>' +
-          '<span class="grp">' + esc(m.group) + '</span><p>' + esc(x[2]) + '</p>' +
-          '<div class="mod-foot">' + (x[3] ? '<span class="badge ok">Working</span>' : '<span class="badge warn">Starter page</span>') + '<span class="go">Open →</span></div></div></a>';
+      $('#mod-grid').innerHTML = ERP_MODULES.map((m, k) => {
+        const x = info[m.id], ok = ERP_AUTH.canOpen(m.id);
+        const body = '<div class="m2-top"><span class="m2-ico ' + x[0] + '">' + ico(m.id) + '</span><span class="m2-num">0' + (k + 1) + '</span></div>' +
+          '<h3>' + esc(x[1]) + '</h3><span class="m2-grp">' + esc(m.group) + '</span><p>' + esc(x[2]) + '</p>' +
+          '<div class="m2-foot">' + (ok ? '<span class="m2-live">' + esc(x[3]) + '</span><span class="m2-go">Open ' + ico('arrow') + '</span>' : '<span class="m2-lock">🔒 Log in as ' + esc(m.id) + ' or admin</span>') + '</div>';
+        return ok ? '<a class="m2 ' + x[0] + '" href="modules/' + m.id + '/index.html">' + body + '</a>' : '<div class="m2 locked ' + x[0] + '">' + body + '</div>';
       }).join('');
+
+      /* ---- data flows ---- */
+      const F = [
+        ['hr', 'finance', 'Attendance becomes labor cost in the P&L'],
+        ['sales', 'procurement', 'Every sale lowers stock; low items get reordered'],
+        ['sales', 'manufacturing', 'Past sales set how much food to cook'],
+        ['manufacturing', 'procurement', 'Batches use raw materials; wastage is logged'],
+        ['procurement', 'finance', 'Deliveries become supplier bills to pay'],
+        ['hr', 'bi', 'Crew on duty vs. busy hours'],
+        ['sales', 'finance', 'Cash sales set the expected drawer per shift'],
+        ['finance', 'bi', 'Margin, labor % and net income on the dashboard']
+      ];
+      const name = (id) => (ERP_MODULES.find((m) => m.id === id) || {}).name;
+      const col = { hr: 'r', finance: 'r', manufacturing: 'o', procurement: 'o', sales: 'g', bi: 'g' };
+      $('#flows').innerHTML = F.map((f) => '<div class="flow2"><div class="fl-row"><span class="fl ' + col[f[0]] + '">' + ico(f[0]) + name(f[0]) + '</span><span class="fl-arrow">' + ico('arrow') + '</span><span class="fl ' + col[f[1]] + '">' + ico(f[1]) + name(f[1]) + '</span></div><p>' + esc(f[2]) + '</p></div>').join('');
     })();
   </script>
 </body>

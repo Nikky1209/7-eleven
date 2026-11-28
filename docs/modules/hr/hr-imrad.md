@@ -76,14 +76,15 @@ The HR module puts employee records, the roster, attendance and payroll in one p
 | 6 | **Leave management**: file and approve leave, leave balances | Planned |
 | 7 | **Training tracker**: onboarding checklist, food-safety, cash-handling and security drills | Planned |
 | 8 | **Offboarding and turnover report** | Planned |
-| 9 | **User roles and login** | Planned |
+| 9 | **User roles and login**: one demo account per group plus an admin; each group sees only its module | Built (client-side demo) |
 
 ### 1.7 Limitations
 
 - **Prototype only**, for one store; not used for real payroll.
 - **Simplified pay rules.** SSS, PhilHealth and Pag-IBIG are computed as simple percentages, not the official contribution tables. Withholding tax, 13th-month pay, unworked regular-holiday pay, and holiday-plus-rest-day combinations are not yet computed. All rates must be checked against current official tables.
 - **No real devices or agencies.** Biometric time clocks, bank payroll transfer, and filing with SSS, PhilHealth, Pag-IBIG and BIR are not included.
-- **Browser storage.** Data is saved in each browser (localStorage); it does not sync between computers and has no real login or encryption yet, so do not enter real personal data.
+- **Browser storage.** Data is saved in each browser (localStorage); it does not sync between computers and its login is only a client-side demo with no encryption, so do not enter real personal data.
+- **Client-side login only.** The login and per-group access run only in the browser. Accounts and passwords sit in a plain file anyone can read, so it is a demo of role-based access, not real security.
 - **8-hour shifts, no break deduction.** Unpaid meal breaks are not subtracted.
 - **Limited data about the actual store.** Headcount, shift times and turnover are assumptions until the interviews in 2.2 are done.
 

@@ -92,7 +92,7 @@ The prototype is a web application (HTML, CSS, JavaScript) with six connected mo
 | **Finance** | Cash count and reconciliation per shift; expense recording (electricity, rent, payroll from HR); franchise fee / revenue share; simple profit and loss |
 | **Procurement** | Stock levels and reorder points; purchase / delivery requests to the distribution center; receiving and discrepancy reports; disaster-ready stock list |
 | **BI** | Dashboards combining all modules: sales trends, labor cost as % of sales, wastage, peak hours vs. staff on duty, effect of weather or outages |
-| **Shared** | One menu for all modules; shared employee and product data; sample data and a reset button |
+| **Shared** | One menu for all modules; demo login with one account per group and an admin account, so each group opens only its own module; shared employee and product data; sample data and a reset button |
 
 ### 1.7 Limitations
 
@@ -101,6 +101,7 @@ The prototype is a web application (HTML, CSS, JavaScript) with six connected mo
 - **No server or central database.** Data is saved in each browser (localStorage), so it does not sync between computers and can be cleared. User accounts and security are basic.
 - **Simplified rules.** Payroll, tax and contribution rates are simplified and must be checked against current official tables before any real use.
 - **Limited research data.** Little is published about this specific branch. Most store-level problems are inferred **[I]** or still to be verified **[V]** through interviews (see 2.4). PSC figures are national or regional, not for this store.
+- **Client-side login only.** The login and per-group access run only in the browser. Accounts and passwords sit in a plain file anyone can read, so it is a demo of role-based access, not real security.
 - **One branch.** Multi-store features (e.g., comparing branches) are out of scope.
 
 ---

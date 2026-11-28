@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Access denied | West Jones ERP</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-module="denied">
+  <header id="app-nav"></header>
+
+  <main>
+    <div class="card denied">
+      <div class="lock" aria-hidden="true">🔒</div>
+      <h1>Access denied</h1>
+      <p id="denied-msg"></p>
+      <div class="row" style="justify-content:center">
+        <a class="btn" id="my-module" href="index.html">Go to my module</a>
+        <button class="btn btn-ghost" id="switch">Log in as another group</button>
+      </div>
+    </div>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script src="assets/js/store.js"></script>
+  <script src="data/shared.seed.js"></script>
+  <script src="data/hr.seed.js"></script>
+  <script src="data/accounts.js"></script>
+  <script src="assets/js/nav.js"></script>
+  <script>
+    (function () {
+      const u = ERP_AUTH.user();
+      if (!u) return;
+      const id = new URLSearchParams(location.search).get('m') || '';
+      const mod = ERP_MODULES.find((m) => m.id === id);
+      document.getElementById('denied-msg').textContent =
+        'You are logged in as ' + u.name + ' (' + u.role.toUpperCase() + '). ' +
+        (mod ? 'The ' + mod.name + ' module belongs to ' + mod.group + '.' : '') +
+        ' Only that group or the admin account can open it.';
+      document.getElementById('my-module').href = ERP_AUTH.homeFor(u);
+      document.getElementById('switch').addEventListener('click', ERP_AUTH.logout);
+    })();
+  </script>
+</body>
+</html>

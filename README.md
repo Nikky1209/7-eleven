@@ -27,10 +27,35 @@ Documents: [Overall IMRAD](docs/00-overall-imrad.md) · [HR IMRAD](docs/modules/
 
 Opening `index.html` by double-clicking also works.
 
+## How each group gets to its module
+
+There are two kinds of access.
+
+**1. In the app (login).** Open the site and log in with your group's account. You only see and can open your own module. Other modules show as locked, and opening their address directly shows an "Access denied" page. The admin (store manager) account opens all six.
+
+| Username | Password | Can open |
+|---|---|---|
+| `admin` | `admin123` | All modules (store manager) |
+| `hr` | `hr123` | HR (Samson Group) |
+| `manufacturing` | `mfg123` | Manufacturing (Pialan Group) |
+| `sales` | `sales123` | Sales (Malingin Group) |
+| `finance` | `fin123` | Finance (Montebon Group) |
+| `procurement` | `proc123` | Procurement (Capuras Group) |
+| `bi` | `bi123` | BI (Galing-galing Group) |
+
+The accounts live in one file, [`data/accounts.js`](data/accounts.js). This is a demo login that runs only in the browser. Anyone can read the passwords in that file, so it is **not real security**. Never put real passwords or personal data in it.
+
+**2. In the code (GitHub).** The repo owner adds each member as a collaborator (repo **Settings → Collaborators**). Each group then edits only its own folder, `modules/<module>/` plus `data/<module>.seed.js`, on its own branch and opens a pull request (see [Team workflow](#team-workflow-github)).
+
+New module pages must load `data/accounts.js` before `assets/js/nav.js` (the starter pages already do).
+
 ## Folder layout
 
 ```
 index.html               Home / dashboard
+login.html               Login page (demo accounts)
+denied.html              Shown when a group opens another group's module
+data/accounts.js         Demo login accounts (one per group + admin)
 assets/css/style.css     Shared styles (buttons, tables, cards, tabs)
 assets/js/store.js       Shared data layer (ERP.get / ERP.set ...)
 assets/js/nav.js         Shared top menu and footer

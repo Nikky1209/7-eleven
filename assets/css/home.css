@@ -84,3 +84,5 @@
   .mod-grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .slides { transition: none; } }
+.mod.locked { opacity: .55; filter: grayscale(.6); cursor: not-allowed; }
+.mod.locked:hover { transform: none; box-shadow: 0 2px 6px rgba(0,0,0,.06); }

@@ -9,17 +9,22 @@
 <body data-module="home">
   <header id="app-nav"></header>
 
-  <main>
-    <div class="page-head">
+  <section class="hero">
+    <div class="hero-inner">
       <div>
         <h1>7-Eleven West Jones Residences ERP</h1>
-        <p class="muted" id="store-line"></p>
+        <p id="store-line"></p>
       </div>
+      <span class="pill">Open 24/7 Every Day</span>
     </div>
+  </section>
+
+  <main>
 
     <div class="grid" id="stats"></div>
 
-    <h2 style="margin-top:28px">Modules</h2>
+    <h2 class="section-title">Our Modules</h2>
+    <p class="section-sub">Six connected modules, one for each group, sharing one set of store data.</p>
     <div class="grid" id="modules"></div>
 
     <div class="card" style="margin-top:28px">
@@ -40,7 +45,7 @@
   <script>
     (function () {
       const store = ERP.get('shared.store', {});
-      document.getElementById('store-line').textContent = store.address + ' · Open ' + store.hours;
+      document.getElementById('store-line').textContent = store.address;
 
       const today = ERP.isoDate();
       const emps = ERP.get('hr.employees', []).filter((e) => e.status === 'Active');

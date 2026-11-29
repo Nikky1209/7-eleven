@@ -160,7 +160,7 @@
     el.querySelector('#hire').addEventListener('submit', (ev) => {
       ev.preventDefault();
       const d = HR.readEmp(Object.fromEntries(new FormData(ev.target)));
-      if (!HR.belowMinOk(d.dailyRate)) return;
+      if (!HR.pinOk(d) || !HR.belowMinOk(d.dailyRate)) return;
       const emp = Object.assign({ id: HR.nextEmpId(), status: 'Pre-hire', apps: {}, civilStatus: 'Single', emergencyName: '', emergencyRelation: '', emergencyPhone: '' }, d);
       ERP.add(HR.K.emp, emp);
       HR.log(emp.id, 'hired as ' + emp.position + ' (' + emp.employmentType.toLowerCase() + ')');

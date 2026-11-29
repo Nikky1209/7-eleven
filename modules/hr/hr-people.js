@@ -12,7 +12,8 @@
       ['birthDate', 'Birthday', 'date'], ['civilStatus', 'Civil status', 'select', 0, ['Single', 'Married', 'Widowed', 'Separated', 'Solo parent']], ['address', 'Home address']]],
     ['Job and pay', [['position', 'Position', 'select', 1, POSITIONS], ['employmentType', 'Employment type', 'select', 1, TYPES], ['department', 'Department'],
       ['managerId', 'Reports to', 'manager'], ['dateHired', 'Start date', 'date', 1], ['contractEnd', 'Contract end (contractual only)', 'date'],
-      ['dailyRate', 'Daily rate (₱)', 'number', 1], ['status', 'Status', 'select', 1, ['Pre-hire', 'Active', 'Inactive']]]],
+      ['dailyRate', 'Daily rate (₱)', 'number', 1], ['status', 'Status', 'select', 1, ['Pre-hire', 'Active', 'Inactive']],
+      ['pin', 'Crew PIN (4 digits, for My HR and the time clock)', 'pin']]],
     ['Government IDs and documents', [['sssNo', 'SSS number'], ['philhealthNo', 'PhilHealth number'], ['pagibigNo', 'Pag-IBIG MID number'], ['tin', 'BIR TIN'],
       ['healthCardExpiry', 'Health certificate valid until', 'date'], ['contractSigned', 'Signed employment contract on file', 'check']]],
     ['Emergency contact', [['emergencyName', 'Name'], ['emergencyRelation', 'Relationship'], ['emergencyPhone', 'Phone']]]
@@ -31,6 +32,7 @@
           const mgrs = HR.employees().filter((e) => e.status !== 'Inactive' && e.position !== 'Store Crew' && e.id !== v.id);
           return '<label>' + esc(label) + '<select name="' + k + '"><option value="">No manager</option>' + HR.options(mgrs.map((e) => [e.id, e.firstName + ' ' + e.lastName + ' (' + e.position + ')']), val) + '</select></label>';
         }
+        if (type === 'pin') return '<label>' + esc(label) + '<input name="' + k + '" inputmode="numeric" maxlength="4" pattern="\\d{4}" autocomplete="off" placeholder="Leave blank to make one" value="' + esc(val) + '"></label>';
         if (type === 'check') return '<label class="check span-all"><input type="checkbox" name="' + k + '" value="1"' + (val ? ' checked' : '') + '> ' + esc(label) + '</label>';
         return '<label>' + esc(label) + '<input name="' + k + '" type="' + (type || 'text') + '"' + (type === 'number' ? ' min="0" step="0.01"' : '') + ' value="' + esc(val) + '"' + r + '></label>';
       }).join('') + '</div></fieldset>').join('');
@@ -46,6 +48,15 @@
     return out;
   };
 
+  /** Crew PIN: 4 digits. Blank gets a new random one. */
+  HR.newPin = () => String(Math.floor(1000 + Math.random() * 9000));
+  HR.pinOk = function (patch) {
+    if (!patch.pin) { patch.pin = HR.newPin(); return true; }
+    if (/^\d{4}$/.test(patch.pin)) return true;
+    window.alert('The crew PIN must be exactly 4 numbers.');
+    return false;
+  };
+
   HR.belowMinOk = function (rate) {
     const min = HR.settings().minimumDailyRate;
     return !(rate < min) || window.confirm('This daily rate is below the Cebu City minimum wage of ' + peso(min) + '. Save anyway?');
@@ -58,6 +69,7 @@
       wide: true, submit: 'Save changes',
       onSubmit(data) {
         const patch = HR.readEmp(data);
+        if (!HR.pinOk(patch)) return false;
         if (patch.dailyRate !== e.dailyRate && !HR.belowMinOk(patch.dailyRate)) return false;
         const changed = Object.keys(patch).filter((k) => String(patch[k]) !== String(e[k] === undefined ? '' : e[k]));
         if (!changed.length) return;

@@ -13,7 +13,7 @@ ERP.registerSeed('hr', function () {
   const base = (o) => Object.assign({
     department: 'Store Operations', managerId: 'E001', email: '', address: 'Cebu City', birthDate: '', civilStatus: 'Single',
     emergencyName: '', emergencyRelation: '', emergencyPhone: '',
-    sssNo: '', philhealthNo: '', pagibigNo: '', tin: '', healthCardExpiry: '', contractSigned: true, contractEnd: '',
+    sssNo: '', philhealthNo: '', pagibigNo: '', tin: '', healthCardExpiry: '', contractSigned: true, contractEnd: '', pin: '1234',
     apps: { pos: true, food: false, receiving: false, cashCount: false, erp: false }
   }, o);
   const employees = [

@@ -9,7 +9,7 @@
     (function () {
       var u = null;
       try { u = JSON.parse(localStorage.getItem('erp-session')); } catch (e) { /* ignore */ }
-      location.replace(u && u.role ? 'modules/' + (u.role === 'admin' ? 'hr' : u.role) + '/index.html' : 'login.html');
+      location.replace(!u || !u.role ? 'login.html' : u.role === 'crew' ? 'modules/hr/crew.html' : 'modules/' + (u.role === 'admin' ? 'hr' : u.role) + '/index.html');
     })();
   </script>
 </head>

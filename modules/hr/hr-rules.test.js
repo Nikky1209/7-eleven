@@ -57,4 +57,22 @@ assert.strictEqual(wf.tasks[0].due, '2026-12-01');
 wf.tasks[0].done = true;
 assert.deepStrictEqual(R.progress(wf), { done: 1, total: 2, pct: 50 });
 
+// Time clock
+const st3 = [{ code: 'M', start: '06:00' }, { code: 'A', start: '14:00' }, { code: 'N', start: '22:00' }];
+const sch = [{ employeeId: 'E1', date: '2026-12-01', shift: 'M' }, { employeeId: 'E2', date: '2026-11-30', shift: 'N' }];
+let pu = R.decidePunch('E1', '2026-12-01', '06:07', sch, [], st3);
+assert.deepStrictEqual([pu.action, pu.date, pu.shift, pu.lateMin, pu.scheduled], ['in', '2026-12-01', 'M', 7, true]);
+pu = R.decidePunch('E1', '2026-12-01', '05:40', sch, [], st3);
+assert.strictEqual(pu.lateMin, 0, 'early is not late');
+pu = R.decidePunch('E1', '2026-12-01', '14:01', sch, [{ employeeId: 'E1', date: '2026-12-01', timeIn: '06:00', timeOut: '' }], st3);
+assert.strictEqual(pu.action, 'out');
+pu = R.decidePunch('E1', '2026-12-01', '14:30', sch, [{ employeeId: 'E1', date: '2026-12-01', timeIn: '06:00', timeOut: '14:01' }], st3);
+assert.strictEqual(pu.action, 'done', 'cannot clock in twice for the same shift');
+pu = R.decidePunch('E2', '2026-12-01', '00:20', sch, [], st3);
+assert.deepStrictEqual([pu.date, pu.shift, pu.lateMin], ['2026-11-30', 'N', 140], 'after midnight belongs to last night\'s shift');
+pu = R.decidePunch('E3', '2026-12-01', '15:00', sch, [], st3);
+assert.deepStrictEqual([pu.scheduled, pu.shift, pu.date], [false, 'A', '2026-12-01']);
+pu = R.decidePunch('E3', '2026-12-01', '04:30', sch, [{ employeeId: 'E3', date: '2026-11-30', shift: 'A', timeIn: '14:00', timeOut: '22:00' }], st3);
+assert.strictEqual(pu.action, 'in', 'yesterday\'s finished afternoon shift does not block an early punch');
+
 console.log('All HR rules tests passed.');

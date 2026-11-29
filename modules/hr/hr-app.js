@@ -27,7 +27,7 @@
   const NAV = [
     { group: '', items: [['home', 'Home', 'home']] },
     { group: 'People', items: [['people', 'Directory', 'users'], ['org', 'Org chart', 'org'], ['onboarding', 'Onboarding', 'userPlus'], ['offboarding', 'Offboarding', 'userMinus']] },
-    { group: 'Time', items: [['schedule', 'Shift schedule', 'calendar'], ['attendance', 'Time and attendance', 'clock'], ['timeoff', 'Time off', 'sun']] },
+    { group: 'Time', items: [['schedule', 'Shift schedule', 'calendar'], ['attendance', 'Time and attendance', 'clock'], ['timeoff', 'Time off', 'sun'], ['kiosk', 'Store time clock', 'tablet', 'kiosk.html']] },
     { group: 'Pay', items: [['payroll', 'Payroll', 'peso'], ['compliance', 'Compliance', 'shield']] },
     { group: 'Insights', items: [['reports', 'Reports', 'chart']] },
     { group: 'Platform', items: [['apps', 'Apps and access', 'grid'], ['settings', 'Settings', 'gear']] }
@@ -41,6 +41,7 @@
     userMinus: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 11h-6"/>',
     calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    tablet: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     peso: '<path d="M7 21V3h6a5 5 0 0 1 0 10H7M4 7h14M4 10h14"/>',
     shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
@@ -210,7 +211,7 @@
     };
     $('#hr-side').innerHTML = NAV.map((g) =>
       '<div class="hr-side-group">' + (g.group ? '<div class="hr-side-label">' + esc(g.group) + '</div>' : '') +
-      g.items.map(([id, label, ic]) => '<a href="#/' + id + '" class="' + (id === current ? 'on' : '') + '"' + (id === current ? ' aria-current="page"' : '') + '>' +
+      g.items.map(([id, label, ic, href]) => '<a href="' + (href || '#/' + id) + '" class="' + (id === current ? 'on' : '') + '"' + (id === current ? ' aria-current="page"' : '') + '>' +
         icon(ic) + '<span>' + esc(label) + '</span>' + (counts[id] ? '<em class="' + (id === 'compliance' ? 'bad' : '') + '">' + counts[id] + '</em>' : '') + '</a>').join('') +
       '</div>').join('');
   }
@@ -218,23 +219,23 @@
   /* Global search: people by name, ID, position or phone, and HR pages by name */
   function setupSearch() {
     const input = $('#hr-search'), box = $('#hr-search-results');
-    const pages = NAV.flatMap((g) => g.items.map(([id, label, ic]) => ({ id, label, ic })));
+    const pages = NAV.flatMap((g) => g.items.map(([id, label, ic, href]) => ({ id, label, ic, link: href || '#/' + id })));
     let hits = [];
     function show() {
       const q = input.value.trim().toLowerCase();
       if (!q) { box.hidden = true; return; }
       const people = HR.employees().filter((e) => [e.firstName + ' ' + e.lastName, e.id, e.position, e.phone].join(' ').toLowerCase().includes(q)).slice(0, 6);
       const pg = pages.filter((p) => p.label.toLowerCase().includes(q)).slice(0, 4);
-      hits = people.map((e) => '#/people/' + e.id).concat(pg.map((p) => '#/' + p.id));
+      hits = people.map((e) => '#/people/' + e.id).concat(pg.map((p) => p.link));
       box.innerHTML = (people.length ? '<div class="hr-sr-label">People</div>' + people.map((e) => '<a href="#/people/' + esc(e.id) + '">' + HR.avatar(e, 'sm') + '<span>' + esc(e.firstName + ' ' + e.lastName) + ' <small>' + esc(e.position) + ' · ' + esc(e.status) + '</small></span></a>').join('') : '') +
-        (pg.length ? '<div class="hr-sr-label">Pages</div>' + pg.map((p) => '<a href="#/' + p.id + '">' + icon(p.ic) + '<span>' + esc(p.label) + '</span></a>').join('') : '') +
+        (pg.length ? '<div class="hr-sr-label">Pages</div>' + pg.map((p) => '<a href="' + esc(p.link) + '">' + icon(p.ic) + '<span>' + esc(p.label) + '</span></a>').join('') : '') +
         (hits.length ? '' : '<div class="hr-sr-label">No matches</div>');
       box.hidden = false;
     }
     input.addEventListener('input', show);
     input.addEventListener('focus', show);
     input.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Enter' && hits[0]) { HR.go(hits[0]); input.value = ''; box.hidden = true; input.blur(); }
+      if (ev.key === 'Enter' && hits[0]) { if (hits[0][0] !== '#') { location.href = hits[0]; return; } HR.go(hits[0]); input.value = ''; box.hidden = true; input.blur(); }
       if (ev.key === 'Escape') { input.value = ''; box.hidden = true; }
     });
     box.addEventListener('click', () => { input.value = ''; box.hidden = true; });

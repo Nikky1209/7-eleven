@@ -50,6 +50,61 @@
 
   const r2 = (n) => Math.round(n * 100) / 100;
 
+  /*
+   * Government contribution tables in force for 2026.
+   * SSS: RA 11199 schedule, 15% from January 2025 (employee 5%, employer 10%),
+   *      monthly salary credit (MSC) from 5,000 to 35,000 in 500 steps, plus the
+   *      employer-only EC of 10 (MSC below 15,000) or 30.
+   * PhilHealth: UHC Act, 5% of monthly basic salary, floor 10,000, ceiling 100,000,
+   *      split equally (Circular 2020-0005; kept at 5% for 2025 and 2026).
+   * Pag-IBIG: HDMF Circular 460, 2% employee (1% if 1,500 or less) and 2% employer,
+   *      on monthly compensation up to 10,000 (so at most 200 each).
+   * BIR: TRAIN withholding table for 2023 onward (RR 11-2018 Annex E), semi-monthly.
+   */
+  const GOV = {
+    sss: { eePct: 0.05, erPct: 0.10, mscMin: 5000, mscMax: 35000, step: 500, ecLow: 10, ecHigh: 30, ecThreshold: 15000 },
+    philhealth: { pct: 0.05, floor: 10000, ceiling: 100000 },
+    pagibig: { eePct: 0.02, eeLowPct: 0.01, lowLimit: 1500, erPct: 0.02, maxComp: 10000 },
+    // [over, fixed tax, rate on the excess], semi-monthly
+    taxSemiMonthly: [[333333, 91770.70, 0.35], [83333, 16770.70, 0.30], [33333, 4270.70, 0.25], [16667, 937.50, 0.20], [10417, 0, 0.15]]
+  };
+
+  /** SSS monthly salary credit for a month's total compensation. */
+  function sssMsc(monthlyComp) {
+    const g = GOV.sss;
+    if (!(monthlyComp > 0)) return 0;
+    if (monthlyComp < g.mscMin + g.step / 2) return g.mscMin;
+    return Math.min(g.mscMax, g.mscMin + g.step * Math.floor((monthlyComp - (g.mscMin - g.step / 2)) / g.step));
+  }
+
+  /**
+   * Monthly contributions for one employee.
+   * monthlyComp: all pay for the month (SSS uses this). monthlyBasic: basic salary (PhilHealth, Pag-IBIG).
+   */
+  function contributions(monthlyComp, monthlyBasic) {
+    if (!(monthlyComp > 0)) return { msc: 0, sssEE: 0, sssER: 0, sssEC: 0, phEE: 0, phER: 0, piEE: 0, piER: 0 };
+    const msc = sssMsc(monthlyComp);
+    const ph = Math.min(GOV.philhealth.ceiling, Math.max(GOV.philhealth.floor, monthlyBasic)) * GOV.philhealth.pct;
+    const piBase = Math.min(monthlyBasic, GOV.pagibig.maxComp);
+    return {
+      msc,
+      sssEE: r2(msc * GOV.sss.eePct),
+      sssER: r2(msc * GOV.sss.erPct),
+      sssEC: msc < GOV.sss.ecThreshold ? GOV.sss.ecLow : GOV.sss.ecHigh,
+      phEE: r2(ph / 2),
+      phER: r2(ph / 2),
+      piEE: r2(piBase * (monthlyBasic <= GOV.pagibig.lowLimit ? GOV.pagibig.eeLowPct : GOV.pagibig.eePct)),
+      piER: r2(piBase * GOV.pagibig.erPct)
+    };
+  }
+
+  /** BIR withholding for one semi-monthly payroll period on taxable compensation. */
+  function withholdingSemiMonthly(taxable) {
+    const t = Math.max(0, taxable || 0);
+    for (const [over, fixed, rate] of GOV.taxSemiMonthly) if (t > over) return r2(fixed + (t - over) * rate);
+    return 0;
+  }
+
   /**
    * Compute one employee's pay for a list of their attendance records.
    * Returns every line so the payslip can show how the total was reached.
@@ -80,12 +135,20 @@
 
     const leaveDays = paidLeaveDays || 0;
     const leavePay = employee.dailyRate * leaveDays;
-    const base = t.basic + leavePay; // contributions are taken from basic pay plus paid leave
+    const base = t.basic + leavePay; // basic salary for PhilHealth and Pag-IBIG
     const gross = t.basic + leavePay + t.holidayPay + t.otPay + t.nightPay;
-    const sss = base * settings.sssEmployeePct;
-    const philhealth = base * settings.philhealthEmployeePct;
-    const pagibig = Math.min(base * settings.pagibigEmployeePct, settings.pagibigMaxPerPeriod);
-    const deductions = sss + philhealth + pagibig;
+    // Payroll is semi-monthly but the tables are monthly: treat this period as half
+    // the month (month = 2 x this period) and deduct half of each monthly amount.
+    const c = contributions(gross * 2, base * 2);
+    const half = (n) => r2(n / 2);
+    const sss = half(c.sssEE), philhealth = half(c.phEE), pagibig = half(c.piEE);
+    const contrib = sss + philhealth + pagibig;
+    // Minimum wage earners are exempt on their minimum wage, holiday, overtime and
+    // night differential pay (RA 10963). Everyone else: tax on gross less contributions.
+    const mwe = employee.dailyRate <= (settings.minimumDailyRate || 0);
+    const taxable = mwe ? 0 : r2(Math.max(0, gross - contrib));
+    const tax = mwe ? 0 : withholdingSemiMonthly(taxable);
+    const deductions = contrib + tax;
 
     return {
       employeeId: employee.id,
@@ -110,12 +173,21 @@
       sss: r2(sss),
       philhealth: r2(philhealth),
       pagibig: r2(pagibig),
+      mwe,
+      taxable,
+      tax,
+      msc: c.msc,
+      sssER: half(c.sssER),
+      sssEC: half(c.sssEC),
+      philhealthER: half(c.phER),
+      pagibigER: half(c.piER),
+      employerCost: r2(half(c.sssER) + half(c.sssEC) + half(c.phER) + half(c.piER)),
       deductions: r2(deductions),
       net: r2(gross - deductions)
     };
   }
 
-  const api = { toMin, computeAttendance, computePay };
+  const api = { GOV, toMin, computeAttendance, computePay, sssMsc, contributions, withholdingSemiMonthly };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HRPayroll = api;
 })(this);

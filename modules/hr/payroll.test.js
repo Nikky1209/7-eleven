@@ -9,8 +9,7 @@ const shifts = [
 ];
 const settings = {
   minimumDailyRate: 582, regularHours: 8, nightDiffPct: 0.10, overtimePct: 0.25,
-  specialHolidayPct: 0.30, regularHolidayPct: 1.0,
-  sssEmployeePct: 0.05, philhealthEmployeePct: 0.025, pagibigEmployeePct: 0.02, pagibigMaxPerPeriod: 100
+  specialHolidayPct: 0.30, regularHolidayPct: 1.0
 };
 const emp = { id: 'E1', firstName: 'Test', lastName: 'Crew', position: 'Store Crew', dailyRate: 582 };
 
@@ -52,6 +51,36 @@ assert.strictEqual(computePay(Object.assign({}, emp, { dailyRate: 540 }), [], sh
 p = computePay(emp, [{ date: '2026-12-01', shift: 'M', timeIn: '06:00', timeOut: '14:00' }], shifts, settings, [], 2);
 assert.strictEqual(p.leavePay, 1164);
 assert.strictEqual(p.gross, 1746);
-assert.strictEqual(p.sss, 87.3);
+assert.strictEqual(p.sss, 125, 'month of 3,492 is below the 5,000 minimum MSC: 250 a month, half per cutoff');
+
+// --- 2026 government tables ---
+const { sssMsc, contributions, withholdingSemiMonthly } = require('./payroll.js');
+// SSS salary credit brackets
+assert.deepStrictEqual([sssMsc(4000), sssMsc(5249.99), sssMsc(5250), sssMsc(5749.99), sssMsc(15132), sssMsc(34750), sssMsc(90000)],
+  [5000, 5000, 5500, 5500, 15000, 35000, 35000]);
+// Full-time crew at 582 x 26 days = 15,132 a month
+let c = contributions(15132, 15132);
+assert.deepStrictEqual([c.msc, c.sssEE, c.sssER, c.sssEC, c.phEE, c.phER, c.piEE, c.piER], [15000, 750, 1500, 30, 378.3, 378.3, 200, 200]);
+// EC is 10 below a 15,000 salary credit; PhilHealth floor of 10,000; Pag-IBIG 1% at 1,500 or less
+c = contributions(8000, 8000);
+assert.deepStrictEqual([c.sssEC, c.phEE], [10, 250]);
+assert.strictEqual(contributions(1500, 1500).piEE, 15);
+// PhilHealth ceiling of 100,000
+assert.strictEqual(contributions(150000, 150000).phEE, 2500);
+// BIR semi-monthly table (TRAIN, 2023 onward)
+assert.deepStrictEqual([withholdingSemiMonthly(10417), withholdingSemiMonthly(12000), withholdingSemiMonthly(20000), withholdingSemiMonthly(50000)],
+  [0, 237.45, 1604.1, 8437.45]);
+
+// A full half-month for crew at minimum wage: 13 days x 582 = 7,566
+const days13 = Array.from({ length: 13 }, (_, i) => ({ date: '2026-12-' + String(i + 1).padStart(2, '0'), shift: 'M', timeIn: '06:00', timeOut: '14:00' }));
+p = computePay(emp, days13, shifts, settings, []);
+assert.deepStrictEqual([p.gross, p.sss, p.philhealth, p.pagibig, p.tax, p.mwe], [7566, 375, 189.15, 100, 0, true]);
+assert.deepStrictEqual([p.sssER, p.sssEC, p.philhealthER, p.pagibigER, p.employerCost], [750, 15, 189.15, 100, 1054.15]);
+assert.strictEqual(p.net, 6901.85);
+
+// Above minimum wage: withholding tax applies on gross less contributions
+p = computePay(Object.assign({}, emp, { dailyRate: 2000 }), days13.slice(0, 10), shifts, settings, []);
+assert.deepStrictEqual([p.mwe, p.sss, p.philhealth, p.pagibig, p.taxable, p.tax], [false, 875, 500, 100, 18525, 1309.1]);
+assert.strictEqual(p.net, 20000 - 875 - 500 - 100 - 1309.1);
 
 console.log('All payroll tests passed.');

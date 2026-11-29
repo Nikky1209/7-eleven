@@ -37,6 +37,9 @@ assert.strictEqual(R.annualTax(250000), 0);
 assert.strictEqual(R.annualTax(300000), 7500);
 assert.strictEqual(R.annualTax(500000), 42500);
 assert.strictEqual(R.taxEstimate({ dailyRate: 582 }, { minimumDailyRate: 582 }).annualTax, 0, 'minimum wage earner is exempt');
+// 1,000 a day x 26 = 26,000 a month: taxable half-month = (26,000 - 1,300 SSS - 650 PhilHealth - 200 Pag-IBIG) / 2 = 11,925
+const te = R.taxEstimate({ dailyRate: 1000 }, { minimumDailyRate: 582 });
+assert.deepStrictEqual([te.mwe, te.taxable, te.perPeriod], [false, 11925, 226.2]);
 
 // Compliance
 const st = { minimumDailyRate: 582 };

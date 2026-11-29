@@ -198,7 +198,7 @@
         HR.kpi('Daily rate', peso(e.dailyRate), e.dailyRate < st.minimumDailyRate ? 'bad' : '', e.dailyRate < st.minimumDailyRate ? 'Below the ' + peso(st.minimumDailyRate) + ' minimum' : 'Hourly ' + peso(hourly)) +
         HR.kpi('This pay period so far', peso(cur.gross), '', esc(per.from + ' to ' + per.to)) +
         HR.kpi('13th month earned (' + y + ')', peso(R.thirteenthMonth(ytd.basic)), '', 'Basic pay this year ÷ 12 (PD 851)') +
-        HR.kpi('Withholding tax', tax.mwe ? 'Exempt' : peso(tax.perPeriod) + '/period', '', tax.mwe ? 'Minimum wage earner' : 'Estimate, TRAIN table (check)') + '</div>' +
+        HR.kpi('Withholding tax', tax.mwe ? 'Exempt' : peso(tax.perPeriod) + '/period', '', tax.mwe ? 'Minimum wage earner' : 'Estimate, BIR semi-monthly table') + '</div>' +
         '<div class="card"><div class="row" style="justify-content:space-between"><h3>Payslips from saved payroll runs</h3><a class="btn btn-ghost btn-sm" href="#/payroll">Go to Payroll</a></div>' +
         '<div class="table-wrap"><table><thead><tr><th>Period</th><th class="num">Days</th><th class="num">Gross</th><th class="num">Deductions</th><th class="num">Net</th><th></th></tr></thead><tbody>' +
         (runs.map(({ r, l }, i) => '<tr><td>' + esc(r.periodStart + ' to ' + r.periodEnd) + '</td><td class="num">' + l.days + '</td><td class="num">' + peso(l.gross) + '</td><td class="num">' + peso(l.deductions) + '</td><td class="num"><strong>' + peso(l.net) + '</strong></td><td><button class="btn btn-ghost btn-sm" data-slip="' + i + '">Payslip</button></td></tr>').join('') ||

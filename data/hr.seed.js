@@ -17,7 +17,7 @@ ERP.registerSeed('hr', function () {
     apps: { pos: true, food: false, receiving: false, cashCount: false, erp: false }
   }, o);
   const employees = [
-    base({ id: 'E001', firstName: 'Maria', lastName: 'Santos', position: 'Store Manager', employmentType: 'Regular', dailyRate: 750, dateHired: '2023-02-01', phone: '0917 000 0001', status: 'Active', managerId: '',
+    base({ id: 'E001', firstName: 'Maria', lastName: 'Santos', position: 'Store Manager', employmentType: 'Regular', dailyRate: 1000, dateHired: '2023-02-01', phone: '0917 000 0001', status: 'Active', managerId: '',
       email: 'maria.santos@westjones.example', birthDate: '1990-12-12', civilStatus: 'Married', address: 'Guadalupe, Cebu City', emergencyName: 'Ramon Santos', emergencyRelation: 'Spouse', emergencyPhone: '0917 100 0001',
       sssNo: '06-1000001-1', philhealthNo: '12-000000001-1', pagibigNo: '1210-0000-0001', tin: '100-000-001-000', healthCardExpiry: '2027-05-31',
       apps: { pos: true, food: true, receiving: true, cashCount: true, erp: true } }),
@@ -129,13 +129,7 @@ ERP.registerSeed('hr', function () {
       overtimePct: 0.25,          // ordinary day OT premium (check)
       specialHolidayPct: 0.30,    // (check)
       regularHolidayPct: 1.00,    // worked regular holiday = 200% (check)
-      sssEmployeePct: 0.05,       // (check: simplified, real SSS uses a table)
-      philhealthEmployeePct: 0.025, // (check)
-      pagibigEmployeePct: 0.02,   // (check)
-      pagibigMaxPerPeriod: 100,   // (check: assumes semi-monthly payroll)
-      sssEmployerPct: 0.10,       // employer shares, for the remittance report (check)
-      philhealthEmployerPct: 0.025, // (check)
-      pagibigEmployerPct: 0.02,   // (check)
+      // SSS, PhilHealth, Pag-IBIG and BIR tables for 2026 are built into modules/hr/payroll.js (GOV)
       minShiftStaff: { M: 2, A: 2, N: 2 }
     },
     // Philippine holidays in Dec 2026 to Jan 2027 (check against the official proclamation)

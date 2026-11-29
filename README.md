@@ -57,9 +57,9 @@ Every page loads all seed files, then `data/accounts.js`, then `assets/js/nav.js
 
 ```
 index.html               Sends you to login, or straight to your module (admin starts in HR)
-login.html               Login page (demo accounts)
+login.html               Landing and login page
 denied.html              Shown when a group opens another group's module
-data/accounts.js         Demo login accounts (one per group + admin)
+data/accounts.js         Login accounts (one per module + admin)
 assets/css/style.css     Shared styles (buttons, tables, cards, tabs)
 assets/js/store.js       Shared data layer (ERP.get / ERP.set ...)
 assets/js/nav.js         Shared top menu and footer

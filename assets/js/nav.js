@@ -14,12 +14,12 @@
   const SESSION_KEY = 'erp-session'; // not "erp:" so "Reset demo data" keeps you logged in
 
   const MODULES = [
-    { id: 'hr', name: 'HR', group: 'Samson Group' },
-    { id: 'manufacturing', name: 'Manufacturing', group: 'Pialan Group' },
-    { id: 'sales', name: 'Sales', group: 'Malingin Group' },
-    { id: 'finance', name: 'Finance', group: 'Montebon Group' },
-    { id: 'procurement', name: 'Procurement', group: 'Capuras Group' },
-    { id: 'bi', name: 'BI', group: 'Galing-galing Group' }
+    { id: 'hr', name: 'HR' },
+    { id: 'manufacturing', name: 'Manufacturing' },
+    { id: 'sales', name: 'Sales' },
+    { id: 'finance', name: 'Finance' },
+    { id: 'procurement', name: 'Procurement' },
+    { id: 'bi', name: 'BI' }
   ];
   window.ERP_MODULES = MODULES;
 
@@ -48,7 +48,12 @@
   /* ---------------- Auth ---------------- */
   const Auth = {
     user() {
-      try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch (e) { return null; }
+      let u = null;
+      try { u = JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch (e) { return null; }
+      // Always show the account's current display name (older sessions saved group names)
+      const acc = u && (window.ERP_ACCOUNTS || []).find((a) => a.username === u.username);
+      if (acc) u.name = acc.name;
+      return u;
     },
     login(username, password) {
       const acc = (window.ERP_ACCOUNTS || []).find((a) => a.username === String(username).trim().toLowerCase() && a.password === password);
@@ -99,10 +104,22 @@
 
         '<nav>' +
         visible.map((m) =>
-          '<a href="' + ROOT + 'modules/' + m.id + '/index.html" data-mod="' + m.id + '"' + (current === m.id ? ' class="active"' : '') + '>' + m.name + '<b class="nav-dot" hidden></b></a>'
+          '<a href="' + ROOT + 'modules/' + m.id + '/index.html" data-mod="' + m.id + '"' + (current === m.id ? ' class="active" aria-current="page"' : '') + '><span class="nav-ico">' + window.ERP_ICON(m.id) + '</span><span class="nav-lbl">' + m.name + '</span><b class="nav-dot" hidden></b></a>'
         ).join('') +
-        '<span class="nav-user"><span>' + ERP.esc(user.name) + '<small>' + (user.role === 'admin' ? 'Admin · all modules' : ERP.esc(user.role.toUpperCase()) + ' module') + '</small></span>' +
+        '<span class="nav-user"><span class="nav-av" aria-hidden="true">' + ERP.esc(user.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()) + '</span><span>' + ERP.esc(user.name) + '<small>' + (user.role === 'admin' ? 'Admin · all modules' : ERP.esc(user.role.toUpperCase()) + ' module') + '</small></span>' +
         '<button class="btn btn-sm btn-logout" id="logout">Log out</button></span></nav>' : '');
+    // Phone: app-style bottom tab bar with the same links
+    if (user) {
+      const bar = document.createElement('nav');
+      bar.className = 'tabbar';
+      bar.setAttribute('aria-label', 'Modules');
+      bar.innerHTML = visible.map((m) => '<a href="' + ROOT + 'modules/' + m.id + '/index.html" data-mod="' + m.id + '"' + (current === m.id ? ' class="active"' : '') + '>' +
+        window.ERP_ICON(m.id) + '<span>' + m.name + '</span><b class="nav-dot" hidden></b></a>').join('') +
+        '<button type="button" id="tab-logout">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Log out</span></button>';
+      document.body.appendChild(bar);
+      document.body.classList.add('has-tabbar');
+      bar.querySelector('#tab-logout').addEventListener('click', Auth.logout);
+    }
     const btn = nav.querySelector('.nav-toggle');
     if (btn) btn.addEventListener('click', () => {
       const open = nav.classList.toggle('open');
@@ -190,7 +207,7 @@
     const list = allAlerts();
     const esc = ERP.esc;
     // red marks on the module links
-    document.querySelectorAll('.app-nav nav a[data-mod]').forEach((a) => {
+    document.querySelectorAll('.app-nav nav a[data-mod], .tabbar a[data-mod]').forEach((a) => {
       const mine = list.filter((x) => x.mod === a.dataset.mod);
       const dot = a.querySelector('.nav-dot');
       dot.hidden = !mine.length;

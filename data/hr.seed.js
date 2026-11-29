@@ -220,18 +220,18 @@ ERP.registerSeed('hr', function () {
     /* ---------- Apps and access the HR record controls ---------- */
     // Turning a person on or off here is the single place access is managed. Other modules can read hr.apps.
     apps: [
-      { id: 'pos', name: 'Sales POS (cashier login)', module: 'sales', owner: 'Malingin Group' },
-      { id: 'food', name: 'Food counter and batches', module: 'manufacturing', owner: 'Pialan Group' },
-      { id: 'receiving', name: 'Deliveries and receiving', module: 'procurement', owner: 'Capuras Group' },
-      { id: 'cashCount', name: 'Shift cash count', module: 'finance', owner: 'Montebon Group' },
-      { id: 'erp', name: 'ERP admin and reports', module: 'bi', owner: 'Galing-galing Group' }
+      { id: 'pos', name: 'Sales POS (cashier login)', module: 'sales', owner: 'Sales module' },
+      { id: 'food', name: 'Food counter and batches', module: 'manufacturing', owner: 'Manufacturing module' },
+      { id: 'receiving', name: 'Deliveries and receiving', module: 'procurement', owner: 'Procurement module' },
+      { id: 'cashCount', name: 'Shift cash count', module: 'finance', owner: 'Finance module' },
+      { id: 'erp', name: 'ERP admin and reports', module: 'bi', owner: 'BI module' }
     ],
 
     // Audit trail shown on HR Home and each profile
     activity: [
       { id: 'ACT-1', at: rel(-1) + 'T09:12:00', employeeId: 'E002', text: 'requested 2 days service incentive leave', by: 'Jose Reyes' },
-      { id: 'ACT-2', at: rel(0) + 'T07:40:00', employeeId: 'E008', text: 'offboarding started (end of contract)', by: 'Samson Group' },
-      { id: 'ACT-3', at: rel(0) + 'T08:05:00', employeeId: 'E009', text: 'hired as Store Crew, onboarding started', by: 'Samson Group' }
+      { id: 'ACT-2', at: rel(0) + 'T07:40:00', employeeId: 'E008', text: 'offboarding started (end of contract)', by: 'HR Officer' },
+      { id: 'ACT-3', at: rel(0) + 'T08:05:00', employeeId: 'E009', text: 'hired as Store Crew, onboarding started', by: 'HR Officer' }
     ]
   };
 });

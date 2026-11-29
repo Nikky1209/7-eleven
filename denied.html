@@ -16,7 +16,7 @@
       <p id="denied-msg"></p>
       <div class="row" style="justify-content:center">
         <a class="btn" id="my-module" href="index.html">Go to my module</a>
-        <button class="btn btn-ghost" id="switch">Log in as another group</button>
+        <button class="btn btn-ghost" id="switch">Log in with another account</button>
       </div>
     </div>
   </main>
@@ -41,8 +41,8 @@
       const mod = ERP_MODULES.find((m) => m.id === id);
       document.getElementById('denied-msg').textContent =
         'You are logged in as ' + u.name + ' (' + u.role.toUpperCase() + '). ' +
-        (mod ? 'The ' + mod.name + ' module belongs to ' + mod.group + '.' : '') +
-        ' Only that group or the admin account can open it.';
+        (mod ? 'The ' + mod.name + ' module is not part of your account.' : '') +
+        ' Ask the store manager (admin) if you need access.';
       document.getElementById('my-module').href = ERP_AUTH.homeFor(u);
       document.getElementById('switch').addEventListener('click', ERP_AUTH.logout);
     })();

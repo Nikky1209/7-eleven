@@ -8,10 +8,10 @@
  */
 window.ERP_ACCOUNTS = [
   { username: 'admin',         password: 'admin123', role: 'admin',         name: 'Store Manager' },
-  { username: 'hr',            password: 'hr123',    role: 'hr',            name: 'Samson Group' },
-  { username: 'manufacturing', password: 'mfg123',   role: 'manufacturing', name: 'Pialan Group' },
-  { username: 'sales',         password: 'sales123', role: 'sales',         name: 'Malingin Group' },
-  { username: 'finance',       password: 'fin123',   role: 'finance',       name: 'Montebon Group' },
-  { username: 'procurement',   password: 'proc123',  role: 'procurement',   name: 'Capuras Group' },
-  { username: 'bi',            password: 'bi123',    role: 'bi',            name: 'Galing-galing Group' }
+  { username: 'hr',            password: 'hr123',    role: 'hr',            name: 'HR Officer' },
+  { username: 'manufacturing', password: 'mfg123',   role: 'manufacturing', name: 'Food Prep Lead' },
+  { username: 'sales',         password: 'sales123', role: 'sales',         name: 'Cashier' },
+  { username: 'finance',       password: 'fin123',   role: 'finance',       name: 'Finance Officer' },
+  { username: 'procurement',   password: 'proc123',  role: 'procurement',   name: 'Stock Officer' },
+  { username: 'bi',            password: 'bi123',    role: 'bi',            name: 'Store Analyst' }
 ];

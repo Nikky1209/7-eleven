@@ -6,34 +6,46 @@
   <title>Log in | West Jones ERP</title>
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body data-module="login">
+<body data-module="login" class="login-page">
   <header id="app-nav"></header>
 
-  <div class="auth-wrap">
-    <div class="auth-card">
-      <div class="auth-side">
-        <span class="eyebrow" style="background:rgba(255,255,255,.16);padding:5px 12px;border-radius:999px;align-self:flex-start;font-size:.85rem;font-weight:600">Open 24/7 Every Day</span>
-        <h1>7-Eleven <span class="hl">West Jones</span> ERP</h1>
-        <p>Each group logs in to its own module. The store manager (admin) can open all six.</p>
-        <div>
-          <p class="small" style="margin-bottom:8px"><strong>Demo accounts</strong> (tap to fill in)</p>
-          <div class="demo-list" id="demo-list"></div>
-        </div>
+  <main class="lp">
+    <section class="lp-hero" aria-labelledby="lp-title">
+      <p class="lp-hello" id="lp-hello">Hello!</p>
+      <h1 id="lp-title">Everything your 7-Eleven store needs, <span>in one app.</span></h1>
+      <p class="lp-sub">People, food prep, sales, money, stock and reports for 7-Eleven West Jones Residences. Built for a store that never closes.</p>
+
+      <div class="lp-tiles" aria-label="What's inside">
+        <div class="lp-tile t-r"><span>%hr%</span>People</div>
+        <div class="lp-tile t-o"><span>%manufacturing%</span>Food prep</div>
+        <div class="lp-tile t-g"><span>%sales%</span>Sales</div>
+        <div class="lp-tile t-r"><span>%finance%</span>Finance</div>
+        <div class="lp-tile t-o"><span>%procurement%</span>Stock</div>
+        <div class="lp-tile t-g"><span>%bi%</span>Reports</div>
       </div>
 
-      <form class="auth-form" id="login-form" autocomplete="off">
-        <div>
-          <h2 style="margin:0">Log in</h2>
-          <p class="small muted" style="margin:4px 0 0">Use your group's account.</p>
-        </div>
-        <label>Username <input name="username" required autocomplete="username"></label>
-        <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+      <div class="lp-promos">
+        <div class="lp-promo p-g"><strong>Open 24/7</strong><span>Three shifts a day, every day. Roster, time in and payroll in one place.</span><i aria-hidden="true">🕒</i></div>
+        <div class="lp-promo p-o"><strong>Fresh all day</strong><span>Plan food by cooking time and track every batch to expiry.</span><i aria-hidden="true">🍱</i></div>
+        <div class="lp-promo p-r"><strong>Cash, GCash, Maya</strong><span>Every sale, payment and shift count adds up automatically.</span><i aria-hidden="true">💳</i></div>
+      </div>
+    </section>
+
+    <section class="lp-card" aria-labelledby="login-title">
+      <form id="login-form" autocomplete="off">
+        <span class="lp-stripes" aria-hidden="true"><i></i><i></i><i></i></span>
+        <h2 id="login-title">Welcome back</h2>
+        <p class="muted">Log in with your store account.</p>
+        <label class="lp-field"><span>Username</span><input name="username" required autocomplete="username" placeholder="e.g. hr"></label>
+        <label class="lp-field"><span>Password</span>
+          <span class="lp-pw"><input name="password" type="password" required autocomplete="current-password" placeholder="Your password"><button type="button" id="pw-toggle" aria-label="Show password">Show</button></span>
+        </label>
         <p class="auth-error" id="login-error" role="alert"></p>
-        <button class="btn" type="submit">Log in</button>
-        <p class="small muted" style="margin:0">Prototype only. Accounts are stored in <code>data/accounts.js</code> and are not real security.</p>
+        <button class="btn lp-btn" type="submit">Log in</button>
+        <p class="lp-foot">Class prototype for 7-Eleven West Jones Residences, Sambag II, Cebu City.</p>
       </form>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <footer id="app-footer"></footer>
 
@@ -53,14 +65,15 @@
       const already = ERP_AUTH.user();
       if (already) { location.replace(ERP_AUTH.homeFor(already)); return; }
 
-      document.getElementById('demo-list').innerHTML = ERP_ACCOUNTS.map((a) =>
-        '<button type="button" data-u="' + ERP.esc(a.username) + '" data-p="' + ERP.esc(a.password) + '"><strong>' + ERP.esc(a.username) + '</strong>' + ERP.esc(a.name) + '</button>').join('');
-      document.getElementById('demo-list').addEventListener('click', (ev) => {
-        const b = ev.target.closest('button');
-        if (!b) return;
-        form.username.value = b.dataset.u;
-        form.password.value = b.dataset.p;
-        form.password.focus();
+      const h = new Date().getHours();
+      document.getElementById('lp-hello').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + '! 👋';
+      document.querySelectorAll('.lp-tile span').forEach((el) => { el.innerHTML = ERP_ICON(el.textContent.replace(/%/g, '')); });
+      const pw = document.getElementById('pw-toggle');
+      pw.addEventListener('click', () => {
+        const show = form.password.type === 'password';
+        form.password.type = show ? 'text' : 'password';
+        pw.textContent = show ? 'Hide' : 'Show';
+        pw.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
       });
 
       form.addEventListener('submit', (ev) => {

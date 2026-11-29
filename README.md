@@ -47,6 +47,10 @@ There are two kinds of access.
 | `procurement` | `proc123` | Procurement (Capuras Group) |
 | `bi` | `bi123` | BI (Galing-galing Group) |
 
+**Store crew (My HR).** Crew log in with their **employee ID and 4-digit PIN** (demo: `E004` / `1234`; every sample employee starts with PIN `1234`). They land on **My HR** (`modules/hr/crew.html`), a phone-style app where they clock in and out, see their shifts and time records, ask for time off, read payslips from saved payroll runs, update their contact details and change their PIN. HR sets or resets a PIN in the employee's profile (blank makes a new random one).
+
+**Store time clock.** HR or the admin opens **Store time clock** from the HR side menu (`modules/hr/kiosk.html`) on the store tablet. Crew tap their name and enter their PIN. Punches from the clock and from My HR are saved in the same attendance records HR and payroll use, marked "Clock" or "My HR".
+
 The accounts live in one file, [`data/accounts.js`](data/accounts.js). This is a demo login that runs only in the browser. Anyone can read the passwords in that file, so it is **not real security**. Never put real passwords or personal data in it.
 
 **2. In the code (GitHub).** The repo owner adds each member as a collaborator (repo **Settings → Collaborators**). Each group then edits only its own folder, `modules/<module>/` plus `data/<module>.seed.js`, on its own branch and opens a pull request (see [Team workflow](#team-workflow-github)).

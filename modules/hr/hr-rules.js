@@ -150,7 +150,43 @@
     };
   }
 
+  /* ---------------- Time clock ---------------- */
+  const hmToMin = (t) => Number(String(t).slice(0, 2)) * 60 + Number(String(t).slice(3, 5));
+
+  /**
+   * What a punch at `nowTime` on `today` should do for one employee.
+   *  - an open record (no time out) from today or yesterday  -> { action: 'out', record }
+   *  - otherwise match a scheduled shift starting 2 h before to 8 h after now
+   *    (yesterday's night shift counts after midnight)        -> { action: 'in', date, shift, scheduled, lateMin }
+   *  - that shift already has a finished record              -> { action: 'done', record }
+   *  - no shift scheduled: use the time of day               -> { action: 'in', scheduled: false }
+   */
+  function decidePunch(empId, today, nowTime, schedule, attendance, shiftTypes) {
+    const now = hmToMin(nowTime);
+    const yesterday = addDays(today, -1);
+    const mine = (attendance || []).filter((r) => r.employeeId === empId);
+    const open = mine.find((r) => !r.timeOut && (r.date === today || r.date === yesterday));
+    if (open) return { action: 'out', record: open };
+    const startOf = (s) => {
+      const st = (shiftTypes || []).find((x) => x.code === s.shift);
+      return hmToMin(st ? st.start : '00:00') - (s.date === yesterday ? 1440 : 0);
+    };
+    let best = null, bestGap = Infinity;
+    (schedule || []).filter((s) => s.employeeId === empId && (s.date === today || (s.date === yesterday && s.shift === 'N'))).forEach((s) => {
+      const d = now - startOf(s);
+      if (d >= -120 && d <= 480 && Math.abs(d) < bestGap) { best = s; bestGap = Math.abs(d); }
+    });
+    let out;
+    if (best) out = { action: 'in', date: best.date, shift: best.shift, scheduled: true, lateMin: Math.max(0, now - startOf(best)) };
+    else out = { action: 'in', date: now < 360 ? yesterday : today, shift: now >= 360 && now < 840 ? 'M' : now >= 840 && now < 1320 ? 'A' : 'N', scheduled: false, lateMin: 0 };
+    // Already worked this shift (or just clocked out less than 4 hours ago and has no other shift now)
+  const done = mine.find((r) => r.date === out.date && r.timeOut &&
+    (r.shift === out.shift || (!out.scheduled && (now - hmToMin(r.timeOut) + 1440) % 1440 < 240)));
+    return done ? { action: 'done', record: done } : out;
+  }
+
   const api = {
+    decidePunch,
     daysBetween, addDays, addMonths, tenureMonths, tenureText, probationEnd,
     leaveDays, entitlement, overlapDays, balances, onLeave, paidLeaveDays,
     thirteenthMonth, annualTax, taxEstimate, GOV_IDS, complianceIssues, progress, buildWorkflow

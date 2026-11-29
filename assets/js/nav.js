@@ -53,9 +53,24 @@
       // Always show the account's current display name (older sessions saved group names)
       const acc = u && (window.ERP_ACCOUNTS || []).find((a) => a.username === u.username);
       if (acc) u.name = acc.name;
+      if (u && u.role === 'crew') {
+        // Crew sessions end as soon as HR deactivates the person
+        const e = ERP.get('hr.employees', []).find((x) => x.id === u.employeeId);
+        if (!e || e.status !== 'Active') return null;
+        u.name = e.firstName + ' ' + e.lastName;
+      }
       return u;
     },
     login(username, password) {
+      // Crew sign in with their employee ID (e.g. E004) and the 4-digit PIN HR gave them
+      if (/^e\d+$/i.test(String(username).trim())) {
+        const id = String(username).trim().toUpperCase();
+        const e = ERP.get('hr.employees', []).find((x) => x.id === id && x.status === 'Active' && x.pin && String(x.pin) === String(password));
+        if (!e) return null;
+        const cu = { username: e.id, role: 'crew', employeeId: e.id, name: e.firstName + ' ' + e.lastName, at: new Date().toISOString() };
+        try { localStorage.setItem(SESSION_KEY, JSON.stringify(cu)); } catch (err) { /* ignore */ }
+        return cu;
+      }
       const acc = (window.ERP_ACCOUNTS || []).find((a) => a.username === String(username).trim().toLowerCase() && a.password === password);
       if (!acc) return null;
       const u = { username: acc.username, role: acc.role, name: acc.name, at: new Date().toISOString() };
@@ -68,11 +83,15 @@
     },
     canOpen(moduleId, u) {
       u = u || Auth.user();
-      return !!u && (u.role === 'admin' || u.role === moduleId);
+      if (!u) return false;
+      if (moduleId === 'crew') return u.role === 'crew';            // My HR: crew only
+      if (moduleId === 'kiosk') return u.role === 'admin' || u.role === 'hr'; // shared time clock
+      return u.role === 'admin' || u.role === moduleId;
     },
     /** Where a user lands after login. */
     homeFor(u) {
       // No shared landing page: everyone goes straight to a module. Admin starts in HR.
+      if (u.role === 'crew') return ROOT + 'modules/hr/crew.html';
       return ROOT + 'modules/' + (u.role === 'admin' ? 'hr' : u.role) + '/index.html';
     }
   };
@@ -83,38 +102,41 @@
   const current = document.body.dataset.module || 'home';
   const user = Auth.user();
   const isModule = MODULES.some((m) => m.id === current);
+  const isApp = current === 'crew' || current === 'kiosk';
+  const isCrew = !!user && user.role === 'crew';
 
   if (current !== 'login') {
     if (!user) { document.documentElement.style.visibility = 'hidden'; location.replace(ROOT + 'login.html?next=' + encodeURIComponent(location.pathname)); return; }
-    if (isModule && !Auth.canOpen(current, user)) { document.documentElement.style.visibility = 'hidden'; location.replace(ROOT + 'denied.html?m=' + current); return; }
+    if ((isModule || isApp) && !Auth.canOpen(current, user)) { document.documentElement.style.visibility = 'hidden'; location.replace(ROOT + 'denied.html?m=' + current); return; }
   }
 
   const nav = document.getElementById('app-nav');
   if (nav) {
     nav.className = 'app-nav';
-    const visible = MODULES.filter((m) => Auth.canOpen(m.id, user));
+    const visible = isCrew ? [{ id: 'crew', name: 'My HR', href: ROOT + 'modules/hr/crew.html', icon: 'hr' }] : MODULES.filter((m) => Auth.canOpen(m.id, user));
+    const hrefOf = (m) => m.href || ROOT + 'modules/' + m.id + '/index.html';
     nav.innerHTML =
       '<a class="brand" href="' + (user ? Auth.homeFor(user) : ROOT + 'login.html') + '">' +
       '<span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>' +
       '<span><strong>West Jones ERP</strong><small>7-Eleven West Jones Residences</small></span></a>' +
       (user ? '<button class="nav-toggle" aria-label="Menu" aria-expanded="false">☰</button>' +
-        '<span class="nav-bell"><button class="bell-btn" id="bell" aria-label="Notifications" aria-expanded="false">' +
+        (isCrew ? '' : '<span class="nav-bell"><button class="bell-btn" id="bell" aria-label="Notifications" aria-expanded="false">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
-        '<b class="bell-count" hidden></b></button><div class="bell-panel" id="bell-panel" hidden></div></span>' +
+        '<b class="bell-count" hidden></b></button><div class="bell-panel" id="bell-panel" hidden></div></span>') +
 
         '<nav>' +
         visible.map((m) =>
-          '<a href="' + ROOT + 'modules/' + m.id + '/index.html" data-mod="' + m.id + '"' + (current === m.id ? ' class="active" aria-current="page"' : '') + '><span class="nav-ico">' + window.ERP_ICON(m.id) + '</span><span class="nav-lbl">' + m.name + '</span><b class="nav-dot" hidden></b></a>'
+          '<a href="' + hrefOf(m) + '" data-mod="' + m.id + '"' + (current === m.id ? ' class="active" aria-current="page"' : '') + '><span class="nav-ico">' + window.ERP_ICON(m.icon || m.id) + '</span><span class="nav-lbl">' + m.name + '</span><b class="nav-dot" hidden></b></a>'
         ).join('') +
-        '<span class="nav-user"><span class="nav-av" aria-hidden="true">' + ERP.esc(user.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()) + '</span><span>' + ERP.esc(user.name) + '<small>' + (user.role === 'admin' ? 'Admin · all modules' : ERP.esc(user.role.toUpperCase()) + ' module') + '</small></span>' +
+        '<span class="nav-user"><span class="nav-av" aria-hidden="true">' + ERP.esc(user.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()) + '</span><span>' + ERP.esc(user.name) + '<small>' + (user.role === 'admin' ? 'Admin · all modules' : isCrew ? 'Crew · ' + ERP.esc(user.employeeId) : ERP.esc(user.role.toUpperCase()) + ' module') + '</small></span>' +
         '<button class="btn btn-sm btn-logout" id="logout">Log out</button></span></nav>' : '');
     // Phone: app-style bottom tab bar with the same links
     if (user) {
       const bar = document.createElement('nav');
       bar.className = 'tabbar';
       bar.setAttribute('aria-label', 'Modules');
-      bar.innerHTML = visible.map((m) => '<a href="' + ROOT + 'modules/' + m.id + '/index.html" data-mod="' + m.id + '"' + (current === m.id ? ' class="active"' : '') + '>' +
-        window.ERP_ICON(m.id) + '<span>' + m.name + '</span><b class="nav-dot" hidden></b></a>').join('') +
+      bar.innerHTML = visible.map((m) => '<a href="' + hrefOf(m) + '" data-mod="' + m.id + '"' + (current === m.id ? ' class="active"' : '') + '>' +
+        window.ERP_ICON(m.icon || m.id) + '<span>' + m.name + '</span><b class="nav-dot" hidden></b></a>').join('') +
         '<button type="button" id="tab-logout">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Log out</span></button>';
       document.body.appendChild(bar);
       document.body.classList.add('has-tabbar');
@@ -203,7 +225,7 @@
   }
 
   function renderAlerts() {
-    if (!user || current === 'login') return;
+    if (!user || current === 'login' || isCrew) return;
     const list = allAlerts();
     const esc = ERP.esc;
     // red marks on the module links

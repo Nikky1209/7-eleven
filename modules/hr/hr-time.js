@@ -66,6 +66,9 @@
     }
   });
 
+  /** Where a punch came from: the store time clock, the crew's own phone, or HR. */
+  HR.viaBadge = (via) => (via === 'kiosk' ? ' <span class="badge" title="Store time clock">Clock</span>' : via === 'self' ? ' <span class="badge" title="Crew clocked in on My HR">My HR</span>' : '');
+
   /* ---------------- Time and attendance ---------------- */
   let attFrom = ERP.addDays(HR.today, -6), attTo = HR.today;
 
@@ -81,7 +84,7 @@
         const a = HRPayroll.computeAttendance(r, sh, st);
         if (a.lateMin > 0) lates++;
         otMin += a.otMin;
-        return '<tr><td>' + esc(r.date) + '</td><td>' + HR.person(HR.emp(r.employeeId)) + '</td><td>' + esc(r.shift) + '</td><td>' + esc(r.timeIn) + '</td><td>' +
+        return '<tr><td>' + esc(r.date) + '</td><td>' + HR.person(HR.emp(r.employeeId)) + '</td><td>' + esc(r.shift) + '</td><td>' + esc(r.timeIn) + HR.viaBadge(r.via) + '</td><td>' +
           (r.timeOut ? esc(r.timeOut) : '<span class="badge warn">On duty</span>') + '</td><td class="num">' +
           (a.lateMin ? '<span class="badge ' + (a.lateMin > 15 ? 'bad' : 'warn') + '">' + a.lateMin + ' min</span>' : '—') +
           '</td><td class="num">' + (a.open ? '—' : HR.hm(a.workedMin)) + '</td><td class="num">' + (a.otMin ? HR.hm(a.otMin) : '—') +
@@ -124,7 +127,7 @@
       f.addEventListener('submit', (ev) => { ev.preventDefault(); save(Object.fromEntries(new FormData(f))); HR.render(); });
       el.addEventListener('click', (ev) => {
         const t = ev.target.dataset;
-        if (t.clock) { const s = onShift.find((x) => x.employeeId === t.clock); save({ date: sd, employeeId: t.clock, shift: s.shift, timeIn: ERP.nowTime(), timeOut: '' }); HR.render(); }
+        if (t.clock) { const s = onShift.find((x) => x.employeeId === t.clock); save({ date: sd, employeeId: t.clock, shift: s.shift, timeIn: ERP.nowTime(), timeOut: '', via: 'hr' }); HR.render(); }
         if (t.del && window.confirm('Delete this time record?')) { ERP.remove(HR.K.att, t.del); HR.render(); }
         if (t.edit) {
           const r = all.find((x) => x.id === t.edit);
@@ -146,7 +149,7 @@
   HR.leaveTable = function (reqs, showPerson) {
     return '<div class="table-wrap"><table><thead><tr>' + (showPerson ? '<th>Employee</th>' : '') + '<th>Type</th><th>Dates</th><th class="num">Days</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody>' +
       (reqs.map((r) => '<tr>' + (showPerson ? '<td>' + HR.person(HR.emp(r.employeeId)) + '</td>' : '') + '<td>' + esc(HR.policy(r.type).name) + '</td><td>' + esc(HR.fmtDate(r.start)) + (r.end !== r.start ? ' – ' + esc(HR.fmtDate(r.end)) : '') +
-        '</td><td class="num">' + R.leaveDays(r) + '</td><td class="hr-wrap">' + esc(r.reason || '') + '</td><td>' + HR.statusBadge(r.status) + (r.decidedBy ? '<br><small class="muted">by ' + esc(r.decidedBy) + '</small>' : '') + '</td><td>' +
+        '</td><td class="num">' + R.leaveDays(r) + '</td><td class="hr-wrap">' + esc(r.reason || '') + (r.via === 'self' ? ' <span class="badge" title="Sent by the employee on My HR">My HR</span>' : '') + '</td><td>' + HR.statusBadge(r.status) + (r.decidedBy ? '<br><small class="muted">by ' + esc(r.decidedBy) + '</small>' : '') + '</td><td>' +
         (r.status === 'Pending' ? '<button class="btn btn-sm" data-lv-ok="' + esc(r.id) + '">Approve</button> <button class="btn btn-ghost btn-sm" data-lv-no="' + esc(r.id) + '">Decline</button>' :
           r.status === 'Approved' && r.end >= HR.today ? '<button class="btn btn-ghost btn-sm" data-lv-cancel="' + esc(r.id) + '">Cancel</button>' : '') + '</td></tr>').join('') ||
         '<tr><td colspan="' + (showPerson ? 7 : 6) + '" class="muted">No requests.</td></tr>') + '</tbody></table></div>';

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My HR | West Jones ERP</title>
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="crew.css">
+</head>
+<body data-module="crew">
+  <header id="app-nav"></header>
+
+  <main class="crew-main">
+    <!-- Clock card: greeting, live time, today's shift and the one big button -->
+    <section class="crew-hero" id="crew-hero" aria-live="polite"></section>
+
+    <nav class="crew-tabs" id="crew-tabs" aria-label="My HR">
+      <a href="#home" data-tab="home">Home</a>
+      <a href="#timeoff" data-tab="timeoff">Time off</a>
+      <a href="#pay" data-tab="pay">Pay</a>
+      <a href="#me" data-tab="me">Profile</a>
+    </nav>
+
+    <section id="crew-view" aria-live="polite"></section>
+  </main>
+
+  <dialog id="crew-dialog">
+    <form method="dialog">
+      <div class="dialog-body" id="crew-dialog-body"></div>
+      <div class="dialog-actions no-print"><button class="btn btn-ghost" type="button" id="crew-print">Print</button><button class="btn">Close</button></div>
+    </form>
+  </dialog>
+
+  <div class="crew-toast" id="crew-toast" role="status" hidden></div>
+
+  <footer id="app-footer"></footer>
+
+  <script src="../../assets/js/store.js"></script>
+  <script src="../../data/shared.seed.js"></script>
+  <script src="../../data/hr.seed.js"></script>
+  <script src="../../data/sales.seed.js"></script>
+  <script src="../../data/manufacturing.seed.js"></script>
+  <script src="../../data/procurement.seed.js"></script>
+  <script src="../../data/finance.seed.js"></script>
+  <script src="../../data/bi.seed.js"></script>
+  <script src="../../data/accounts.js"></script>
+  <script src="../../assets/js/nav.js"></script>
+  <script src="payroll.js"></script>
+  <script src="hr-rules.js"></script>
+  <script src="clock.js"></script>
+  <script src="crew.js"></script>
+</body>
+</html>

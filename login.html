@@ -36,12 +36,13 @@
         <span class="lp-stripes" aria-hidden="true"><i></i><i></i><i></i></span>
         <h2 id="login-title">Welcome back</h2>
         <p class="muted">Log in with your store account.</p>
-        <label class="lp-field"><span>Username</span><input name="username" required autocomplete="username" placeholder="e.g. hr"></label>
+        <label class="lp-field"><span>Username</span><input name="username" required autocomplete="username" placeholder="Username or employee ID"></label>
         <label class="lp-field"><span>Password</span>
-          <span class="lp-pw"><input name="password" type="password" required autocomplete="current-password" placeholder="Your password"><button type="button" id="pw-toggle" aria-label="Show password">Show</button></span>
+          <span class="lp-pw"><input name="password" type="password" required autocomplete="current-password" placeholder="Password or PIN"><button type="button" id="pw-toggle" aria-label="Show password">Show</button></span>
         </label>
         <p class="auth-error" id="login-error" role="alert"></p>
         <button class="btn lp-btn" type="submit">Log in</button>
+        <p class="lp-crew"><strong>Store crew?</strong> Log in with your employee ID (like E004) and the 4-digit PIN HR gave you to clock in, see your shifts and payslips, and ask for time off.</p>
         <p class="lp-foot">Class prototype for 7-Eleven West Jones Residences, Sambag II, Cebu City.</p>
       </form>
     </section>
@@ -79,7 +80,7 @@
       form.addEventListener('submit', (ev) => {
         ev.preventDefault();
         const u = ERP_AUTH.login(form.username.value, form.password.value);
-        if (!u) { document.getElementById('login-error').textContent = 'Wrong username or password.'; return; }
+        if (!u) { document.getElementById('login-error').textContent = /^e\d+$/i.test(form.username.value.trim()) ? 'Wrong employee ID or PIN, or this account is not active yet.' : 'Wrong username or password.'; return; }
         const next = new URLSearchParams(location.search).get('next') || '';
         const m = next.match(/modules\/([a-z]+)\//);
         location.href = (m && ERP_AUTH.canOpen(m[1], u)) ? ERP_ROOT + 'modules/' + m[1] + '/index.html' : ERP_AUTH.homeFor(u);

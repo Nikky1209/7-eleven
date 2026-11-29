@@ -84,7 +84,9 @@ The HR module is organized like a unified HR platform (an HRIS): one employee re
 | 12 | **Apps and access**: which person can use which store app (POS, food counter, receiving, cash count, ERP admin); turned on by onboarding and off by offboarding; flags inactive staff who still have access | Built |
 | 13 | **Settings**: pay rules and employer shares, minimum staff per shift, holidays, leave types, onboarding and offboarding checklist templates | Built |
 | 14 | **User roles and login**: one demo account per group plus an admin; each group sees only its module | Built (client-side demo) |
-| 15 | **Training certificates with expiry, shift swap requests, crew self-service** | Planned |
+| 15 | **Crew self-service (My HR)**: crew log in with employee ID and 4-digit PIN to clock in and out (late minutes shown at once), see this week's and next week's shifts and their time records, ask for and cancel time off, read payslips from saved payroll runs, update contact details and change their PIN; requests land in HR's Time off list and the notification bell | Built (client-side demo) |
+| 16 | **Store time clock**: a shared tablet screen where crew tap their name and enter their PIN; scheduled crew are highlighted, three wrong PINs lock the person for a minute, and punches are tagged "Clock" or "My HR" in attendance | Built (client-side demo) |
+| 17 | **Training certificates with expiry, shift swap requests** | Planned |
 
 ### 1.7 Limitations
 
@@ -93,6 +95,7 @@ The HR module is organized like a unified HR platform (an HRIS): one employee re
 - **No real devices or agencies.** Biometric time clocks, bank payroll transfer, and filing with SSS, PhilHealth, Pag-IBIG and BIR are not included.
 - **Browser storage.** Data is saved in each browser (localStorage); it does not sync between computers and its login is only a client-side demo with no encryption, so do not enter real personal data.
 - **Client-side login only.** The login and per-group access run only in the browser. Accounts and passwords sit in a plain file anyone can read, so it is a demo of role-based access, not real security.
+- **PIN time clock, not biometric.** Crew PINs are stored as plain text in the browser and the time clock trusts the device's clock, so a crew member could punch for a co-worker who knows their PIN. Because data stays in one browser, My HR on a crew member's own phone does not reach the store's copy; in the demo, crew and the time clock must use the same browser as HR.
 - **Access record only.** The Apps and access page records who should have each app login; the demo logins themselves are still one per group.
 - **8-hour shifts, no break deduction.** Unpaid meal breaks are not subtracted.
 - **Limited data about the actual store.** Headcount, shift times and turnover are assumptions until the interviews in 2.2 are done.

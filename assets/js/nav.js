@@ -175,10 +175,17 @@
     // HR
     const hrs = ERP.get('hr.settings', {});
     const emps = ERP.get('hr.employees', []);
+    const staff = ERP.staffingData();
     ERP.get('hr.leaveRequests', []).filter((r) => r.status === 'Pending').forEach((r) => {
       const e = emps.find((x) => x.id === r.employeeId);
-      add('hr', 'warn', 'Time off to approve: ' + (e ? name(e) : r.employeeId) + ', from ' + r.start, '#/timeoff');
+      const hit = r.end >= today ? ERP.leaveImpact(staff, r).filter((x) => x.date >= today) : [];
+      add('hr', hit.length ? 'bad' : 'warn', 'Time off to approve: ' + (e ? name(e) : r.employeeId) + ', from ' + ERP.dayLabel(r.start) +
+        (hit.length ? '. Approving leaves the ' + ERP.shiftLabel(hit[0].date, hit[0].shift, staff.shiftTypes) + ' with ' + hit[0].have + ' of ' + hit[0].need + ' crew' + (hit.length > 1 ? ' (+' + (hit.length - 1) + ' more)' : '') : ''), '#/timeoff');
     });
+    // Short shifts on the roster, today and the next 13 days
+    const nowT = ERP.nowTime();
+    ERP.shortShifts(staff, today, ERP.addDays(today, 13)).filter((x) => !(x.date === today && ((x.shift === 'M' && nowT >= '14:00') || (x.shift === 'A' && nowT >= '22:00'))))
+      .forEach((x) => add('hr', 'bad', 'Short shift: ' + ERP.shortText(x, staff.shiftTypes, false), '#/schedule/' + x.date));
     const plus6 = (d) => { const [y, m, dd] = d.split('-').map(Number); const t = new Date(y, m + 5, dd); return ERP.isoDate(t); };
     emps.filter((e) => e.status !== 'Inactive').forEach((e) => {
       const miss = [['sssNo', 'SSS'], ['philhealthNo', 'PhilHealth'], ['pagibigNo', 'Pag-IBIG'], ['tin', 'TIN']].filter(([k]) => k in e && !e[k]).map((x) => x[1]);

@@ -8,7 +8,9 @@
   let weekStart = HR.mondayOf(HR.today);
 
   HR.view('schedule', {
-    render(el) {
+    render(el, params) {
+      // #/schedule/2026-12-05 (from a short-shift alert) opens that week
+      if (params && /^\d{4}-\d\d-\d\d$/.test(params[0] || '')) { weekStart = HR.mondayOf(params[0]); history.replaceState(null, '', '#/schedule'); }
       const days = Array.from({ length: 7 }, (_, i) => ERP.addDays(weekStart, i));
       const sched = ERP.get(HR.K.sched, []);
       const hol = HR.holidays();
@@ -146,12 +148,18 @@
   });
 
   /* ---------------- Time off ---------------- */
+  /** Shifts (today or later) that approving this request would leave below the minimum crew. */
+  HR.leaveImpact = (r) => ERP.leaveImpact(ERP.staffingData(), r).filter((x) => x.date >= HR.today);
+  HR.shortList = (hits) => '<ul class="hr-short-list">' + hits.map((x) => '<li>' + esc(ERP.shortText(x, HR.shiftTypes(), true)) + '</li>').join('') + '</ul>';
+
   HR.leaveTable = function (reqs, showPerson) {
     return '<div class="table-wrap"><table><thead><tr>' + (showPerson ? '<th>Employee</th>' : '') + '<th>Type</th><th>Dates</th><th class="num">Days</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody>' +
       (reqs.map((r) => '<tr>' + (showPerson ? '<td>' + HR.person(HR.emp(r.employeeId)) + '</td>' : '') + '<td>' + esc(HR.policy(r.type).name) + '</td><td>' + esc(HR.fmtDate(r.start)) + (r.end !== r.start ? ' – ' + esc(HR.fmtDate(r.end)) : '') +
-        '</td><td class="num">' + R.leaveDays(r) + '</td><td class="hr-wrap">' + esc(r.reason || '') + (r.via === 'self' ? ' <span class="badge" title="Sent by the employee on My HR">My HR</span>' : '') + '</td><td>' + HR.statusBadge(r.status) + (r.decidedBy ? '<br><small class="muted">by ' + esc(r.decidedBy) + '</small>' : '') + '</td><td>' +
+        '</td><td class="num">' + R.leaveDays(r) + '</td><td class="hr-wrap">' + esc(r.reason || '') + (r.via === 'self' ? ' <span class="badge" title="Sent by the employee on My HR">My HR</span>' : '') + '</td><td>' + HR.statusBadge(r.status) + (r.decidedBy ? '<br><small class="muted">by ' + esc(r.decidedBy) + '</small>' : '') +
+'</td><td>' +
         (r.status === 'Pending' ? '<button class="btn btn-sm" data-lv-ok="' + esc(r.id) + '">Approve</button> <button class="btn btn-ghost btn-sm" data-lv-no="' + esc(r.id) + '">Decline</button>' :
-          r.status === 'Approved' && r.end >= HR.today ? '<button class="btn btn-ghost btn-sm" data-lv-cancel="' + esc(r.id) + '">Cancel</button>' : '') + '</td></tr>').join('') ||
+          r.status === 'Approved' && r.end >= HR.today ? '<button class="btn btn-ghost btn-sm" data-lv-cancel="' + esc(r.id) + '">Cancel</button>' : '') + '</td></tr>' +
+        (r.status === 'Pending' && HR.leaveImpact(r).length ? '<tr class="hr-short-row"><td colspan="' + (showPerson ? 7 : 6) + '">' + shortNote(r) + '</td></tr>' : '')).join('') ||
         '<tr><td colspan="' + (showPerson ? 7 : 6) + '" class="muted">No requests.</td></tr>') + '</tbody></table></div>';
   };
 
@@ -169,10 +177,38 @@
     HR.log(r.employeeId, status.toLowerCase() + ' ' + HR.policy(r.type).name.toLowerCase() + ' ' + r.start + (r.end !== r.start ? ' to ' + r.end : '') + (removed ? ' (' + removed + ' shifts taken off the roster)' : ''));
   };
 
+  HR.shortNote = shortNote;
+  function shortNote(r) {
+    const hits = HR.leaveImpact(r);
+    return hits.length ? '<div class="hr-short-note" role="alert"><strong>Short shift if approved</strong>' + hits.map((x) => '<span>' + esc(ERP.shortText(x, HR.shiftTypes(), true)) + '</span>').join('') + '</div>' : '';
+  }
+
+  /**
+   * Approve, but first warn in red if it would leave a shift below the minimum crew.
+   * HR can then approve anyway, decline, or go back and find a replacement.
+   */
+  HR.approveLeave = function (id) {
+    const r = HR.leaveReqs().find((x) => x.id === id);
+    const hits = r ? HR.leaveImpact(r) : [];
+    if (!hits.length) { HR.decideLeave(id, 'Approved'); HR.render(); return; }
+    const who = HR.name(r.employeeId);
+    HR.dialog('Short shift warning',
+      '<div class="hr-short-box" role="alert"><strong>Approving ' + esc(who.split(' ')[0]) + '\'s time off leaves ' + (hits.length === 1 ? 'a shift' : hits.length + ' shifts') + ' short:</strong>' + HR.shortList(hits) + '</div>' +
+      '<p class="small">Minimum crew per shift is set in Settings. To keep the store covered, add a replacement in the <a href="#/schedule/' + esc(hits[0].date) + '" data-dlg="close">Shift schedule</a> first, or decline the request.</p>' +
+      '<p><button type="button" class="btn btn-ghost btn-sm" id="short-decline">Decline request</button></p>', {
+      submit: 'Approve anyway',
+      onOpen(form) {
+        form.querySelector('#short-decline').addEventListener('click', () => { HR.decideLeave(id, 'Declined'); $('#hr-dialog').close(); HR.render(); });
+        form.querySelector('a[href^="#/schedule"]').addEventListener('click', () => $('#hr-dialog').close());
+      },
+      onSubmit() { HR.decideLeave(id, 'Approved'); }
+    });
+  };
+
   HR.bindLeaveActions = function (el) {
     el.addEventListener('click', (ev) => {
       const t = ev.target.dataset;
-      if (t.lvOk) { HR.decideLeave(t.lvOk, 'Approved'); HR.render(); }
+      if (t.lvOk) HR.approveLeave(t.lvOk);
       if (t.lvNo) { HR.decideLeave(t.lvNo, 'Declined'); HR.render(); }
       if (t.lvCancel && window.confirm('Cancel this approved leave? Put the shifts back on the roster yourself if needed.')) { HR.decideLeave(t.lvCancel, 'Cancelled'); HR.render(); }
     });
@@ -202,7 +238,7 @@
             !window.confirm('This is ' + days + ' days but only ' + Math.max(0, b.remaining - b.pending) + ' are left (after pending requests). Submit anyway?')) return false;
         const req = ERP.add(HR.K.leave, { employeeId: d.employeeId, type: d.type, start: d.start, end: d.end, reason: d.reason, status: 'Pending', requestedAt: HR.today }, 'LV');
         HR.log(d.employeeId, 'requested ' + days + ' day(s) ' + HR.policy(d.type).name.toLowerCase());
-        if (d.approveNow) HR.decideLeave(req.id, 'Approved');
+        if (d.approveNow) { if (HR.leaveImpact(req).length) setTimeout(() => HR.approveLeave(req.id)); else HR.decideLeave(req.id, 'Approved'); }
       }
     });
   };

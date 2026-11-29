@@ -10,154 +10,36 @@
 <body data-module="hr">
   <header id="app-nav"></header>
 
-  <main>
+  <main class="hr-main">
     <div class="page-head">
       <div>
         <h1>Human Resources</h1>
-        <p class="muted small">Module 1 · Samson Group · Employees, shifts, attendance and payroll</p>
+        <p class="muted small">Module 1 · Samson Group · One employee record for hiring, time, pay, compliance and access</p>
+      </div>
+      <div class="hr-head-actions">
+        <div class="hr-search">
+          <input id="hr-search" type="search" placeholder="Search people or pages" aria-label="Search people or pages" autocomplete="off">
+          <div id="hr-search-results" class="hr-search-results" hidden></div>
+        </div>
+        <a class="btn btn-orange" href="#/onboarding/new">+ Hire</a>
       </div>
     </div>
 
-    <div class="tabs" role="tablist">
-      <button class="active" data-tab="employees">Employees</button>
-      <button data-tab="schedule">Shift schedule</button>
-      <button data-tab="attendance">Attendance</button>
-      <button data-tab="payroll">Payroll</button>
-      <button data-tab="settings">Pay settings</button>
+    <div class="hr-shell">
+      <aside class="hr-side" id="hr-side" aria-label="HR sections"></aside>
+      <section class="hr-view" id="hr-view" aria-live="polite"></section>
     </div>
-
-    <!-- ===== Employees ===== -->
-    <section class="tab-panel active" id="tab-employees">
-      <div class="card">
-        <h2 id="emp-form-title">Add employee</h2>
-        <form id="emp-form" class="form-grid">
-          <input type="hidden" name="id">
-          <label>First name <input name="firstName" required></label>
-          <label>Last name <input name="lastName" required></label>
-          <label>Position
-            <select name="position">
-              <option>Store Crew</option><option>Shift Supervisor</option><option>Store Manager</option>
-            </select>
-          </label>
-          <label>Employment type
-            <select name="employmentType">
-              <option>Probationary</option><option>Regular</option><option>Contractual</option>
-            </select>
-          </label>
-          <label>Daily rate (₱) <input name="dailyRate" type="number" min="0" step="0.01" required></label>
-          <label>Date hired <input name="dateHired" type="date" required></label>
-          <label>Phone <input name="phone"></label>
-          <label>Status
-            <select name="status"><option>Active</option><option>Inactive</option></select>
-          </label>
-          <div class="row">
-            <button class="btn" type="submit">Save</button>
-            <button class="btn btn-ghost" type="button" id="emp-cancel">Clear</button>
-          </div>
-        </form>
-        <p class="small muted" id="emp-rate-hint"></p>
-      </div>
-
-      <div class="card">
-        <div class="row" style="justify-content:space-between">
-          <h2>Employees</h2>
-          <input id="emp-search" placeholder="Search name or position" aria-label="Search employees">
-        </div>
-        <div class="table-wrap"><table id="emp-table"></table></div>
-      </div>
-    </section>
-
-    <!-- ===== Schedule ===== -->
-    <section class="tab-panel" id="tab-schedule">
-      <div class="card">
-        <div class="row" style="justify-content:space-between">
-          <div>
-            <h2>Weekly roster</h2>
-            <p class="small muted">M = Morning 6 AM–2 PM · A = Afternoon 2–10 PM · N = Night 10 PM–6 AM. Changes save right away.</p>
-          </div>
-          <div class="row">
-            <button class="btn btn-ghost btn-sm" id="week-prev">‹ Prev week</button>
-            <strong id="week-label"></strong>
-            <button class="btn btn-ghost btn-sm" id="week-next">Next week ›</button>
-          </div>
-        </div>
-        <div class="table-wrap"><table id="roster-table" class="roster"></table></div>
-      </div>
-    </section>
-
-    <!-- ===== Attendance ===== -->
-    <section class="tab-panel" id="tab-attendance">
-      <div class="card">
-        <h2>Record time in / time out</h2>
-        <form id="att-form" class="form-grid">
-          <label>Date <input name="date" type="date" required></label>
-          <label>Employee <select name="employeeId" required></select></label>
-          <label>Shift <select name="shift"></select></label>
-          <label>Time in <input name="timeIn" type="time" required></label>
-          <label>Time out <input name="timeOut" type="time"></label>
-          <div class="row">
-            <button class="btn" type="submit">Save</button>
-            <button class="btn btn-orange" type="button" id="att-now">Clock in now</button>
-          </div>
-        </form>
-        <p class="small muted">The shift fills in from the roster. Leave time out blank and edit later when the crew clocks out.</p>
-      </div>
-
-      <div class="card">
-        <div class="row" style="justify-content:space-between">
-          <h2>Time records</h2>
-          <div class="row">
-            <label>From <input type="date" id="att-from"></label>
-            <label>To <input type="date" id="att-to"></label>
-          </div>
-        </div>
-        <div class="row small" id="att-summary"></div>
-        <div class="table-wrap"><table id="att-table"></table></div>
-      </div>
-    </section>
-
-    <!-- ===== Payroll ===== -->
-    <section class="tab-panel" id="tab-payroll">
-      <div class="card">
-        <h2>Compute payroll</h2>
-        <div class="row">
-          <label>Period start <input type="date" id="pay-from"></label>
-          <label>Period end <input type="date" id="pay-to"></label>
-          <button class="btn" id="pay-run">Compute</button>
-          <button class="btn btn-orange" id="pay-save" disabled>Save payroll run</button>
-        </div>
-        <p class="small muted">Pay is computed from attendance. Saved runs are shared with the Finance and BI modules.</p>
-      </div>
-      <div class="card">
-        <div id="pay-warnings"></div>
-        <div class="table-wrap"><table id="pay-table"></table></div>
-      </div>
-      <div class="card">
-        <h2>Saved payroll runs</h2>
-        <div class="table-wrap"><table id="runs-table"></table></div>
-      </div>
-    </section>
-
-    <!-- ===== Settings ===== -->
-    <section class="tab-panel" id="tab-settings">
-      <div class="card">
-        <h2>Pay settings</h2>
-        <div class="notice">Rates marked (check) are simplified for the prototype. Confirm them against the current DOLE, SSS, PhilHealth and Pag-IBIG tables.</div>
-        <form id="settings-form" class="form-grid"></form>
-      </div>
-      <div class="card">
-        <h2>Holidays</h2>
-        <div class="table-wrap"><table id="hol-table"></table></div>
-      </div>
-    </section>
   </main>
 
-  <dialog id="payslip">
-    <div class="dialog-body" id="payslip-body"></div>
-    <div class="dialog-actions no-print">
-      <button class="btn btn-ghost" id="payslip-print">Print</button>
-      <button class="btn" id="payslip-close">Close</button>
-    </div>
+  <!-- One dialog reused by every HR page (forms, payslips) -->
+  <dialog id="hr-dialog">
+    <form id="hr-dialog-form" method="dialog">
+      <div class="dialog-body">
+        <h2 id="hr-dialog-title"></h2>
+        <div id="hr-dialog-body"></div>
+      </div>
+      <div class="dialog-actions no-print" id="hr-dialog-actions"></div>
+    </form>
   </dialog>
 
   <footer id="app-footer"></footer>
@@ -173,6 +55,14 @@
   <script src="../../data/accounts.js"></script>
   <script src="../../assets/js/nav.js"></script>
   <script src="payroll.js"></script>
-  <script src="hr.js"></script>
+  <script src="hr-rules.js"></script>
+  <!-- HR app: core first, then one file per area -->
+  <script src="hr-app.js"></script>
+  <script src="hr-people.js"></script>
+  <script src="hr-workflows.js"></script>
+  <script src="hr-time.js"></script>
+  <script src="hr-pay.js"></script>
+  <script src="hr-insights.js"></script>
+  <script>HR.start();</script>
 </body>
 </html>

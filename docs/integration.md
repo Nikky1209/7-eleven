@@ -8,7 +8,7 @@ Each module **writes only its own keys** (`sales.*`, `finance.*` ...) and **read
 | Key | Written by | Read by |
 |---|---|---|
 | `shared.store`, `shared.products` | all (agree first) | everyone |
-| `hr.employees`, `hr.schedule`, `hr.attendance`, `hr.settings`, `hr.payrollRuns` | HR | Sales (cashier), Manufacturing (cook), Procurement (receiver), Finance (labor cost), BI |
+| `hr.employees` (incl. `apps` access record), `hr.schedule`, `hr.attendance`, `hr.settings`, `hr.payrollRuns`, `hr.leaveRequests`, `hr.leavePolicies`, `hr.workflows`, `hr.workflowTemplates`, `hr.apps`, `hr.activity` | HR | Sales (cashier), Manufacturing (cook), Procurement (receiver), Finance (labor cost), BI |
 | `sales.transactions`, `sales.promos`, `sales.settings` | Sales | Manufacturing (plan), Procurement (stock), Finance (P&L, cash count), BI |
 | `manufacturing.recipes`, `manufacturing.batches`, `manufacturing.wastage`, `manufacturing.settings` | Manufacturing | Procurement (stock), Finance (food cost, wastage), BI |
 | `procurement.materials`, `.suppliers`, `.stockRules`, `.openingStock`, `.purchaseOrders`, `.receipts`, `.adjustments`, `.disasterList` | Procurement | Manufacturing (recipes, stock), Sales (stock), Finance (payables, costs), BI |
@@ -19,6 +19,7 @@ Each module **writes only its own keys** (`sales.*`, `finance.*` ...) and **read
 
 | From → To | What | Where in the code |
 |---|---|---|
+| HR → All | Employee status: only `Active` people appear on rosters and pickers; `Pre-hire` (onboarding) and `Inactive` (offboarded) are left out. Approved leave removes the person's shifts from `hr.schedule` | `modules/hr/hr-time.js` `decideLeave()`, `hr-workflows.js` |
 | HR → Finance | Labor cost for any period | `modules/finance/finance.js` `laborCost()` runs HR's `HRPayroll.computePay` on attendance |
 | HR → BI | Crew on duty per hour, labor % of sales | `modules/bi/bi.js` `renderOps()`, `laborGross()` |
 | HR → Sales | Cashier on duty | `modules/sales/sales.js` `fillCashier()` |

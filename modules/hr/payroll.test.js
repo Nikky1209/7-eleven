@@ -48,4 +48,10 @@ assert.strictEqual(p.pagibig, 100);
 
 assert.strictEqual(computePay(Object.assign({}, emp, { dailyRate: 540 }), [], shifts, settings, []).belowMinimum, true);
 
+// Paid leave: 2 days at the daily rate, added to gross and to the contribution base
+p = computePay(emp, [{ date: '2026-12-01', shift: 'M', timeIn: '06:00', timeOut: '14:00' }], shifts, settings, [], 2);
+assert.strictEqual(p.leavePay, 1164);
+assert.strictEqual(p.gross, 1746);
+assert.strictEqual(p.sss, 87.3);
+
 console.log('All payroll tests passed.');

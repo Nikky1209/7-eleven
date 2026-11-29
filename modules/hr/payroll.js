@@ -53,8 +53,9 @@
   /**
    * Compute one employee's pay for a list of their attendance records.
    * Returns every line so the payslip can show how the total was reached.
+   * paidLeaveDays (optional): approved employer-paid leave days, paid at the daily rate.
    */
-  function computePay(employee, records, shiftTypes, settings, holidays) {
+  function computePay(employee, records, shiftTypes, settings, holidays, paidLeaveDays) {
     const hourly = employee.dailyRate / (settings.regularHours || 8);
     const holidayOf = (date) => (holidays || []).find((h) => h.date === date);
     const t = { days: 0, regMin: 0, otMin: 0, nightMin: 0, lateMin: 0, holidayDays: 0, basic: 0, holidayPay: 0, otPay: 0, nightPay: 0 };
@@ -77,10 +78,13 @@
       t.nightPay += hourly * settings.nightDiffPct * a.nightMin / 60;
     });
 
-    const gross = t.basic + t.holidayPay + t.otPay + t.nightPay;
-    const sss = t.basic * settings.sssEmployeePct;
-    const philhealth = t.basic * settings.philhealthEmployeePct;
-    const pagibig = Math.min(t.basic * settings.pagibigEmployeePct, settings.pagibigMaxPerPeriod);
+    const leaveDays = paidLeaveDays || 0;
+    const leavePay = employee.dailyRate * leaveDays;
+    const base = t.basic + leavePay; // contributions are taken from basic pay plus paid leave
+    const gross = t.basic + leavePay + t.holidayPay + t.otPay + t.nightPay;
+    const sss = base * settings.sssEmployeePct;
+    const philhealth = base * settings.philhealthEmployeePct;
+    const pagibig = Math.min(base * settings.pagibigEmployeePct, settings.pagibigMaxPerPeriod);
     const deductions = sss + philhealth + pagibig;
 
     return {
@@ -97,6 +101,8 @@
       lateMinutes: t.lateMin,
       holidayDays: t.holidayDays,
       basic: r2(t.basic),
+      leaveDays,
+      leavePay: r2(leavePay),
       holidayPay: r2(t.holidayPay),
       otPay: r2(t.otPay),
       nightPay: r2(t.nightPay),

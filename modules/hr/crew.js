@@ -182,8 +182,10 @@
       row('Holiday premium', peso(l.holidayPay)) + row('Overtime (' + l.otHours + ' hrs)', peso(l.otPay)) + row('Night differential (' + l.nightHours + ' hrs)', peso(l.nightPay)) +
       '<tr class="total"><td>Gross pay</td><td class="num">' + peso(l.gross) + '</td></tr></table>' +
       '<h3>Deductions</h3><table>' + row('SSS', peso(l.sss)) + row('PhilHealth', peso(l.philhealth)) + row('Pag-IBIG', peso(l.pagibig)) +
+      row('Withholding tax' + (l.mwe ? ' <small class="muted">(minimum wage earner, exempt)</small>' : ''), peso(l.tax || 0)) +
       '<tr class="total"><td>Total deductions</td><td class="num">' + peso(l.deductions) + '</td></tr></table>' +
       '<table><tr class="total"><td>NET PAY</td><td class="num">' + peso(l.net) + '</td></tr></table>' +
+      (l.employerCost !== undefined ? '<p class="small muted">The store also pays ' + peso(l.employerCost) + ' for you to SSS, PhilHealth and Pag-IBIG.</p>' : '') +
       '<p class="small muted">Late this period: ' + l.lateMinutes + ' min. Questions about your pay? Ask HR.</p></div>';
     $('#crew-dialog').showModal();
   }

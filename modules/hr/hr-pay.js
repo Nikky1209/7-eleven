@@ -30,10 +30,12 @@
       (l.leavePay ? row('Paid leave (' + l.leaveDays + ' days)', peso(l.leavePay)) : '') +
       row('Holiday premium (' + l.holidayDays + ' days)', peso(l.holidayPay)) + row('Overtime (' + l.otHours + ' hrs)', peso(l.otPay)) +
       row('Night differential (' + l.nightHours + ' hrs)', peso(l.nightPay)) + '<tr class="total"><td>Gross pay</td><td class="num">' + peso(l.gross) + '</td></tr></table>' +
-      '<h3>Deductions</h3><table>' + row('SSS', peso(l.sss)) + row('PhilHealth', peso(l.philhealth)) + row('Pag-IBIG', peso(l.pagibig)) + row('Withholding tax', peso(0) + ' <small class="muted">(minimum wage / below ₱250k a year)</small>') +
+      '<h3>Deductions</h3><table>' + row('SSS' + (l.msc ? ' <small class="muted">(salary credit ' + peso(l.msc) + ', half this cutoff)</small>' : ''), peso(l.sss)) + row('PhilHealth', peso(l.philhealth)) + row('Pag-IBIG', peso(l.pagibig)) +
+        row('Withholding tax' + (l.mwe ? ' <small class="muted">(minimum wage earner, exempt)</small>' : l.tax !== undefined ? ' <small class="muted">(on ' + peso(l.taxable) + ')</small>' : ''), peso(l.tax || 0)) +
       '<tr class="total"><td>Total deductions</td><td class="num">' + peso(l.deductions) + '</td></tr></table>' +
       '<table><tr class="total"><td>NET PAY</td><td class="num">' + peso(l.net) + '</td></tr></table>' +
-      '<p class="small muted">Late this period: ' + l.lateMinutes + ' min (already reflected in hours worked). Prototype computation; rates simplified.</p></div>', { print: true });
+      (l.employerCost !== undefined ? '<p class="small muted">Paid by the store on top of your pay: SSS ' + peso(l.sssER) + ' + EC ' + peso(l.sssEC) + ', PhilHealth ' + peso(l.philhealthER) + ', Pag-IBIG ' + peso(l.pagibigER) + '.</p>' : '') +
+      '<p class="small muted">Late this period: ' + l.lateMinutes + ' min (already reflected in hours worked). Contributions use the 2026 SSS, PhilHealth and Pag-IBIG tables, half per cutoff.</p></div>', { print: true });
   };
 
   /* ---------------- Payroll ---------------- */
@@ -48,7 +50,7 @@
     const people = HR.employees().filter((e) => e.status === 'Active' || (e.status === 'Inactive' && e.lastDay && e.lastDay >= from));
     const lines = people.map((e) => HR.payLine(e, from, to));
     return { id: ERP.uid('PR'), periodStart: from, periodEnd: to, createdAt: new Date().toISOString(), createdBy: HR.user.name, lines,
-      totals: lines.reduce((t, l) => { ['gross', 'deductions', 'net'].forEach((k) => { t[k] = r2(t[k] + l[k]); }); return t; }, { gross: 0, deductions: 0, net: 0 }) };
+      totals: lines.reduce((t, l) => { ['gross', 'deductions', 'net', 'tax', 'employerCost'].forEach((k) => { t[k] = r2(t[k] + (l[k] || 0)); }); return t; }, { gross: 0, deductions: 0, net: 0, tax: 0, employerCost: 0 }) };
   }
 
   HR.view('payroll', {
@@ -79,7 +81,7 @@
         '<div class="row"><div class="chips" id="pp">' + presets.map(([l, p]) => '<button class="chip' + (p.from === period.from && p.to === period.to ? ' on' : '') + '" data-from="' + p.from + '" data-to="' + p.to + '">' + l + '</button>').join('') + '</div>' +
         '<label>Period start <input type="date" id="pay-from" value="' + period.from + '"></label><label>Period end <input type="date" id="pay-to" value="' + period.to + '"></label>' +
         (saved ? '<span class="badge ok">Saved ' + esc(new Date(saved.createdAt).toLocaleDateString('en-PH')) + '</span><button class="btn btn-ghost btn-sm" id="pay-redo">Recompute</button>' : '<button class="btn btn-orange" id="pay-save">Save payroll run</button>') + '</div></div>' +
-        '<div class="grid hr-kpis">' + HR.kpi('Gross pay', peso(run.totals.gross)) + HR.kpi('Deductions', peso(run.totals.deductions)) + HR.kpi('Net pay to release', peso(run.totals.net)) + HR.kpi('Employees paid', run.lines.filter((l) => l.gross > 0).length) + '</div>' +
+        '<div class="grid hr-kpis">' + HR.kpi('Gross pay', peso(run.totals.gross)) + HR.kpi('Deductions', peso(run.totals.deductions)) + HR.kpi('Net pay to release', peso(run.totals.net)) + HR.kpi('Employer contributions', peso(run.totals.employerCost || 0), '', 'SSS, EC, PhilHealth, Pag-IBIG on top of gross') + HR.kpi('Employees paid', run.lines.filter((l) => l.gross > 0).length) + '</div>' +
         '<div class="card"><h3>Pre-payroll checks</h3><ul class="hr-checks">' + checks.map(([ok, t]) => '<li class="' + (ok ? 'ok' : 'bad') + '">' + HR.icon(ok ? 'check' : 'alert') + esc(t) + '</li>').join('') + '</ul></div>' +
         '<div class="card"><div class="table-wrap"><table><thead><tr>' + payCols.map((c) => '<th class="' + (c[2] ? 'num' : '') + '">' + c[1] + '</th>').join('') + '<th></th></tr></thead><tbody>' +
         run.lines.map((l, i) => '<tr>' + payCols.map((c) => '<td class="' + (c[2] ? 'num' : '') + '">' + (c[0] === 'name' ? HR.person(HR.emp(l.employeeId) || { id: l.employeeId, firstName: l.name, lastName: '' }, l.position) : c[2] === 2 ? peso(l[c[0]]) : esc(l[c[0]])) +
@@ -121,13 +123,12 @@
       // A month is two semi-monthly pay periods; add them up so the per-period caps apply correctly.
       const halves = [HR.periodOf(from), HR.periodOf(to)];
       const rem = HR.employees().filter((e) => e.status !== 'Pre-hire').map((e) => {
-        const x = { e, l: { name: e.firstName + ' ' + e.lastName, gross: 0, sss: 0, philhealth: 0, pagibig: 0 }, sssEr: 0, phEr: 0, piEr: 0 };
+        const x = { e, l: { name: e.firstName + ' ' + e.lastName, gross: 0, sss: 0, philhealth: 0, pagibig: 0, tax: 0 }, sssEr: 0, ec: 0, phEr: 0, piEr: 0 };
         halves.forEach((h) => {
-          const l = HR.payLine(e, h.from, h.to), base = l.basic + l.leavePay;
-          ['gross', 'sss', 'philhealth', 'pagibig'].forEach((k) => { x.l[k] = r2(x.l[k] + l[k]); });
-          x.sssEr = r2(x.sssEr + base * (st.sssEmployerPct || 0));
-          x.phEr = r2(x.phEr + base * (st.philhealthEmployerPct || 0));
-          x.piEr = r2(x.piEr + Math.min(base * (st.pagibigEmployerPct || 0), st.pagibigMaxPerPeriod || 0));
+          const l = HR.payLine(e, h.from, h.to);
+          ['gross', 'sss', 'philhealth', 'pagibig', 'tax'].forEach((k) => { x.l[k] = r2(x.l[k] + l[k]); });
+          x.sssEr = r2(x.sssEr + l.sssER); x.ec = r2(x.ec + l.sssEC);
+          x.phEr = r2(x.phEr + l.philhealthER); x.piEr = r2(x.piEr + l.pagibigER);
         });
         return x;
       }).filter((x) => x.l.gross > 0);
@@ -155,12 +156,12 @@
         (alerts.map((a) => '<tr><td>' + HR.person(a.emp) + '</td><td class="hr-wrap">' + esc(a.text) + '</td><td><span class="badge ' + a.level + '">' + (a.level === 'bad' ? 'Fix now' : 'Coming up') + '</span></td><td><a class="btn btn-ghost btn-sm" href="#/people/' + esc(a.emp.id) + '/compliance">Open</a></td></tr>').join('') ||
           '<tr><td colspan="4" class="muted">No issues. Everyone is compliant.</td></tr>') + '</tbody></table></div></div>' +
         '<div class="card"><div class="row" style="justify-content:space-between"><h3>Government remittances</h3><div class="row"><label>Month <input type="month" id="rem-m" value="' + month + '"></label><button class="btn btn-ghost btn-sm" id="rem-csv">Export CSV</button></div></div>' +
-        '<div class="table-wrap"><table><thead><tr><th>Employee</th><th>SSS no.</th><th class="num">SSS EE</th><th class="num">SSS ER</th><th class="num">PhilHealth EE</th><th class="num">PhilHealth ER</th><th class="num">Pag-IBIG EE</th><th class="num">Pag-IBIG ER</th><th class="num">BIR tax</th></tr></thead><tbody>' +
-        (rem.map((x) => '<tr><td>' + esc(x.l.name) + '</td><td>' + (x.e.sssNo ? esc(x.e.sssNo) : '<span class="badge bad">Missing</span>') + '</td><td class="num">' + peso(x.l.sss) + '</td><td class="num">' + peso(x.sssEr) + '</td><td class="num">' + peso(x.l.philhealth) + '</td><td class="num">' + peso(x.phEr) +
-          '</td><td class="num">' + peso(x.l.pagibig) + '</td><td class="num">' + peso(x.piEr) + '</td><td class="num">' + peso(0) + '</td></tr>').join('') || '<tr><td colspan="9" class="muted">No pay in this month.</td></tr>') + '</tbody>' +
-        '<tfoot><tr><td colspan="2">Total to remit</td><td class="num">' + peso(tot((x) => x.l.sss)) + '</td><td class="num">' + peso(tot((x) => x.sssEr)) + '</td><td class="num">' + peso(tot((x) => x.l.philhealth)) + '</td><td class="num">' + peso(tot((x) => x.phEr)) +
-        '</td><td class="num">' + peso(tot((x) => x.l.pagibig)) + '</td><td class="num">' + peso(tot((x) => x.piEr)) + '</td><td class="num">' + peso(0) + '</td></tr></tfoot></table></div>' +
-        '<p class="small muted">EE = employee share (deducted from pay), ER = employer share. Simplified percentages from Settings; the real SSS and PhilHealth tables use salary brackets (check). BIR tax is ₱0 because every employee is a minimum wage earner or earns under ₱250,000 a year.</p></div>' +
+        '<div class="table-wrap"><table><thead><tr><th>Employee</th><th>SSS no.</th><th class="num">SSS EE</th><th class="num">SSS ER</th><th class="num">EC</th><th class="num">PhilHealth EE</th><th class="num">PhilHealth ER</th><th class="num">Pag-IBIG EE</th><th class="num">Pag-IBIG ER</th><th class="num">BIR tax</th></tr></thead><tbody>' +
+        (rem.map((x) => '<tr><td>' + esc(x.l.name) + '</td><td>' + (x.e.sssNo ? esc(x.e.sssNo) : '<span class="badge bad">Missing</span>') + '</td><td class="num">' + peso(x.l.sss) + '</td><td class="num">' + peso(x.sssEr) + '</td><td class="num">' + peso(x.ec) + '</td><td class="num">' + peso(x.l.philhealth) + '</td><td class="num">' + peso(x.phEr) +
+          '</td><td class="num">' + peso(x.l.pagibig) + '</td><td class="num">' + peso(x.piEr) + '</td><td class="num">' + peso(x.l.tax) + '</td></tr>').join('') || '<tr><td colspan="10" class="muted">No pay in this month.</td></tr>') + '</tbody>' +
+        '<tfoot><tr><td colspan="2">Total to remit</td><td class="num">' + peso(tot((x) => x.l.sss)) + '</td><td class="num">' + peso(tot((x) => x.sssEr)) + '</td><td class="num">' + peso(tot((x) => x.ec)) + '</td><td class="num">' + peso(tot((x) => x.l.philhealth)) + '</td><td class="num">' + peso(tot((x) => x.phEr)) +
+        '</td><td class="num">' + peso(tot((x) => x.l.pagibig)) + '</td><td class="num">' + peso(tot((x) => x.piEr)) + '</td><td class="num">' + peso(tot((x) => x.l.tax)) + '</td></tr></tfoot></table></div>' +
+        '<p class="small muted">EE = employee share (deducted from pay), ER = employer share, EC = employees\' compensation (employer only). Computed from the 2026 tables: SSS 15% of the monthly salary credit (5% EE, 10% ER), PhilHealth 5% of basic pay split equally, Pag-IBIG 2% each up to ₱10,000. BIR tax is what payroll withheld; minimum wage earners are exempt (RA 10963).</p></div>' +
         '<div class="grid two hr-tight"><div class="card"><h3>13th month pay, ' + yr + '</h3><div class="table-wrap"><table><thead><tr><th>Employee</th><th class="num">Basic earned</th><th class="num">13th month so far</th></tr></thead><tbody>' +
         thirteenth.map((x) => '<tr><td>' + esc(x.e.firstName + ' ' + x.e.lastName) + '</td><td class="num">' + peso(x.basic) + '</td><td class="num">' + peso(x.due) + '</td></tr>').join('') +
         '</tbody><tfoot><tr><td>Total</td><td class="num">' + peso(r2(thirteenth.reduce((t, x) => t + x.basic, 0))) + '</td><td class="num">' + peso(r2(thirteenth.reduce((t, x) => t + x.due, 0))) + '</td></tr></tfoot></table></div>' +
@@ -169,8 +170,8 @@
 
       el.querySelector('#rem-m').addEventListener('change', (ev) => { if (ev.target.value) { month = ev.target.value; HR.render(); } });
       el.querySelector('#rem-csv').addEventListener('click', () => HR.downloadCsv('hr-remittances-' + month + '.csv',
-        [['employeeId', 'name', 'sssNo', 'philhealthNo', 'pagibigNo', 'tin', 'sssEE', 'sssER', 'philhealthEE', 'philhealthER', 'pagibigEE', 'pagibigER']].concat(rem.map((x) =>
-          [x.e.id, x.l.name, x.e.sssNo, x.e.philhealthNo, x.e.pagibigNo, x.e.tin, x.l.sss, x.sssEr, x.l.philhealth, x.phEr, x.l.pagibig, x.piEr]))));
+        [['employeeId', 'name', 'sssNo', 'philhealthNo', 'pagibigNo', 'tin', 'sssEE', 'sssER', 'ec', 'philhealthEE', 'philhealthER', 'pagibigEE', 'pagibigER', 'birTax']].concat(rem.map((x) =>
+          [x.e.id, x.l.name, x.e.sssNo, x.e.philhealthNo, x.e.pagibigNo, x.e.tin, x.l.sss, x.sssEr, x.ec, x.l.philhealth, x.phEr, x.l.pagibig, x.piEr, x.l.tax]))));
     }
   });
 
@@ -178,12 +179,22 @@
   const settingFields = [
     ['minimumDailyRate', 'Minimum daily rate (₱)', 1], ['regularHours', 'Regular hours per day', 1],
     ['nightDiffPct', 'Night differential % (check)', 100], ['overtimePct', 'Overtime premium % (check)', 100],
-    ['specialHolidayPct', 'Special holiday premium % (check)', 100], ['regularHolidayPct', 'Regular holiday premium % (check)', 100],
-    ['sssEmployeePct', 'SSS employee share % (check)', 100], ['sssEmployerPct', 'SSS employer share % (check)', 100],
-    ['philhealthEmployeePct', 'PhilHealth employee share % (check)', 100], ['philhealthEmployerPct', 'PhilHealth employer share % (check)', 100],
-    ['pagibigEmployeePct', 'Pag-IBIG employee share % (check)', 100], ['pagibigEmployerPct', 'Pag-IBIG employer share % (check)', 100],
-    ['pagibigMaxPerPeriod', 'Pag-IBIG max per period (₱) (check)', 1]
+    ['specialHolidayPct', 'Special holiday premium % (check)', 100], ['regularHolidayPct', 'Regular holiday premium % (check)', 100]
   ];
+  /** Read-only summary of the contribution and tax tables payroll uses (payroll.js GOV). */
+  function govCard() {
+    const G = HRPayroll.GOV, pct = (n) => Math.round(n * 1000) / 10 + '%';
+    const peso = (n) => '₱' + Number(n).toLocaleString('en-PH', { maximumFractionDigits: 2 });
+    const tax = G.taxSemiMonthly.slice().reverse();
+    return '<div class="card"><h3>Government contributions and tax, 2026</h3><p class="small muted">Built into payroll. Monthly amounts; each semi-monthly cutoff deducts half.</p><div class="table-wrap"><table><thead><tr><th>Agency</th><th>Employee</th><th>Employer</th><th>Basis</th></tr></thead><tbody>' +
+      '<tr><td>SSS</td><td>' + pct(G.sss.eePct) + ' of salary credit</td><td>' + pct(G.sss.erPct) + ' + EC ' + peso(G.sss.ecLow) + ' / ' + peso(G.sss.ecHigh) + '</td><td class="small hr-wrap">Salary credit ' + peso(G.sss.mscMin) + ' to ' + peso(G.sss.mscMax) + ' in ' + peso(G.sss.step) + ' steps (RA 11199, 15% since Jan 2025)</td></tr>' +
+      '<tr><td>PhilHealth</td><td>' + pct(G.philhealth.pct / 2) + '</td><td>' + pct(G.philhealth.pct / 2) + '</td><td class="small hr-wrap">' + pct(G.philhealth.pct) + ' of basic pay, floor ' + peso(G.philhealth.floor) + ', ceiling ' + peso(G.philhealth.ceiling) + ' (UHC Act)</td></tr>' +
+      '<tr><td>Pag-IBIG</td><td>' + pct(G.pagibig.eePct) + ' (' + pct(G.pagibig.eeLowPct) + ' if ' + peso(G.pagibig.lowLimit) + ' or less)</td><td>' + pct(G.pagibig.erPct) + '</td><td class="small hr-wrap">Up to ' + peso(G.pagibig.maxComp) + ' a month, so at most ' + peso(G.pagibig.maxComp * G.pagibig.eePct) + ' each (HDMF Circular 460)</td></tr>' +
+      '</tbody></table></div><h3 class="hr-gap">BIR withholding, semi-monthly</h3><div class="table-wrap"><table><thead><tr><th>Taxable pay per cutoff</th><th>Tax</th></tr></thead><tbody>' +
+      '<tr><td>' + peso(tax[0][0]) + ' or less</td><td>₱0</td></tr>' +
+      tax.map((b, i) => '<tr><td>Over ' + peso(b[0]) + (tax[i + 1] ? ' to ' + peso(tax[i + 1][0]) : '') + '</td><td>' + (b[1] ? peso(b[1]) + ' + ' : '') + pct(b[2]) + ' of the excess over ' + peso(b[0]) + '</td></tr>').join('') +
+      '</tbody></table></div><p class="small muted">TRAIN law table for 2023 onward. Minimum wage earners pay no tax on their minimum wage, holiday, overtime and night differential pay.</p></div>';
+  }
 
   HR.view('settings', {
     render(el) {
@@ -192,10 +203,10 @@
       const pol = HR.policies();
       const tpls = HR.templates();
       const mss = s.minShiftStaff || {};
-      el.innerHTML = '<div class="hr-title"><div><h2>Settings</h2><p class="muted small">Company rules every HR page uses. Rates marked (check) are simplified; confirm them against current DOLE, SSS, PhilHealth, Pag-IBIG and BIR tables.</p></div></div>' +
+      el.innerHTML = '<div class="hr-title"><div><h2>Settings</h2><p class="muted small">Company rules every HR page uses. Premiums marked (check) should be confirmed against current DOLE rules. Contribution and tax tables follow the 2026 rules below.</p></div></div>' +
         '<form class="card" id="set-pay"><h3>Pay rules</h3><div class="form-grid">' + settingFields.map(([k, label, mul]) => '<label>' + label + '<input type="number" step="any" name="' + k + '" value="' + Math.round((s[k] || 0) * mul * 1000) / 1000 + '"></label>').join('') +
         ['M', 'A', 'N'].map((c) => '<label>Minimum staff, ' + { M: 'morning', A: 'afternoon', N: 'night' }[c] + '<input type="number" min="0" name="mss' + c + '" value="' + (mss[c] || 0) + '"></label>').join('') +
-        '</div><div class="row hr-gap"><button class="btn" type="submit">Save pay rules</button></div></form>' +
+        '</div><div class="row hr-gap"><button class="btn" type="submit">Save pay rules</button></div></form>' + govCard() +
         '<div class="card"><h3>Holidays</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Holiday</th><th>Type</th><th></th></tr></thead><tbody>' +
         hol.map((h) => '<tr><td>' + esc(HR.fmtDate(h.date, true)) + '</td><td>' + esc(h.name) + '</td><td><span class="badge ' + (h.type === 'regular' ? 'bad' : 'warn') + '">' + esc(h.type) + '</span></td><td><button class="btn btn-ghost btn-sm" data-hol-del="' + esc(h.date) + '">Remove</button></td></tr>').join('') +
         '</tbody></table></div><form class="row hr-gap" id="hol-add"><label>Date<input type="date" name="date" required></label><label>Name<input name="name" required></label><label>Type<select name="type"><option value="regular">regular</option><option value="special">special</option></select></label><button class="btn btn-sm" type="submit">Add holiday</button></form></div>' +

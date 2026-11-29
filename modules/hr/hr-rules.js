@@ -96,17 +96,19 @@
   }
 
   /**
-   * Rough yearly withholding estimate for one employee. Minimum wage earners are
-   * exempt (check). Uses 313 paid days a year (6-day week) and the employee shares.
+   * Withholding estimate for one employee working a full schedule (26 days a month).
+   * Uses the same 2026 contribution tables and semi-monthly BIR table as payroll.
+   * Minimum wage earners are exempt (RA 10963).
    */
   function taxEstimate(emp, settings) {
     const s = settings || {};
+    const P = typeof module !== 'undefined' && module.exports ? require('./payroll.js') : root.HRPayroll;
     const mwe = emp.dailyRate <= (s.minimumDailyRate || 0);
-    const gross = emp.dailyRate * 313;
-    const contrib = gross * ((s.sssEmployeePct || 0) + (s.philhealthEmployeePct || 0)) + Math.min(gross * (s.pagibigEmployeePct || 0), (s.pagibigMaxPerPeriod || 0) * 24);
-    const taxable = r2(Math.max(0, gross - contrib));
-    const tax = mwe ? 0 : annualTax(taxable);
-    return { mwe, annualGross: r2(gross), taxable, annualTax: tax, perPeriod: r2(tax / 24) };
+    const monthly = emp.dailyRate * 26;
+    const c = P.contributions(monthly, monthly);
+    const taxable = r2(Math.max(0, (monthly - c.sssEE - c.phEE - c.piEE) / 2));
+    const perPeriod = mwe ? 0 : P.withholdingSemiMonthly(taxable);
+    return { mwe, annualGross: r2(monthly * 12), taxable, annualTax: r2(perPeriod * 24), perPeriod };
   }
 
   /* ---------------- Compliance ---------------- */

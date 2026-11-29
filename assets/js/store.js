@@ -116,6 +116,32 @@
       return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
     },
 
+    /**
+     * Show a time the Philippine way, 12-hour with AM/PM: "14:05" -> "2:05 PM".
+     * Accepts "HH:MM", "YYYY-MM-DDTHH:MM", a Date, or an hour number (0-23 -> "2 PM").
+     * Data is still saved as "HH:MM"; use this only for what people read.
+     */
+    t12(v) {
+      if (v === undefined || v === null || v === '') return '';
+      let h, m;
+      if (typeof v === 'number') { h = v; m = null; }
+      else if (v instanceof Date) { h = v.getHours(); m = v.getMinutes(); }
+      else {
+        const x = String(v).match(/(\d{1,2}):(\d{2})/);
+        if (!x) return String(v);
+        h = Number(x[1]); m = Number(x[2]);
+      }
+      h = ((h % 24) + 24) % 24;
+      const ap = h < 12 ? 'AM' : 'PM', hh = h % 12 || 12;
+      return hh + (m === null ? '' : ':' + String(m).padStart(2, '0')) + ' ' + ap;
+    },
+
+    /** "2026-11-29" + "14:05" (or "2026-11-29T14:05") -> "2026-11-29 2:05 PM" */
+    dt12(date, time) {
+      if (time === undefined) { const s = String(date || ''); return s.slice(0, 10) + (s.length > 10 ? ' ' + ERP.t12(s.slice(11, 16)) : ''); }
+      return date + (time ? ' ' + ERP.t12(time) : '');
+    },
+
     /** Add up a list. ERP.sum(list, x => x.total) */
     sum(list, fn) {
       return Math.round((list || []).reduce((t, x) => t + (fn ? fn(x) : x), 0) * 100) / 100;

@@ -216,7 +216,7 @@
       const rows = att.map((r) => {
         const a = HRPayroll.computeAttendance(r, HR.shiftTypes(), HR.settings());
         if (a.lateMin) lates++; ot += a.otMin;
-        return '<tr><td>' + esc(HR.fmtDate(r.date)) + '</td><td>' + esc(r.shift) + '</td><td>' + esc(r.timeIn) + '</td><td>' + (r.timeOut ? esc(r.timeOut) : '<span class="badge warn">On duty</span>') + '</td><td class="num">' +
+        return '<tr><td>' + esc(HR.fmtDate(r.date)) + '</td><td>' + esc(r.shift) + '</td><td>' + esc(ERP.t12(r.timeIn)) + '</td><td>' + (r.timeOut ? esc(ERP.t12(r.timeOut)) : '<span class="badge warn">On duty</span>') + '</td><td class="num">' +
           (a.lateMin ? '<span class="badge ' + (a.lateMin > 15 ? 'bad' : 'warn') + '">' + a.lateMin + ' min</span>' : '—') + '</td><td class="num">' + (a.open ? '—' : HR.hm(a.workedMin)) + '</td><td class="num">' + (a.otMin ? HR.hm(a.otMin) : '—') + '</td></tr>';
       }).join('');
       const week = Array.from({ length: 7 }, (_, i) => ERP.addDays(HR.mondayOf(HR.today), i));
@@ -269,7 +269,7 @@
     return '<ul class="hr-feed">' + list.map((a) => {
       const e = HR.emp(a.employeeId);
       return '<li>' + (e ? HR.avatar(e, 'sm') : '') + '<span>' + (empId ? '' : '<strong>' + esc(HR.name(a.employeeId)) + '</strong> ') + esc(a.text) +
-        '<small>' + esc(HR.fmtDate(a.at.slice(0, 10))) + ' ' + esc(a.at.slice(11, 16)) + ' · ' + esc(a.by || '') + '</small></span></li>';
+        '<small>' + esc(HR.fmtDate(a.at.slice(0, 10))) + ' ' + esc(ERP.t12(a.at.slice(11, 16))) + ' · ' + esc(a.by || '') + '</small></span></li>';
     }).join('') + '</ul>';
   }
   HR.activityList = activityList;

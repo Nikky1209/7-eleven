@@ -88,7 +88,7 @@
     const now = ERP.nowTime(), slot = slotOf(now), next = nextSlot(slot);
     const bw = batchesWithRemaining();
     const soon = settings().expiringSoonMinutes;
-    $('#board-slot').innerHTML = 'Current cooking window: <strong>' + slot + '–' + (next === '24:00' ? '24:00' : next) + '</strong>. Next batch due at <strong>' + (next === '24:00' ? '00:00' : next) + '</strong>.';
+    $('#board-slot').innerHTML = 'Current cooking window: <strong>' + ERP.t12(slot) + '–' + ERP.t12(next) + '</strong>. Next batch due at <strong>' + ERP.t12(next) + '</strong>.';
     $('#board').innerHTML = batchRecipes().map((r) => {
       const p = product(r.productId);
       const onShelf = bw.filter((b) => b.productId === r.productId && b.remaining > 0);
@@ -115,7 +115,7 @@
 
     const expired = bw.filter((b) => b.remaining > 0 && b.expiresAt <= nowStamp());
     $('#expired-table').innerHTML = '<thead><tr><th>Batch</th><th>Product</th><th>Cooked</th><th>Expired at</th><th class="num">Still on counter</th><th></th></tr></thead><tbody>' +
-      (expired.map((b) => '<tr class="out"><td>' + esc(b.id) + '</td><td>' + esc(product(b.productId).name) + '</td><td>' + esc(b.date + ' ' + b.time) + '</td><td>' + esc(b.expiresAt.replace('T', ' ')) + '</td><td class="num">' + b.remaining +
+      (expired.map((b) => '<tr class="out"><td>' + esc(b.id) + '</td><td>' + esc(product(b.productId).name) + '</td><td>' + esc(ERP.dt12(b.date, b.time)) + '</td><td>' + esc(ERP.dt12(b.expiresAt)) + '</td><td class="num">' + b.remaining +
         '</td><td><button class="btn btn-danger btn-sm" data-waste-batch="' + esc(b.id) + '" data-q="' + b.remaining + '">Throw away and log</button></td></tr>').join('') ||
         '<tr><td colspan="6" class="muted">Nothing expired on the counter.</td></tr>') + '</tbody>';
   }
@@ -142,7 +142,7 @@
     const made = {};
     ERP.get(K.batch, []).filter((b) => b.date === date).forEach((b) => { const k = b.productId + '|' + slotOf(b.time); made[k] = (made[k] || 0) + b.qty; });
     const nowT = ERP.nowTime();
-    $('#plan-table').innerHTML = '<thead><tr><th>Product</th>' + st.slots.map((s) => '<th class="num">' + s + '</th>').join('') + '<th class="num">Day total</th></tr></thead><tbody>' +
+    $('#plan-table').innerHTML = '<thead><tr><th>Product</th>' + st.slots.map((s) => '<th class="num">' + ERP.t12(s) + '</th>').join('') + '<th class="num">Day total</th></tr></thead><tbody>' +
       batchRecipes().map((r) => {
         let tp = 0, tm = 0;
         const cells = st.slots.map((s) => {
@@ -196,8 +196,8 @@
         const w = waste.filter((x) => x.batchId === b.id).reduce((t, x) => t + x.qty, 0);
         const expired = b.expiresAt <= nowStamp();
         const st = b.remaining > 0 ? (expired ? '<span class="badge bad">Expired on counter</span>' : '<span class="badge ok">On display</span>') : '<span class="badge">Done</span>';
-        return '<tr><td>' + esc(b.id) + '</td><td>' + esc(b.time) + '</td><td>' + esc(product(b.productId).name) + '</td><td class="num">' + b.qty + '</td><td class="num">' + b.remaining + '</td><td class="num">' + (w || '—') +
-          '</td><td>' + esc(b.expiresAt.replace('T', ' ')) + '</td><td>' + esc(empName(b.preparedBy)) + '</td><td>' + st + '</td><td><button class="btn btn-ghost btn-sm" data-del-batch="' + esc(b.id) + '">Delete</button></td></tr>';
+        return '<tr><td>' + esc(b.id) + '</td><td>' + esc(ERP.t12(b.time)) + '</td><td>' + esc(product(b.productId).name) + '</td><td class="num">' + b.qty + '</td><td class="num">' + b.remaining + '</td><td class="num">' + (w || '—') +
+          '</td><td>' + esc(ERP.dt12(b.expiresAt)) + '</td><td>' + esc(empName(b.preparedBy)) + '</td><td>' + st + '</td><td><button class="btn btn-ghost btn-sm" data-del-batch="' + esc(b.id) + '">Delete</button></td></tr>';
       }).join('') || '<tr><td colspan="10" class="muted">No batches on this date.</td></tr>') + '</tbody>';
   }
   $('#batch-date').addEventListener('change', renderBatches);
@@ -250,7 +250,7 @@
         '<tr><td colspan="4" class="muted">No wastage.</td></tr>') + '</tbody>';
     const log = ERP.get(K.waste, []).slice().sort((a, b) => stamp(b.date, b.time || '').localeCompare(stamp(a.date, a.time || ''))).slice(0, 150);
     $('#waste-table').innerHTML = '<thead><tr><th>Date</th><th>Item</th><th class="num">Qty</th><th>Reason</th><th class="num">Cost</th><th>Note</th><th></th></tr></thead><tbody>' +
-      log.map((w) => '<tr><td>' + esc(w.date + ' ' + (w.time || '')) + '</td><td>' + esc(itemName(w.sku)) + '</td><td class="num">' + fmt(w.qty) + '</td><td>' + esc(w.reason) + '</td><td class="num">' + peso(w.qty * ERPInventory.unitCost(w.sku, inv)) + '</td><td>' + esc(w.note || '') +
+      log.map((w) => '<tr><td>' + esc(ERP.dt12(w.date, w.time || '')) + '</td><td>' + esc(itemName(w.sku)) + '</td><td class="num">' + fmt(w.qty) + '</td><td>' + esc(w.reason) + '</td><td class="num">' + peso(w.qty * ERPInventory.unitCost(w.sku, inv)) + '</td><td>' + esc(w.note || '') +
         '</td><td><button class="btn btn-ghost btn-sm" data-del-waste="' + esc(w.id) + '">Delete</button></td></tr>').join('') + '</tbody>';
   }
   $('#waste-table').addEventListener('click', (ev) => {

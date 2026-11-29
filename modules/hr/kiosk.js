@@ -25,8 +25,8 @@
     $('#k-hint').textContent = on + ' on shift now' + (due ? ' · ' + due + ' due to clock in' : '');
     $('#k-grid').innerHTML = people.map(({ e, d, rank }) => {
       const st = d.shift && shifts.find((s) => s.code === d.shift);
-      const tag = rank === 0 ? '<span class="badge ok">In since ' + esc(d.record.timeIn) + '</span>'
-        : rank === 1 ? '<span class="badge warn">' + esc(st ? st.name + ' ' + st.start : 'Shift now') + '</span>'
+      const tag = rank === 0 ? '<span class="badge ok">In since ' + esc(ERP.t12(d.record.timeIn)) + '</span>'
+        : rank === 1 ? '<span class="badge warn">' + esc(st ? st.name + ' ' + ERP.t12(st.start) : 'Shift now') + '</span>'
           : rank === 3 ? '<span class="badge">Done today</span>' : '<small>Not scheduled now</small>';
       return '<button type="button" class="kiosk-person' + (rank === 0 ? ' on' : rank === 1 ? ' now' : '') + '" data-id="' + esc(e.id) + '">' +
         '<span class="crew-av" aria-hidden="true">' + esc(e.firstName[0] + e.lastName[0]) + '</span><strong>' + esc(e.firstName + ' ' + e.lastName[0] + '.') + '</strong>' +

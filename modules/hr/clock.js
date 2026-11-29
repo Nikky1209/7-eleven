@@ -29,20 +29,20 @@
       let res;
       if (d.action === 'out') {
         ERP.update('hr.attendance', d.record.id, { timeOut: time, viaOut: via });
-        res = { ok: true, action: 'out', text: 'Clocked out at ' + time + '. Thanks, ' + first + '!' };
+        res = { ok: true, action: 'out', text: 'Clocked out at ' + ERP.t12(time) + '. Thanks, ' + first + '!' };
       } else if (d.action === 'in') {
         const shifts = ERP.get('hr.shiftTypes', []);
         const st = shifts.find((s) => s.code === d.shift) || { name: d.shift };
         ERP.add('hr.attendance', { date: d.date, employeeId: empId, shift: d.shift, timeIn: time, timeOut: '', via }, 'A');
         const late = d.lateMin > 0 ? ' (' + d.lateMin + ' min late)' : '';
         res = { ok: true, action: 'in', late: d.lateMin, scheduled: d.scheduled,
-          text: 'Clocked in at ' + time + late + ' for the ' + st.name.toLowerCase() + ' shift. ' + (d.scheduled ? 'Have a good shift, ' + first + '!' : 'You were not on the schedule, so HR will check this.') };
+          text: 'Clocked in at ' + ERP.t12(time) + late + ' for the ' + st.name.toLowerCase() + ' shift. ' + (d.scheduled ? 'Have a good shift, ' + first + '!' : 'You were not on the schedule, so HR will check this.') };
       } else {
-        return { ok: false, action: 'done', text: 'You already clocked out for this shift at ' + d.record.timeOut + '.' };
+        return { ok: false, action: 'done', text: 'You already clocked out for this shift at ' + ERP.t12(d.record.timeOut) + '.' };
       }
       const by = via === 'kiosk' ? 'Time clock' : e.firstName + ' ' + e.lastName;
       ERP.add('hr.activity', { at: ERP.isoDate(now) + 'T' + time + ':00', employeeId: empId,
-        text: 'clocked ' + res.action + ' at ' + time + (res.late ? ', ' + res.late + ' min late' : '') + (res.action === 'in' && !res.scheduled ? ' (not scheduled)' : '') + (via === 'kiosk' ? ' at the store time clock' : ' on My HR'),
+        text: 'clocked ' + res.action + ' at ' + ERP.t12(time) + (res.late ? ', ' + res.late + ' min late' : '') + (res.action === 'in' && !res.scheduled ? ' (not scheduled)' : '') + (via === 'kiosk' ? ' at the store time clock' : ' on My HR'),
         by }, 'ACT');
       return res;
     },
@@ -63,7 +63,7 @@
       return sched.find((s) => s.date === today) || null;
     },
 
-    clockTime: hm
+    clockTime: (d) => ERP.t12(d)
   };
   window.HRClock = HRClock;
 })();

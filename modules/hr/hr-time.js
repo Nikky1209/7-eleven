@@ -84,8 +84,8 @@
         const a = HRPayroll.computeAttendance(r, sh, st);
         if (a.lateMin > 0) lates++;
         otMin += a.otMin;
-        return '<tr><td>' + esc(r.date) + '</td><td>' + HR.person(HR.emp(r.employeeId)) + '</td><td>' + esc(r.shift) + '</td><td>' + esc(r.timeIn) + HR.viaBadge(r.via) + '</td><td>' +
-          (r.timeOut ? esc(r.timeOut) : '<span class="badge warn">On duty</span>') + '</td><td class="num">' +
+        return '<tr><td>' + esc(r.date) + '</td><td>' + HR.person(HR.emp(r.employeeId)) + '</td><td>' + esc(r.shift) + '</td><td>' + esc(ERP.t12(r.timeIn)) + HR.viaBadge(r.via) + '</td><td>' +
+          (r.timeOut ? esc(ERP.t12(r.timeOut)) : '<span class="badge warn">On duty</span>') + '</td><td class="num">' +
           (a.lateMin ? '<span class="badge ' + (a.lateMin > 15 ? 'bad' : 'warn') + '">' + a.lateMin + ' min</span>' : '—') +
           '</td><td class="num">' + (a.open ? '—' : HR.hm(a.workedMin)) + '</td><td class="num">' + (a.otMin ? HR.hm(a.otMin) : '—') +
           '</td><td class="num">' + (a.nightMin ? HR.hm(a.nightMin) : '—') + '</td>' +
@@ -97,7 +97,7 @@
       const onShift = sched.filter((s) => s.date === sd && s.shift === code);
       const board = onShift.map((s) => {
         const r = all.find((x) => x.date === sd && x.employeeId === s.employeeId);
-        return '<div class="hr-onshift">' + HR.person(HR.emp(s.employeeId), r ? (r.timeOut ? 'Clocked out ' + r.timeOut : 'In since ' + r.timeIn) : 'Not clocked in') +
+        return '<div class="hr-onshift">' + HR.person(HR.emp(s.employeeId), r ? (r.timeOut ? 'Clocked out ' + ERP.t12(r.timeOut) : 'In since ' + ERP.t12(r.timeIn)) : 'Not clocked in') +
           (r && !r.timeOut ? '<span class="badge ok">Working</span>' : r ? '<span class="badge">Done</span>' : '<button class="btn btn-orange btn-sm" data-clock="' + esc(s.employeeId) + '">Clock in</button>') + '</div>';
       }).join('');
 
@@ -106,7 +106,7 @@
         '<div class="card"><h3>Record time in / out</h3><form id="att-form" class="form-grid">' +
         '<label>Date <input name="date" type="date" required value="' + HR.today + '"></label>' +
         '<label>Employee <select name="employeeId" required>' + HR.options(HR.active().map((e) => [e.id, e.firstName + ' ' + e.lastName])) + '</select></label>' +
-        '<label>Shift <select name="shift">' + HR.options(sh.map((s) => [s.code, s.name + ' (' + s.start + '–' + s.end + ')'])) + '</select></label>' +
+        '<label>Shift <select name="shift">' + HR.options(sh.map((s) => [s.code, s.name + ' (' + ERP.t12(s.start) + '–' + ERP.t12(s.end) + ')'])) + '</select></label>' +
         '<label>Time in <input name="timeIn" type="time" required></label><label>Time out <input name="timeOut" type="time"></label>' +
         '<div class="row"><button class="btn" type="submit">Save</button></div></form>' +
         '<p class="small muted">The shift fills in from the roster. Leave time out blank and edit later when the crew clocks out.</p></div></div>' +

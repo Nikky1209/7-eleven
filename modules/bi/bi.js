@@ -126,7 +126,7 @@
     const staff = Array(24).fill(0);
     sched.filter((x) => x.date >= from && x.date <= to).forEach((x) => shiftHours[x.shift].forEach((h) => { staff[h] += 1; }));
     const crew = staff.map((v) => v / n);
-    const hl = (h) => String(h).padStart(2, '0') + ':00';
+    const hl = (h) => ERP.t12(h);
     BICharts.bars($('#ch-hour'), hours.map((v, h) => ({ label: hl(h), value: v, tip: hl(h) + '<br>Avg sales ' + peso(v) })), { format: short, height: 180, label: 'Average sales per hour' });
     BICharts.bars($('#ch-staff'), crew.map((v, h) => ({ label: hl(h), value: v, tip: hl(h) + '<br>' + r1(v) + ' crew on duty<br>' + (v ? peso(hours[h] / v) + ' sales per crew' : ''), flag: v && hours[h] / v > 850 })), { format: (v) => r1(v), height: 150, color: '#3b6fd8', label: 'Average crew on duty per hour' });
     const busiest = hours.map((v, h) => ({ h, per: crew[h] ? v / crew[h] : 0 })).sort((a, b) => b.per - a.per).slice(0, 3);

@@ -187,7 +187,7 @@
     const store = ERP.get('shared.store', {});
     const row = (k, v) => '<tr><td>' + k + '</td><td class="num">' + v + '</td></tr>';
     $('#receipt-body').innerHTML = '<div class="receipt"><h2>' + esc(store.name) + '</h2><p class="small muted">' + esc(store.address) + '<br>' +
-      esc(t.id) + ' · ' + esc(t.date) + ' ' + esc(t.time) + ' · Cashier: ' + esc(empName(t.cashierId)) + '</p>' +
+      esc(t.id) + ' · ' + esc(t.date) + ' ' + esc(ERP.t12(t.time)) + ' · Cashier: ' + esc(empName(t.cashierId)) + '</p>' +
       (t.status !== 'Paid' ? '<div class="notice">' + esc(t.status.toUpperCase()) + (t.failReason ? ': ' + esc(t.failReason) : '') + (t.voidReason ? ': ' + esc(t.voidReason) : '') + '</div>' : '') +
       '<table>' + t.lines.map((l) => row(l.qty + ' × ' + esc(product(l.productId).name) + (l.discount ? ' <span class="small muted">(−' + peso(l.discount) + ')</span>' : ''), peso(l.qty * l.price - (l.discount || 0)))).join('') + '</table>' +
       '<table>' + row('Subtotal', peso(t.subtotal)) + (t.promoDiscount ? row('Promo', '−' + peso(t.promoDiscount)) : '') +
@@ -218,7 +218,7 @@
     $('#tx-summary').innerHTML = '<span class="badge ok">' + s.count + ' paid · ' + peso(s.net) + '</span><span class="badge bad">' + s.failed + ' failed</span><span class="badge">' + s.voided + ' voided</span>';
     const shown = list.slice(0, 200);
     $('#tx-table').innerHTML = '<thead><tr><th>Time</th><th>No.</th><th>Items</th><th>Cashier</th><th>Payment</th><th>Status</th><th class="num">Total</th><th></th></tr></thead><tbody>' +
-      (shown.map((t) => '<tr><td>' + esc(t.time) + '</td><td>' + esc(t.id) + '</td><td>' + esc(t.lines.map((l) => l.qty + '× ' + product(l.productId).name).join(', ')) + '</td><td>' + esc(empName(t.cashierId)) +
+      (shown.map((t) => '<tr><td>' + esc(ERP.t12(t.time)) + '</td><td>' + esc(t.id) + '</td><td>' + esc(t.lines.map((l) => l.qty + '× ' + product(l.productId).name).join(', ')) + '</td><td>' + esc(empName(t.cashierId)) +
         '</td><td>' + esc(t.method) + '</td><td><span class="badge ' + (t.status === 'Paid' ? 'ok' : t.status === 'Failed' ? 'bad' : 'warn') + '">' + esc(t.status) + '</span></td><td class="num">' + peso(t.total) +
         '</td><td><button class="btn btn-ghost btn-sm" data-receipt="' + esc(t.id) + '">View</button></td></tr>').join('') ||
         '<tr><td colspan="8" class="muted">No transactions.</td></tr>') + '</tbody>';
@@ -240,7 +240,7 @@
     ].map((k) => '<div class="kpi"><div class="muted small">' + k[0] + '</div><div class="stat">' + esc(k[1]) + '</div></div>').join('');
 
     const max = Math.max.apply(null, s.byHour.concat([1]));
-    $('#rep-hours').innerHTML = s.byHour.map((v, h) => '<div class="hbar"><span class="lbl">' + String(h).padStart(2, '0') + ':00</span><span class="bar"><i style="width:' + (v / max * 100) + '%"></i></span><span class="val">' + peso(v).replace(/\.\d\d$/, '') + '</span></div>').join('');
+    $('#rep-hours').innerHTML = s.byHour.map((v, h) => '<div class="hbar"><span class="lbl">' + ERP.t12(h) + '</span><span class="bar"><i style="width:' + (v / max * 100) + '%"></i></span><span class="val">' + peso(v).replace(/\.\d\d$/, '') + '</span></div>').join('');
 
     $('#rep-methods').innerHTML = '<thead><tr><th>Method</th><th class="num">Attempts</th><th class="num">Failed</th><th class="num">Fail %</th><th class="num">Amount</th></tr></thead><tbody>' +
       Object.keys(s.byMethod).map((k) => { const x = s.byMethod[k]; return '<tr><td>' + esc(k) + '</td><td class="num">' + x.attempts + '</td><td class="num">' + x.failed + '</td><td class="num">' + (x.attempts ? Math.round(x.failed / x.attempts * 1000) / 10 : 0) + '%</td><td class="num">' + peso(x.amount) + '</td></tr>'; }).join('') + '</tbody>';
@@ -254,7 +254,7 @@
 
     const failed = list.filter((t) => t.status === 'Failed');
     $('#rep-failed').innerHTML = '<thead><tr><th>Time</th><th>No.</th><th>Method</th><th>Reason</th><th class="num">Amount</th></tr></thead><tbody>' +
-      (failed.map((t) => '<tr><td>' + esc(t.time) + '</td><td>' + esc(t.id) + '</td><td>' + esc(t.method) + '</td><td>' + esc(t.failReason || '') + '</td><td class="num">' + peso(t.total) + '</td></tr>').join('') ||
+      (failed.map((t) => '<tr><td>' + esc(ERP.t12(t.time)) + '</td><td>' + esc(t.id) + '</td><td>' + esc(t.method) + '</td><td>' + esc(t.failReason || '') + '</td><td class="num">' + peso(t.total) + '</td></tr>').join('') ||
         '<tr><td colspan="5" class="muted">No failed payments.</td></tr>') + '</tbody>';
   }
   $('#rep-date').addEventListener('change', renderReport);
@@ -289,7 +289,7 @@
       (ERP.get(K.promos, []).map((p) => {
         const live = p.productIds.some((pid) => (SalesPOS.activePromo([p], pid, n.date, n.time) || {}).id === p.id);
         return '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.productIds.map((id) => product(id).name).join(', ')) + '</td><td class="num">' + p.pct + '%</td><td>' +
-          (p.days.length ? p.days.map((d) => DAYS[d]).join(', ') : 'Every day') + '</td><td>' + esc(p.from) + '–' + esc(p.to) + '</td><td>' +
+          (p.days.length ? p.days.map((d) => DAYS[d]).join(', ') : 'Every day') + '</td><td>' + esc(ERP.t12(p.from)) + '–' + esc(ERP.t12(p.to)) + '</td><td>' +
           (!p.active ? '<span class="badge">Paused</span>' : live ? '<span class="badge ok">Running now</span>' : '<span class="badge warn">Scheduled</span>') +
           '</td><td><button class="btn btn-ghost btn-sm" data-promo-edit="' + esc(p.id) + '">Edit</button> <button class="btn btn-ghost btn-sm" data-promo-del="' + esc(p.id) + '">Delete</button></td></tr>';
       }).join('') || '<tr><td colspan="7" class="muted">No promos.</td></tr>') + '</tbody>';

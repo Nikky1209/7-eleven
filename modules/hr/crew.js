@@ -42,10 +42,10 @@
     const st = s && shiftOf(s.shift);
     let status, btn;
     if (d.action === 'out') {
-      status = '<span class="crew-pill on">On shift since ' + esc(d.record.timeIn) + '</span>';
+      status = '<span class="crew-pill on">On shift since ' + esc(ERP.t12(d.record.timeIn)) + '</span>';
       btn = '<button class="crew-punch out" id="punch" type="button"><b>Clock out</b><small>Tap when your shift ends</small></button>';
     } else if (d.action === 'done') {
-      status = '<span class="crew-pill">Done for today · out at ' + esc(d.record.timeOut) + '</span>';
+      status = '<span class="crew-pill">Done for today · out at ' + esc(ERP.t12(d.record.timeOut)) + '</span>';
       btn = '<button class="crew-punch done" type="button" disabled><b>All done</b><small>See you next shift</small></button>';
     } else {
       status = leave ? '<span class="crew-pill leave">On ' + esc(policy(leave.type).name.toLowerCase()) + ' today</span>' : '<span class="crew-pill">Not clocked in</span>';
@@ -55,7 +55,7 @@
       '<div class="crew-hello"><span class="crew-av" aria-hidden="true">' + esc((e.firstName || '?')[0] + (e.lastName || '')[0]) + '</span>' +
       '<div><p>' + hello + ',</p><h1>' + esc(e.firstName || me.name) + '</h1><small>' + esc(e.position || '') + ' · ' + esc(id) + '</small></div></div>' +
       '<div class="crew-clock"><time id="crew-time">' + HRClock.clockTime(now) + '</time><span>' + esc(fmtDay(today(), { weekday: 'long', month: 'long', day: 'numeric' })) + '</span></div>' +
-      '<div class="crew-today"><div><small>Today\'s shift</small><strong>' + (st ? esc(st.name) + ' · ' + esc(st.start) + ' to ' + esc(st.end) : leave ? 'On leave' : 'Day off') + '</strong></div>' + status + '</div>' +
+      '<div class="crew-today"><div><small>Today\'s shift</small><strong>' + (st ? esc(st.name) + ' · ' + esc(ERP.t12(st.start)) + ' to ' + esc(ERP.t12(st.end)) : leave ? 'On leave' : 'Day off') + '</strong></div>' + status + '</div>' +
       btn;
     const p = $('#punch');
     if (p) p.addEventListener('click', () => {
@@ -86,8 +86,8 @@
       const s = sched.find((x) => x.date === d), lv = R.onLeave(id, d, requests()), a = att.find((r) => r.date === d);
       const st = s && shiftOf(s.shift);
       return '<li class="' + (d === t ? 'is-today' : '') + (d < t ? ' past' : '') + '"><span class="crew-date"><b>' + esc(fmtDay(d, { weekday: 'short' })) + '</b>' + esc(d.slice(8)) + '</span>' +
-        '<span class="crew-shift">' + (lv ? '<span class="badge warn">' + esc(policy(lv.type).name) + '</span>' : st ? '<strong>' + esc(st.name) + '</strong> <span class="muted">' + esc(st.start) + ' to ' + esc(st.end) + '</span>' : '<span class="muted">Day off</span>') + '</span>' +
-        (a ? '<span class="badge ok">' + esc(a.timeIn) + (a.timeOut ? ' to ' + esc(a.timeOut) : ' · on shift') + '</span>' : '') + '</li>';
+        '<span class="crew-shift">' + (lv ? '<span class="badge warn">' + esc(policy(lv.type).name) + '</span>' : st ? '<strong>' + esc(st.name) + '</strong> <span class="muted">' + esc(ERP.t12(st.start)) + ' to ' + esc(ERP.t12(st.end)) + '</span>' : '<span class="muted">Day off</span>') + '</span>' +
+        (a ? '<span class="badge ok">' + esc(ERP.t12(a.timeIn)) + (a.timeOut ? ' to ' + esc(ERP.t12(a.timeOut)) : ' · on shift') + '</span>' : '') + '</li>';
     };
     // This pay period so far
     const [y, m, dd] = t.split('-').map(Number);
@@ -106,7 +106,7 @@
       '<div class="card"><h2>My time records</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Shift</th><th>In</th><th>Out</th><th class="num">Late</th></tr></thead><tbody>' +
       (recent.length ? recent.map((r) => {
         const a = r.timeOut ? HRPayroll.computeAttendance(r, shifts(), set) : { lateMin: 0 };
-        return '<tr><td>' + esc(fmtDay(r.date)) + '</td><td>' + esc(shiftOf(r.shift).name) + '</td><td>' + esc(r.timeIn) + '</td><td>' + (r.timeOut ? esc(r.timeOut) : '<span class="badge warn">On shift</span>') +
+        return '<tr><td>' + esc(fmtDay(r.date)) + '</td><td>' + esc(shiftOf(r.shift).name) + '</td><td>' + esc(ERP.t12(r.timeIn)) + '</td><td>' + (r.timeOut ? esc(ERP.t12(r.timeOut)) : '<span class="badge warn">On shift</span>') +
           '</td><td class="num">' + (a.lateMin ? '<span class="badge bad">' + a.lateMin + ' min</span>' : '<span class="muted">0</span>') + '</td></tr>';
       }).join('') : '<tr><td colspan="5" class="muted">No time records yet.</td></tr>') + '</tbody></table></div>' +
       '<p class="muted small">Wrong time? Tell HR so they can fix the record before payroll.</p></div>';

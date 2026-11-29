@@ -66,25 +66,34 @@ The HR module puts employee records, the roster, attendance and payroll in one p
 
 ### 1.6 Scope (system functionalities)
 
+The HR module is organized like a unified HR platform (an HRIS): one employee record sits at the center, and every HR area reads and writes that same record. The information architecture borrows from commercial all-in-one HR systems such as Rippling (central employee profile, workflow checklists, payroll with pre-checks, compliance alerts, app access tied to the employee), while the look stays 7-Eleven's. The page has a side menu of HR areas, a global search, and a link for each employee profile (e.g. `#/people/E004`).
+
 | # | Functionality | Status in prototype |
 |---|---|---|
-| 1 | **Employee records**: add, edit and search employees; position, employment type, daily rate, date hired, status; warning if the rate is below ₱582 | Built |
-| 2 | **Shift roster**: weekly Morning / Afternoon / Night roster; staff count per shift with a warning when below the minimum (e.g., fewer than 2 at night); holidays marked | Built |
-| 3 | **Attendance**: record time in / time out, "clock in now"; auto-compute late minutes, hours worked, overtime and night hours, including shifts that cross midnight; absent count (scheduled but no record) | Built |
-| 4 | **Payroll**: compute pay for a period from attendance: basic pay, holiday premium, overtime, night differential, SSS / PhilHealth / Pag-IBIG deductions, net pay; payslip view and print; save payroll runs for Finance and BI | Built |
-| 5 | **Pay settings**: editable minimum wage, premiums, contribution rates and holiday list | Built |
-| 6 | **Leave management**: file and approve leave, leave balances | Planned |
-| 7 | **Training tracker**: onboarding checklist, food-safety, cash-handling and security drills | Planned |
-| 8 | **Offboarding and turnover report** | Planned |
-| 9 | **User roles and login**: one demo account per group plus an admin; each group sees only its module | Built (client-side demo) |
+| 1 | **HR Home**: to-dos (leave to approve, onboarding/offboarding tasks due, compliance issues, payroll not yet run), who is on shift and out today, next 30 days (birthdays, work anniversaries, first and last days, probation and contract ends, holidays), recent activity, and where HR data goes in the ERP | Built |
+| 2 | **Employee directory and profile (central record)**: list or cards, filters, CSV export; profile with personal, job, emergency contact, pay, time, time off, government IDs and documents, app access and an activity log; edit all fields in one form; warning if the rate is below ₱582 | Built |
+| 3 | **Org chart**: built from each person's "Reports to" field | Built |
+| 4 | **Onboarding**: hire form creates a Pre-hire record and a 10-task checklist (contract, SSS/PhilHealth/Pag-IBIG/TIN, health certificate, clearance, agency reporting, payroll, POS login, uniform, training, roster) with owners and due dates; some tasks act on the record (e.g. turn on POS login, activate the employee) | Built |
+| 5 | **Offboarding**: reason and last day; 9-task checklist (clearance, return of items, access revoked, final pay within 30 days, Certificate of Employment, set Inactive); final pay estimate (unpaid days, pro-rated 13th month, unused service incentive leave) | Built |
+| 6 | **Shift schedule**: weekly Morning / Afternoon / Night roster, staff count per shift with a warning when below the minimum, holidays and approved leave shown, copy last week | Built |
+| 7 | **Time and attendance**: who is on shift now with one-click clock in; time in / out; late, hours, overtime and night hours, including shifts that cross midnight; absences exclude approved leave; CSV export | Built |
+| 8 | **Time off**: request, approve, decline, cancel; balances per leave type (service incentive leave after 1 year, sick, emergency, solo parent, paternity, maternity, unpaid); 14-day team calendar; approved leave removes the person from the roster and paid leave is added to payroll | Built |
+| 9 | **Payroll**: semi-monthly period, pre-payroll checks (open time records, below minimum wage, pending leave, missing government IDs), basic pay, paid leave, holiday premium, overtime, night differential, SSS / PhilHealth / Pag-IBIG, net pay, printable payslips; saved runs go to Finance and BI | Built |
+| 10 | **Compliance**: per-employee checks (government IDs, health certificate expiry, minimum wage, 6-month probation, contract end, signed contract); monthly remittance report with employee and employer shares; 13th month pay accrued (PD 851); BIR withholding estimate (TRAIN table, minimum wage earners exempt); deadline calendar | Built |
+| 11 | **Reports**: headcount by position and type, attendance rate, late minutes, overtime, gross pay per period, leave used, average tenure, turnover; CSV export | Built |
+| 12 | **Apps and access**: which person can use which store app (POS, food counter, receiving, cash count, ERP admin); turned on by onboarding and off by offboarding; flags inactive staff who still have access | Built |
+| 13 | **Settings**: pay rules and employer shares, minimum staff per shift, holidays, leave types, onboarding and offboarding checklist templates | Built |
+| 14 | **User roles and login**: one demo account per group plus an admin; each group sees only its module | Built (client-side demo) |
+| 15 | **Training certificates with expiry, shift swap requests, crew self-service** | Planned |
 
 ### 1.7 Limitations
 
 - **Prototype only**, for one store; not used for real payroll.
-- **Simplified pay rules.** SSS, PhilHealth and Pag-IBIG are computed as simple percentages, not the official contribution tables. Withholding tax, 13th-month pay, unworked regular-holiday pay, and holiday-plus-rest-day combinations are not yet computed. All rates must be checked against current official tables.
+- **Simplified pay rules.** SSS, PhilHealth and Pag-IBIG are computed as simple percentages, not the official contribution tables. Withholding tax and 13th-month pay are shown as estimates (Compliance page) and are not deducted or paid through payroll; unworked regular-holiday pay and holiday-plus-rest-day combinations are not yet computed. Leave rules (service incentive leave, solo parent, paternity, maternity) are simplified. All rates must be checked against current official tables.
 - **No real devices or agencies.** Biometric time clocks, bank payroll transfer, and filing with SSS, PhilHealth, Pag-IBIG and BIR are not included.
 - **Browser storage.** Data is saved in each browser (localStorage); it does not sync between computers and its login is only a client-side demo with no encryption, so do not enter real personal data.
 - **Client-side login only.** The login and per-group access run only in the browser. Accounts and passwords sit in a plain file anyone can read, so it is a demo of role-based access, not real security.
+- **Access record only.** The Apps and access page records who should have each app login; the demo logins themselves are still one per group.
 - **8-hour shifts, no break deduction.** Unpaid meal breaks are not subtracted.
 - **Limited data about the actual store.** Headcount, shift times and turnover are assumptions until the interviews in 2.2 are done.
 

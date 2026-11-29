@@ -16,7 +16,7 @@
   const seeds = {};
   // Bump this when the seed data changes shape. Browsers with older demo data
   // are reset once so every module gets the new sample data.
-  const DATA_VERSION = 2;
+  const DATA_VERSION = 3;
 
   function read(key) {
     try {

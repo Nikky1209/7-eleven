@@ -11,7 +11,7 @@ Plain **HTML, CSS and JavaScript**. No backend, no install, no build step.
 |---|---|---|---|---|
 | # | Module | Group | Folder | What works | Guide |
 |---|---|---|---|---|---|
-| 1 | Human Resources | Samson Group | [`modules/hr`](modules/hr) | Employees, 24/7 roster, attendance, payroll at ₱582 | [HR IMRAD](docs/modules/hr/hr-imrad.md) |
+| 1 | Human Resources | Samson Group | [`modules/hr`](modules/hr) | HR platform: home to-dos, employee profiles, org chart, onboarding/offboarding, roster, attendance, time off, payroll, PH compliance, reports, app access | [HR IMRAD](docs/modules/hr/hr-imrad.md) |
 | 2 | Manufacturing | Pialan Group | [`modules/manufacturing`](modules/manufacturing) | Food counter board, production plan, batches with expiry, wastage, recipes (BOM) | [Guide](docs/modules/manufacturing/README.md) |
 | 3 | Sales | Malingin Group | [`modules/sales`](modules/sales) | POS (cash, GCash, Maya, card), failed-payment log, senior/PWD, promos, receipts, daily report | [Guide](docs/modules/sales/README.md) |
 | 4 | Finance | Montebon Group | [`modules/finance`](modules/finance) | Profit & loss, shift cash count, expenses, supplier payables, payroll cost | [Guide](docs/modules/finance/README.md) |

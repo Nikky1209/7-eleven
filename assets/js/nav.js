@@ -67,7 +67,8 @@
     },
     /** Where a user lands after login. */
     homeFor(u) {
-      return u.role === 'admin' ? ROOT + 'index.html' : ROOT + 'modules/' + u.role + '/index.html';
+      // No shared landing page: everyone goes straight to a module. Admin starts in HR.
+      return ROOT + 'modules/' + (u.role === 'admin' ? 'hr' : u.role) + '/index.html';
     }
   };
   window.ERP_AUTH = Auth;
@@ -88,13 +89,17 @@
     nav.className = 'app-nav';
     const visible = MODULES.filter((m) => Auth.canOpen(m.id, user));
     nav.innerHTML =
-      '<a class="brand" href="' + ROOT + 'index.html">' +
+      '<a class="brand" href="' + (user ? Auth.homeFor(user) : ROOT + 'login.html') + '">' +
       '<span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>' +
       '<span><strong>West Jones ERP</strong><small>7-Eleven West Jones Residences</small></span></a>' +
       (user ? '<button class="nav-toggle" aria-label="Menu" aria-expanded="false">☰</button>' +
-        '<nav><a href="' + ROOT + 'index.html"' + (current === 'home' ? ' class="active"' : '') + '>Home</a>' +
+        '<span class="nav-bell"><button class="bell-btn" id="bell" aria-label="Notifications" aria-expanded="false">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
+        '<b class="bell-count" hidden></b></button><div class="bell-panel" id="bell-panel" hidden></div></span>' +
+
+        '<nav>' +
         visible.map((m) =>
-          '<a href="' + ROOT + 'modules/' + m.id + '/index.html"' + (current === m.id ? ' class="active"' : '') + '>' + m.name + '</a>'
+          '<a href="' + ROOT + 'modules/' + m.id + '/index.html" data-mod="' + m.id + '"' + (current === m.id ? ' class="active"' : '') + '>' + m.name + '<b class="nav-dot" hidden></b></a>'
         ).join('') +
         '<span class="nav-user"><span>' + ERP.esc(user.name) + '<small>' + (user.role === 'admin' ? 'Admin · all modules' : ERP.esc(user.role.toUpperCase()) + ' module') + '</small></span>' +
         '<button class="btn btn-sm btn-logout" id="logout">Log out</button></span></nav>' : '');
@@ -116,6 +121,131 @@
     ico.innerHTML = window.ERP_ICON(current);
     head.insertBefore(ico, head.firstElementChild);
   }
+
+  /* ---------------- Needs attention (bell, red marks, status card) ----------------
+   * Read-only checks over the shared data. Each module can add its own with
+   *   window.ERP_ALERT_RULES.push(() => [{ mod: 'sales', level: 'bad', text: '...', href: '...' }])
+   * level "bad" = act now (red), "warn" = coming up (orange). */
+  window.ERP_ALERT_RULES = window.ERP_ALERT_RULES || [];
+  function coreAlerts() {
+    const out = [];
+    const today = ERP.isoDate();
+    const add = (mod, level, text, href) => out.push({ mod, level, text, href: ROOT + 'modules/' + mod + '/index.html' + (href || '') });
+    const name = (e) => e.firstName + ' ' + e.lastName;
+
+    // HR
+    const hrs = ERP.get('hr.settings', {});
+    const emps = ERP.get('hr.employees', []);
+    ERP.get('hr.leaveRequests', []).filter((r) => r.status === 'Pending').forEach((r) => {
+      const e = emps.find((x) => x.id === r.employeeId);
+      add('hr', 'warn', 'Time off to approve: ' + (e ? name(e) : r.employeeId) + ', from ' + r.start, '#/timeoff');
+    });
+    const plus6 = (d) => { const [y, m, dd] = d.split('-').map(Number); const t = new Date(y, m + 5, dd); return ERP.isoDate(t); };
+    emps.filter((e) => e.status !== 'Inactive').forEach((e) => {
+      const miss = [['sssNo', 'SSS'], ['philhealthNo', 'PhilHealth'], ['pagibigNo', 'Pag-IBIG'], ['tin', 'TIN']].filter(([k]) => k in e && !e[k]).map((x) => x[1]);
+      const to = '#/people/' + e.id + '/compliance';
+      if (miss.length) add('hr', 'bad', name(e) + ': missing ' + miss.join(', '), to);
+      if ('healthCardExpiry' in e && (!e.healthCardExpiry || e.healthCardExpiry < today)) add('hr', 'bad', name(e) + ': health certificate ' + (e.healthCardExpiry ? 'expired' : 'missing'), to);
+      if (hrs.minimumDailyRate && e.dailyRate < hrs.minimumDailyRate) add('hr', 'bad', name(e) + ': pay below minimum wage', to);
+      if (e.employmentType === 'Probationary' && e.dateHired && e.dateHired <= today && plus6(e.dateHired) <= today) add('hr', 'bad', name(e) + ': past 6-month probation', to);
+    });
+    ERP.get('hr.workflows', []).filter((w) => w.status === 'In progress').forEach((w) => {
+      const late = (w.tasks || []).filter((t) => !t.done && t.due < today).length;
+      if (late) add('hr', 'bad', late + ' overdue ' + w.type + ' task(s) for ' + ((emps.find((x) => x.id === w.employeeId) || {}).firstName || w.employeeId), '#/' + w.type + '/' + w.id);
+    });
+    const open = ERP.get('hr.attendance', []).filter((r) => !r.timeOut && r.date < ERP.addDays(today, -1)).length;
+    if (open) add('hr', 'warn', open + ' time record(s) with no time out', '#/attendance');
+
+    // Sales: failed digital payments today
+    const tx = ERP.get('sales.transactions', []);
+    const failed = tx.filter((t) => t.date === today && t.status === 'Failed').length;
+    if (failed) add('sales', 'warn', failed + ' failed e-wallet / card payment(s) today');
+
+    // Finance: shift cash counts over / short in the last 7 days
+    const fs = ERP.get('finance.settings', {});
+    const flagged = ERP.get('finance.cashCounts', []).filter((c) => c.date >= ERP.addDays(today, -6)).filter((c) => {
+      const exp = (fs.cashFloat || 0) + tx.filter((t) => t.status === 'Paid' && t.method === 'Cash' && t.shift === c.shift && ERP.shiftDate(t.date, t.time) === c.date).reduce((a, t) => a + t.total, 0);
+      return Math.abs(c.counted - exp) > (fs.varianceTolerance || 50);
+    }).length;
+    if (flagged) add('finance', 'bad', flagged + ' shift cash count(s) over / short to check');
+
+    // Procurement: items at or below their reorder point (needs inventory.js on the page)
+    if (window.ERPInventory) {
+      try {
+        const inv = ERPInventory.load(), onHand = ERPInventory.onHand(inv), rules = ERP.get('procurement.stockRules', {});
+        const low = Object.keys(rules).filter((k) => (onHand[k] || 0) <= rules[k].reorderPoint).length;
+        if (low) add('procurement', 'warn', low + ' item(s) at or below the reorder point');
+      } catch (e) { /* ignore */ }
+    }
+    return out;
+  }
+  function allAlerts() {
+    let list = coreAlerts();
+    window.ERP_ALERT_RULES.forEach((fn) => { try { list = list.concat(fn() || []); } catch (e) { /* ignore */ } });
+    return list.filter((a) => Auth.canOpen(a.mod, user));
+  }
+
+  function renderAlerts() {
+    if (!user || current === 'login') return;
+    const list = allAlerts();
+    const esc = ERP.esc;
+    // red marks on the module links
+    document.querySelectorAll('.app-nav nav a[data-mod]').forEach((a) => {
+      const mine = list.filter((x) => x.mod === a.dataset.mod);
+      const dot = a.querySelector('.nav-dot');
+      dot.hidden = !mine.length;
+      dot.textContent = mine.length;
+      dot.className = 'nav-dot' + (mine.some((x) => x.level === 'bad') ? '' : ' warn');
+      a.title = mine.length ? mine.length + ' need attention' : '';
+    });
+    // bell
+    const cnt = document.querySelector('.bell-count');
+    if (cnt) {
+      cnt.hidden = !list.length;
+      cnt.textContent = list.length > 99 ? '99+' : list.length;
+      const names = {};
+      MODULES.forEach((m) => { names[m.id] = m.name; });
+      document.getElementById('bell-panel').innerHTML = '<div class="bell-head"><strong>Notifications</strong><span>' + (list.length ? list.length + ' need attention' : 'All clear') + '</span></div>' +
+        (list.length ? list.slice().sort((a, b) => (a.level === b.level ? 0 : a.level === 'bad' ? -1 : 1)).map((x) =>
+          '<a class="bell-item ' + x.level + '" href="' + esc(x.href) + '"><i></i><span>' + esc(x.text) + '<small>' + esc(names[x.mod] || x.mod) + '</small></span></a>').join('')
+          : '<p class="bell-empty">Nothing needs attention right now.</p>');
+    }
+    // status card at the top of the module page
+    const head = document.querySelector('.page-head');
+    if (head && isModule) {
+      let card = document.getElementById('status-card');
+      if (!card) { card = document.createElement('div'); card.id = 'status-card'; head.insertAdjacentElement('afterend', card); }
+      const mine = list.filter((x) => x.mod === current);
+      const bad = mine.filter((x) => x.level === 'bad').length;
+      card.className = 'status-card ' + (bad ? 'bad' : mine.length ? 'warn' : 'ok');
+      card.innerHTML = '<span class="status-light" aria-hidden="true"></span><div class="status-main"><strong>' +
+        (mine.length ? mine.length + ' thing' + (mine.length === 1 ? '' : 's') + ' need' + (mine.length === 1 ? 's' : '') + ' attention' : 'All good') + '</strong><small>' +
+        (mine.length ? (bad ? bad + ' to fix now' : 'Nothing urgent') + (mine.length - bad ? ' · ' + (mine.length - bad) + ' coming up' : '') : 'Nothing needs attention in this module right now.') + '</small></div>' +
+        (mine.length ? '<div class="status-items">' + mine.slice().sort((a, b) => (a.level === b.level ? 0 : a.level === 'bad' ? -1 : 1)).slice(0, 4).map((x) => '<a class="' + x.level + '" href="' + esc(x.href) + '">' + esc(x.text) + '</a>').join('') +
+          (mine.length > 4 ? '<button type="button" class="status-more">+' + (mine.length - 4) + ' more</button>' : '') + '</div>' : '');
+      const more = card.querySelector('.status-more');
+      if (more) more.addEventListener('click', (ev) => { ev.stopPropagation(); openBell(true); });
+    }
+  }
+  function openBell(open) {
+    const p = document.getElementById('bell-panel'), b = document.getElementById('bell');
+    if (!p) return;
+    p.hidden = !open;
+    b.setAttribute('aria-expanded', open);
+  }
+  if (user && current !== 'login') {
+    const bell = document.getElementById('bell');
+    if (bell) bell.addEventListener('click', (ev) => { ev.stopPropagation(); openBell(document.getElementById('bell-panel').hidden); });
+    document.addEventListener('click', (ev) => { if (!ev.target.closest('.nav-bell')) openBell(false); });
+    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') openBell(false); });
+    // Run after every script on the page has loaded, and again whenever data changes
+    let t = null;
+    const later = () => { clearTimeout(t); t = setTimeout(renderAlerts, 150); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderAlerts); else setTimeout(renderAlerts);
+    document.addEventListener('erp:change', later);
+    window.addEventListener('hashchange', () => openBell(false));
+  }
+  window.ERP_REFRESH_ALERTS = renderAlerts;
 
   const footer = document.getElementById('app-footer');
   if (footer) {

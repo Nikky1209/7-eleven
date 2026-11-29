@@ -56,7 +56,7 @@ Every page loads all seed files, then `data/accounts.js`, then `assets/js/nav.js
 ## Folder layout
 
 ```
-index.html               Home / dashboard
+index.html               Sends you to login, or straight to your module (admin starts in HR)
 login.html               Login page (demo accounts)
 denied.html              Shown when a group opens another group's module
 data/accounts.js         Demo login accounts (one per group + admin)

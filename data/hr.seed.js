@@ -81,7 +81,7 @@ ERP.registerSeed('hr', function () {
   const weekStart = ERP.addDays(today, -dow - 7);      // Monday of last week
 
   const schedule = [];
-  for (let d = 0; d < 14; d++) {
+  for (let d = 0; d < 21; d++) { // last week, this week and next week
     const date = ERP.addDays(weekStart, d);
     Object.keys(pattern).forEach((empId) => {
       const shift = pattern[empId][d % 7];

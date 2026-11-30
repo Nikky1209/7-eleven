@@ -142,6 +142,68 @@
       return date + (time ? ' ' + ERP.t12(time) : '');
     },
 
+    /**
+     * Short-shift check: which shifts have fewer crew than the minimum.
+     * d = { schedule, leave, minStaff: { M: 2, ... }, shiftTypes, activeIds (optional) }
+     * Only days that already have a roster are checked (a blank future week is not "short").
+     * People on approved leave that day do not count, even if still on the roster.
+     */
+    crewOnShift(d, date, code, skipEmpId) {
+      const out = (id) => (d.leave || []).some((r) => r.employeeId === id && r.status === 'Approved' && r.start <= date && r.end >= date);
+      return (d.schedule || []).filter((s) => s.date === date && s.shift === code && s.employeeId !== skipEmpId &&
+        (!d.activeIds || d.activeIds.indexOf(s.employeeId) >= 0) && !out(s.employeeId)).map((s) => s.employeeId);
+    },
+    shortShifts(d, from, to) {
+      const list = [];
+      const days = {};
+      (d.schedule || []).forEach((s) => { if (s.date >= from && s.date <= to) days[s.date] = 1; });
+      Object.keys(days).sort().forEach((date) => {
+        Object.keys(d.minStaff || {}).forEach((code) => {
+          const need = Number(d.minStaff[code]) || 0;
+          const have = ERP.crewOnShift(d, date, code).length;
+          if (have < need) list.push({ date, shift: code, have, need });
+        });
+      });
+      return list.sort((a, b) => (a.date + ERP.shiftOrder(a.shift)).localeCompare(b.date + ERP.shiftOrder(b.shift)));
+    },
+    /** Shifts that approving this leave request would leave below the minimum. */
+    leaveImpact(d, req) {
+      const list = [];
+      for (let date = req.start; date <= req.end; date = ERP.addDays(date, 1)) {
+        const mine = (d.schedule || []).find((s) => s.date === date && s.employeeId === req.employeeId);
+        if (!mine) continue;
+        const need = Number((d.minStaff || {})[mine.shift]) || 0;
+        const have = ERP.crewOnShift(d, date, mine.shift, req.employeeId).length;
+        if (have < need) list.push({ date, shift: mine.shift, have, need });
+      }
+      return list;
+    },
+    /** "2026-12-05" -> "Dec 5" */
+    dayLabel(date) {
+      const [y, m, dd] = date.split('-').map(Number);
+      return new Date(y, m - 1, dd).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    },
+    shiftOrder: (code) => ({ M: 1, A: 2, N: 3 }[code] || 9),
+    /** "Dec 5, 6:00 AM shift" */
+    shiftLabel(date, code, shiftTypes) {
+      const st = (shiftTypes || []).find((s) => s.code === code);
+      return ERP.dayLabel(date) + ', ' + (st ? ERP.t12(st.start) : code) + ' shift';
+    },
+    /** "Dec 5, 6:00 AM shift will have only 1 of 2 crew" (future) or "... has only 1 of 2 crew" */
+    shortText(x, shiftTypes, future) {
+      return ERP.shiftLabel(x.date, x.shift, shiftTypes) + (future ? ' will have only ' : ' has only ') + x.have + ' of ' + x.need + ' crew';
+    },
+    /** The same inputs, read from saved HR data. */
+    staffingData() {
+      return {
+        schedule: ERP.get('hr.schedule', []),
+        leave: ERP.get('hr.leaveRequests', []),
+        minStaff: ERP.get('hr.settings', {}).minShiftStaff || {},
+        shiftTypes: ERP.get('hr.shiftTypes', []),
+        activeIds: ERP.get('hr.employees', []).filter((e) => e.status === 'Active').map((e) => e.id)
+      };
+    },
+
     /** Add up a list. ERP.sum(list, x => x.total) */
     sum(list, fn) {
       return Math.round((list || []).reduce((t, x) => t + (fn ? fn(x) : x), 0) * 100) / 100;

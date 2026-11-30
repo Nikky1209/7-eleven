@@ -207,12 +207,13 @@
       timeoff: HR.pendingLeave().length,
       onboarding: HR.openTasks().filter((x) => x.wf.type === 'onboarding').length,
       offboarding: HR.openTasks().filter((x) => x.wf.type === 'offboarding').length,
-      compliance: HR.alerts().filter((a) => a.level === 'bad').length
+      compliance: HR.alerts().filter((a) => a.level === 'bad').length,
+      schedule: ERP.shortShifts(ERP.staffingData(), HR.today, ERP.addDays(HR.today, 13)).length
     };
     $('#hr-side').innerHTML = NAV.map((g) =>
       '<div class="hr-side-group">' + (g.group ? '<div class="hr-side-label">' + esc(g.group) + '</div>' : '') +
       g.items.map(([id, label, ic, href]) => '<a href="' + (href || '#/' + id) + '" class="' + (id === current ? 'on' : '') + '"' + (id === current ? ' aria-current="page"' : '') + '>' +
-        icon(ic) + '<span>' + esc(label) + '</span>' + (counts[id] ? '<em class="' + (id === 'compliance' ? 'bad' : '') + '">' + counts[id] + '</em>' : '') + '</a>').join('') +
+        icon(ic) + '<span>' + esc(label) + '</span>' + (counts[id] ? '<em class="' + (id === 'compliance' || id === 'schedule' ? 'bad' : '') + '">' + counts[id] + '</em>' : '') + '</a>').join('') +
       '</div>').join('');
   }
 

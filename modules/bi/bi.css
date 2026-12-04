@@ -9,3 +9,69 @@
 .bi-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; font-size: .85rem; }
 .bi-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
 details summary { cursor: pointer; color: var(--green); margin-top: 8px; }
+
+/* ===== BI sidebar layout ===== */
+.bi-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.bi-side {
+  position: sticky;
+  top: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .05);
+}
+
+/* override the horizontal pill bar from style.css */
+.bi-side .tabs {
+  display: flex !important;
+  flex-direction: column;
+  gap: 4px;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: visible;
+}
+
+.bi-side .tabs button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  white-space: normal;
+}
+
+.bi-side .tabs button .ico { font-size: 1.05rem; width: 22px; text-align: center; }
+
+.bi-side .tabs button.active {
+  background: var(--green);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(0, 122, 77, .25);
+}
+
+.bi-content { min-width: 0; } /* lets charts shrink instead of overflowing */
+
+/* phones / narrow screens: go back to a horizontal strip */
+@media (max-width: 800px) {
+  .bi-layout { grid-template-columns: 1fr; }
+  .bi-side { position: static; padding: 6px; }
+  .bi-side .tabs { flex-direction: row; overflow-x: auto; }
+  .bi-side .tabs button { width: auto; white-space: nowrap; padding: 10px 14px; }
+}
+
+/* print: hide the sidebar, let content use full width */
+@media print {
+  .bi-layout { display: block; }
+  .bi-side { display: none; }
+}

@@ -149,12 +149,18 @@
   }
 
   /* ---------------- Hire form ---------------- */
-  function hirePage(el) {
+  function hirePage(el, applicantId) {
     const st = HR.settings();
+    // Hiring from an application: fill in what the applicant already gave us
+    const apl = applicantId ? HR.applicants().find((a) => a.id === applicantId) : null;
+    const job = apl ? HR.jobs().find((j) => j.id === apl.jobId) || {} : {};
+    const pos = apl && /supervisor/i.test(job.title || '') ? 'Shift Supervisor' : 'Store Crew';
+    const from = apl ? { firstName: apl.firstName, lastName: apl.lastName, email: apl.email, phone: apl.phone, birthDate: apl.birthDate, address: apl.address,
+      position: pos, employmentType: job.type || 'Probationary', dailyRate: job.dailyRate || st.minimumDailyRate } : {};
     const sections = HR.EMP_FIELDS.slice(0, 3).map(([t, fs]) => [t, fs.filter((f) => f[0] !== 'status')]);
     el.innerHTML = '<p class="small"><a href="#/onboarding">← Onboarding</a></p>' +
-      '<div class="hr-title"><div><h2>Hire someone</h2><p class="muted small">Fill in what you have now. Missing IDs and documents become onboarding tasks and compliance alerts.</p></div></div>' +
-      '<form class="card" id="hire">' + HR.fieldsHtml(sections, { position: 'Store Crew', employmentType: 'Probationary', department: 'Store Operations', dateHired: ERP.addDays(HR.today, 7), dailyRate: st.minimumDailyRate, managerId: 'E002', contractSigned: false }) +
+      '<div class="hr-title"><div><h2>Hire ' + (apl ? esc(apl.firstName + ' ' + apl.lastName) : 'someone') + '</h2><p class="muted small">' + (apl ? 'Filled in from their application for ' + esc(job.title || 'a job opening') + '. ' : '') + 'Fill in what you have now. Missing IDs and documents become onboarding tasks and compliance alerts.</p></div></div>' +
+      '<form class="card" id="hire">' + HR.fieldsHtml(sections, Object.assign({ position: 'Store Crew', employmentType: 'Probationary', department: 'Store Operations', dateHired: ERP.addDays(HR.today, 7), dailyRate: st.minimumDailyRate, managerId: 'E002', contractSigned: false }, from)) +
       '<p class="small muted">Cebu City minimum wage: ' + peso(st.minimumDailyRate) + ' per day (Wage Order ROVII-27, effective 14 Oct 2026).</p>' +
       '<div class="row"><button class="btn" type="submit">Hire and start onboarding</button><a class="btn btn-ghost" href="#/onboarding">Cancel</a></div></form>';
     el.querySelector('#hire').addEventListener('submit', (ev) => {
@@ -163,13 +169,14 @@
       if (!HR.pinOk(d) || !HR.belowMinOk(d.dailyRate)) return;
       const emp = Object.assign({ id: HR.nextEmpId(), status: 'Pre-hire', apps: {}, civilStatus: 'Single', emergencyName: '', emergencyRelation: '', emergencyPhone: '' }, d);
       ERP.add(HR.K.emp, emp);
-      HR.log(emp.id, 'hired as ' + emp.position + ' (' + emp.employmentType.toLowerCase() + ')');
+      HR.log(emp.id, 'hired as ' + emp.position + ' (' + emp.employmentType.toLowerCase() + ')' + (apl ? ' from application ' + apl.id : ''));
+      if (apl) HR.saveApplicant(apl.id, { status: 'Hired', employeeId: emp.id }, 'hired as ' + emp.id + ', onboarding started');
       HR.startOnboarding(emp.id, emp.dateHired);
     });
   }
 
   HR.view('onboarding', {
-    render(el, p) { if (p[0] === 'new') hirePage(el); else if (p[0]) detailPage(el, 'onboarding', p[0]); else listPage(el, 'onboarding'); }
+    render(el, p) { if (p[0] === 'new') hirePage(el, p[1]); else if (p[0]) detailPage(el, 'onboarding', p[0]); else listPage(el, 'onboarding'); }
   });
   HR.view('offboarding', {
     render(el, p) { if (p[0]) detailPage(el, 'offboarding', p[0]); else listPage(el, 'offboarding'); }

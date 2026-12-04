@@ -3,7 +3,8 @@
  *   <header id="app-nav"></header> ... <footer id="app-footer"></footer>
  * and loads this script AFTER store.js, the seed files and data/accounts.js.
  *
- * Pages set <body data-module="hr"> (or "home", "login", "denied").
+ * Pages set <body data-module="hr"> (or "home", "login", "denied", "apply").
+ * "login" and "apply" (the public job application page) need no login.
  * - Not logged in      -> sent to the login page (index.html)
  * - Wrong module role  -> sent to denied.html
  * - admin              -> can open everything
@@ -105,7 +106,8 @@
   const isApp = current === 'crew' || current === 'kiosk';
   const isCrew = !!user && user.role === 'crew';
 
-  if (current !== 'login') {
+  const isPublic = current === 'login' || current === 'apply';
+  if (!isPublic) {
     if (!user) { document.documentElement.style.visibility = 'hidden'; location.replace(ROOT + '?next=' + encodeURIComponent(location.pathname)); return; }
     if ((isModule || isApp) && !Auth.canOpen(current, user)) { document.documentElement.style.visibility = 'hidden'; location.replace(ROOT + 'denied.html?m=' + current); return; }
   }
@@ -198,6 +200,12 @@
     ERP.get('hr.workflows', []).filter((w) => w.status === 'In progress').forEach((w) => {
       const late = (w.tasks || []).filter((t) => !t.done && t.due < today).length;
       if (late) add('hr', 'bad', late + ' overdue ' + w.type + ' task(s) for ' + ((emps.find((x) => x.id === w.employeeId) || {}).firstName || w.employeeId), '#/' + w.type + '/' + w.id);
+    });
+    // Hiring: new applications from the public Apply page, and interviews today
+    ERP.get('hr.applicants', []).forEach((a) => {
+      const job = ERP.get('hr.jobOpenings', []).find((j) => j.id === a.jobId);
+      if (a.status === 'New') add('hr', 'warn', 'New application: ' + a.firstName + ' ' + a.lastName + (job ? ' for ' + job.title : ''), '#/hiring/' + a.id);
+      if (a.status === 'Interview' && (a.interviewAt || '').slice(0, 10) === today) add('hr', 'warn', 'Interview today at ' + ERP.t12(a.interviewAt.slice(11, 16)) + ': ' + a.firstName + ' ' + a.lastName, '#/hiring/' + a.id);
     });
     const open = ERP.get('hr.attendance', []).filter((r) => !r.timeOut && r.date < ERP.addDays(today, -1)).length;
     if (open) add('hr', 'warn', open + ' time record(s) with no time out', '#/attendance');

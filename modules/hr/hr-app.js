@@ -19,14 +19,15 @@
   const K = {
     emp: 'hr.employees', sched: 'hr.schedule', att: 'hr.attendance', shifts: 'hr.shiftTypes', settings: 'hr.settings',
     hol: 'hr.holidays', runs: 'hr.payrollRuns', leave: 'hr.leaveRequests', policies: 'hr.leavePolicies',
-    wf: 'hr.workflows', tpl: 'hr.workflowTemplates', apps: 'hr.apps', act: 'hr.activity'
+    wf: 'hr.workflows', tpl: 'hr.workflowTemplates', apps: 'hr.apps', act: 'hr.activity',
+    jobs: 'hr.jobOpenings', apl: 'hr.applicants'
   };
   const user = (window.ERP_AUTH && ERP_AUTH.user()) || { name: 'HR' };
 
   /* Side menu. Grouped the way HR platforms group their apps. */
   const NAV = [
     { group: '', items: [['home', 'Home', 'home']] },
-    { group: 'People', items: [['people', 'Directory', 'users'], ['org', 'Org chart', 'org'], ['onboarding', 'Onboarding', 'userPlus'], ['offboarding', 'Offboarding', 'userMinus']] },
+    { group: 'People', items: [['people', 'Directory', 'users'], ['org', 'Org chart', 'org'], ['hiring', 'Hiring', 'briefcase'], ['onboarding', 'Onboarding', 'userPlus'], ['offboarding', 'Offboarding', 'userMinus']] },
     { group: 'Time', items: [['schedule', 'Shift schedule', 'calendar'], ['attendance', 'Time and attendance', 'clock'], ['timeoff', 'Time off', 'sun'], ['kiosk', 'Store time clock', 'tablet', 'kiosk.html']] },
     { group: 'Pay', items: [['payroll', 'Payroll', 'peso'], ['compliance', 'Compliance', 'shield']] },
     { group: 'Insights', items: [['reports', 'Reports', 'chart']] },
@@ -39,6 +40,7 @@
     org: '<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-5h14v5"/>',
     userPlus: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/>',
     userMinus: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 11h-6"/>',
+    briefcase: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/>',
     calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     tablet: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/>',
@@ -111,7 +113,7 @@
         '<small>' + esc(sub !== undefined ? sub : e.position) + '</small></span></a>';
     },
     statusBadge(s) {
-      const cls = { Active: 'ok', 'Pre-hire': 'warn', Inactive: '', Approved: 'ok', Pending: 'warn', Declined: 'bad', Cancelled: '', 'In progress': 'warn', Completed: 'ok' }[s];
+      const cls = { Active: 'ok', 'Pre-hire': 'warn', Inactive: '', Approved: 'ok', Pending: 'warn', Declined: 'bad', Cancelled: '', 'In progress': 'warn', Completed: 'ok', New: 'bad', Interview: 'warn', Offer: 'warn', Hired: 'ok', 'Not selected': '' }[s];
       return '<span class="badge ' + (cls || '') + '">' + esc(s) + '</span>';
     },
     kpi(label, value, cls, sub, href) {
@@ -168,6 +170,8 @@
       return out.sort((a, b) => a.task.due.localeCompare(b.task.due));
     },
     pendingLeave: () => HR.leaveReqs().filter((r) => r.status === 'Pending'),
+    jobs: () => ERP.get(K.jobs, []),
+    applicants: () => ERP.get(K.apl, []),
 
     /* ---------- views and router ---------- */
     /** Register a page: HR.view('people', { title, render(el, params) }) */
@@ -205,6 +209,7 @@
   function renderSide(current) {
     const counts = {
       timeoff: HR.pendingLeave().length,
+      hiring: HR.applicants().filter((a) => a.status === 'New').length,
       onboarding: HR.openTasks().filter((x) => x.wf.type === 'onboarding').length,
       offboarding: HR.openTasks().filter((x) => x.wf.type === 'offboarding').length,
       compliance: HR.alerts().filter((a) => a.level === 'bad').length,

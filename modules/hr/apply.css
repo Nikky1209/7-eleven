@@ -1,0 +1,23 @@
+/* Public job application page */
+.apply-main { max-width: 860px; }
+.apply-hero { background: linear-gradient(135deg, var(--green) 0%, #00915a 100%); color: #fff; border-radius: 26px; padding: 26px 24px; margin-top: 8px; box-shadow: 0 12px 30px rgba(0, 80, 50, .22); }
+.apply-hero h1 { color: #fff; margin: 4px 0 8px; font-size: 1.7rem; line-height: 1.15; }
+.apply-hero p { margin: 0; opacity: .92; max-width: 60ch; }
+.apply-kicker { display: inline-block; background: var(--orange); color: #fff; font-weight: 800; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; border-radius: 999px; padding: 4px 12px; opacity: 1 !important; }
+.apply-h2 { margin: 24px 0 10px; font-size: 1.2rem; }
+.apply-jobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.apply-job { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow-sm); }
+.apply-job.on { border-color: var(--green); box-shadow: 0 0 0 2px var(--green); }
+.apply-job h3 { margin: 0; font-size: 1.05rem; }
+.apply-job p { margin: 0; font-size: .9rem; color: var(--muted); }
+.apply-job .btn { margin-top: auto; align-self: flex-start; }
+.apply-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.apply-tags span { background: var(--ok-bg); color: var(--ink); border-radius: 999px; padding: 2px 10px; font-size: .78rem; font-weight: 600; }
+.apply-form-card { margin-top: 22px; scroll-margin-top: 80px; }
+.apply-form-card h2 { margin: 0 0 2px; }
+.apply-send { min-width: 220px; }
+.apply-done { text-align: center; padding: 10px 0; }
+.apply-done > span { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--green); color: #fff; font-size: 1.8rem; font-weight: 800; }
+.apply-done h2 { margin: 10px 0 6px; }
+.apply-foot { text-align: center; margin: 18px 0 8px; font-size: .9rem; }
+@media (max-width: 600px) { .apply-hero { padding: 20px 18px; } .apply-hero h1 { font-size: 1.4rem; } .apply-send { width: 100%; } }

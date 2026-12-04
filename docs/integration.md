@@ -8,7 +8,7 @@ Each module **writes only its own keys** (`sales.*`, `finance.*` ...) and **read
 | Key | Written by | Read by |
 |---|---|---|
 | `shared.store`, `shared.products` | all (agree first) | everyone |
-| `hr.employees` (incl. `apps` access record), `hr.schedule`, `hr.attendance`, `hr.settings`, `hr.payrollRuns`, `hr.leaveRequests`, `hr.leavePolicies`, `hr.workflows`, `hr.workflowTemplates`, `hr.apps`, `hr.activity` | HR | Sales (cashier), Manufacturing (cook), Procurement (receiver), Finance (labor cost), BI |
+| `hr.employees` (incl. `apps` access record), `hr.schedule`, `hr.attendance`, `hr.settings`, `hr.payrollRuns`, `hr.leaveRequests`, `hr.leavePolicies`, `hr.workflows`, `hr.workflowTemplates`, `hr.apps`, `hr.activity`, `hr.jobOpenings`, `hr.applicants` | HR | Sales (cashier), Manufacturing (cook), Procurement (receiver), Finance (labor cost), BI |
 | `sales.transactions`, `sales.promos`, `sales.settings` | Sales | Manufacturing (plan), Procurement (stock), Finance (P&L, cash count), BI |
 | `manufacturing.recipes`, `manufacturing.batches`, `manufacturing.wastage`, `manufacturing.settings` | Manufacturing | Procurement (stock), Finance (food cost, wastage), BI |
 | `procurement.materials`, `.suppliers`, `.stockRules`, `.openingStock`, `.purchaseOrders`, `.receipts`, `.adjustments`, `.disasterList` | Procurement | Manufacturing (recipes, stock), Sales (stock), Finance (payables, costs), BI |

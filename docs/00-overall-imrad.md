@@ -7,7 +7,7 @@
 | **Subject store** | 7-Eleven West Jones Residences, Uytengsu St., Sambag II, Cebu City |
 | **Operator (franchisee)** | Merlion Retail Group *(as given by the class; not yet confirmed by a public source, see 2.3)* |
 | **Licensor** | Philippine Seven Corporation (PSC), 7-Eleven master franchisee in the Philippines |
-| **Status** | Draft v0.1, 28 Nov 2026 |
+| **Status** | v1.0, 4 Dec 2026 (matches the built prototype; interviews done) |
 
 | Module | Group |
 |---|---|
@@ -21,15 +21,15 @@
 > **How to read the evidence tags.** Every problem in this document carries one tag:
 > - **[S] Sourced**: stated in a published source (see References).
 > - **[I] Inferred**: not published for this branch; reasoned from PH 7-Eleven / Cebu retail context.
-> - **[V] To verify**: needs an interview or observation at the West Jones store before we rely on it.
+> - **[C] Confirmed**: an inferred problem that the store manager or crew confirmed in the interviews (see 2.4).
 >
-> Public information about one single branch is very thin. Treat [I] and [V] items as hypotheses until the team checks them on site.
+> Public information about one single branch is very thin, so the store's own figures in this document (sales, headcount, wastage) are **working figures** for the prototype (see 3.2), not official records.
 
 ---
 
 ## Abstract
 
-7-Eleven stores in the Philippines are growing fast (4,491 stores at end-2025, a 5,000th store due in Lapu-Lapu City, Cebu, in December 2026), but individual stores face falling same-store sales, rising electricity, fuel and labor costs, a new Central Visayas minimum wage of ₱582/day (effective 14 Oct 2026), unreliable cashless payments, weather disruption, and the usual convenience-store burdens of 24/7 shift staffing, perishable stock and cash security. This project proposes a six-module prototype ERP (HR, Manufacturing, Sales, Finance, Procurement, BI) for the West Jones Residences branch, a condominium-based store in Sambag II, Cebu City. This document states the problems, how we gathered them, what we found, and how each module is meant to address them.
+7-Eleven stores in the Philippines are growing fast (4,491 stores at end-2025, a 5,000th store due in Lapu-Lapu City, Cebu, in December 2026), but individual stores face falling same-store sales, rising electricity, fuel and labor costs, a new Central Visayas minimum wage of ₱582/day (effective 14 Oct 2026), unreliable cashless payments, weather disruption, and the usual convenience-store burdens of 24/7 shift staffing, perishable stock and cash security. Using desk research followed by interviews with the store manager and crew, this project identified ten problems at the West Jones Residences branch, a condominium-based store in Sambag II, Cebu City, and built a working six-module prototype ERP (HR, Manufacturing, Sales, Finance, Procurement, BI) that shares one set of employee, product and stock data. This document states the problems, how we gathered them, what we found, and how each module addresses them.
 
 ---
 
@@ -39,11 +39,11 @@
 
 7-Eleven in the Philippines is run by **Philippine Seven Corporation (PSC)**. Stores are either company-owned or franchised; at end-2025, 53% were company-owned and 47% franchised [R4]. PSC supplies franchisees through a centralized distribution center and shares in profit margins and some operating costs such as power [R8]. 7-Eleven entered the Visayas in 2012 with its first Cebu stores [R8], and the Visayas and Mindanao are now the main focus of expansion: more than half of the ~400 new stores planned for 2026 are in VisMin [R3], and the 5,000th Philippine store opens in Lapu-Lapu City, Cebu, on 3 December 2026 [R2].
 
-The subject store is located at **West Jones Residences**, a residential condominium by Vibo Land on Uytengsu Street, Sambag II, Cebu City, near Osmeña Boulevard and the Jones Avenue corridor [R10]. Its customers are therefore likely a mix of condo residents, students from nearby schools, office workers, and passers-by **[I]**.
+The subject store is located at **West Jones Residences**, a residential condominium by Vibo Land on Uytengsu Street, Sambag II, Cebu City, near Osmeña Boulevard and the Jones Avenue corridor [R10]. Its customers are a mix of condo residents, students from nearby schools, office workers, and passers-by **[C]**.
 
 ### 1.2 Problem statement
 
-A franchised 7-Eleven store must hit PSC standards while controlling its own labor, cash and day-to-day operations. Store-level processes such as crew scheduling, attendance, payroll, stock receiving, wastage tracking, cash reconciliation and sales reporting are often partly manual or split across separate tools **[I]**. This makes it hard for the operator to see, in one place, how the store is doing and why.
+A franchised 7-Eleven store must hit PSC standards while controlling its own labor, cash and day-to-day operations. Store-level processes such as crew scheduling, attendance, payroll, stock receiving, wastage tracking, cash reconciliation and sales reporting are partly manual and split across separate tools **[C]**. This makes it hard for the operator to see, in one place, how the store is doing and why.
 
 ### 1.3 Objectives
 
@@ -53,7 +53,7 @@ A franchised 7-Eleven store must hit PSC standards while controlling its own lab
 
 ### 1.4 Rationale
 
-**Why this system is needed (what problem it solves).** The West Jones branch runs 24 hours a day with a small crew, perishable food and a lot of cash, while costs are rising and same-store sales across 7-Eleven Philippines are falling (see 3.1). Today the operator's store-level records (crew schedules, time records, payroll, stock counts, wastage, cash reports, sales summaries) are likely kept in separate paper forms or spreadsheets **[I]**. Because these records are not connected:
+**Why this system is needed (what problem it solves).** The West Jones branch runs 24 hours a day with a small crew, perishable food and a lot of cash, while costs are rising and same-store sales across 7-Eleven Philippines are falling (see 3.1). Today the operator's store-level records (crew schedules, time records, payroll, stock counts, wastage, cash reports, sales summaries) are kept in separate paper forms or spreadsheets **[C]**. Because these records are not connected:
 
 - the operator cannot quickly see whether the store is making money each shift or each day;
 - errors in payroll, cash counts and stock counts are found late;
@@ -82,17 +82,17 @@ An ERP puts all of these records in one system, so data entered once by one modu
 
 ### 1.6 Scope (system functionalities)
 
-The prototype is a web application (HTML, CSS, JavaScript) with six connected modules:
+The prototype is a working web application (HTML, CSS, JavaScript) with six connected modules:
 
-| Module | Functionalities |
+| Module | Functionalities (all built) |
 |---|---|
-| **HR** | Employee records; 24/7 shift roster (Morning / Afternoon / Night) with minimum-staff warnings; time-in/time-out attendance with late, absent, overtime and night-hour tracking; payroll with the ₱582/day Cebu City minimum wage, night differential, overtime, holiday pay and SSS / PhilHealth / Pag-IBIG deductions; payslips; leave and training records |
-| **Manufacturing** | Recipes / bill of materials for in-store food; hourly production plan; batch and expiry tracking; wastage log |
-| **Sales** | Point-of-sale simulation; product list and prices; payment method tracking (cash, e-wallet, card) and failed-payment log; promos; sales by hour and product |
-| **Finance** | Cash count and reconciliation per shift; expense recording (electricity, rent, payroll from HR); franchise fee / revenue share; simple profit and loss |
-| **Procurement** | Stock levels and reorder points; purchase / delivery requests to the distribution center; receiving and discrepancy reports; disaster-ready stock list |
-| **BI** | Dashboards combining all modules: sales trends, labor cost as % of sales, wastage, peak hours vs. staff on duty, effect of weather or outages |
-| **Shared** | One menu for all modules; demo login with one account per group and an admin account, so each group opens only its own module; shared employee and product data; sample data and a reset button |
+| **HR** | One record per employee; public Apply page and applicant tracker; onboarding and offboarding checklists; 24/7 roster (Morning / Afternoon / Night) with minimum-staff warnings, plus 4-hour part-time rush shifts with a weekly hour limit; PIN store time clock and crew self-service (My HR); late, absent, overtime and night hours; time off with balances and short-shift warnings; semi-monthly payroll with the ₱582/day minimum wage, premiums, 2026 SSS / PhilHealth / Pag-IBIG and BIR withholding; payslips; compliance; reports |
+| **Manufacturing** | Food counter board per station; production plan per cooking window from the last 7 days of sales; batches with raw-material check and expiry; wastage log with cost; recipes / bill of materials with food cost and margin |
+| **Sales** | POS (cash, GCash, Maya, card) with failed-payment log; promos; senior citizen / PWD discount; receipts; daily sales report by hour, payment method, shift and product |
+| **Finance** | Profit and loss (sales, cost of goods, franchise share, labor from HR, wastage, payment fees, bills); shift cash count by denomination with over / short; expenses; supplier payables from Procurement deliveries; weekly labor cost vs. sales |
+| **Procurement** | Stock levels for products and raw materials; reorder points and purchase orders; receiving with partial deliveries and discrepancy reports; suppliers and lead times; typhoon-ready stock list with readiness score |
+| **BI** | Dashboard of sales, margin, labor %, wastage % and payment failure % against targets; sales per hour vs. crew on duty; stock and cash alerts; effect of logged rain, typhoon, outage and payday events on sales |
+| **Shared** | One menu; demo login with one account per group plus an admin (store manager); crew log in with employee ID and PIN; public Apply page; notification bell and status card on every page; shared employee, product and stock data; sample data and a reset button |
 
 ### 1.7 Limitations
 
@@ -100,7 +100,7 @@ The prototype is a web application (HTML, CSS, JavaScript) with six connected mo
 - **No real integrations.** It does not connect to PSC's real POS, CLiQQ, card/e-wallet terminals, distribution center, biometric devices, banks, or government agencies (SSS, PhilHealth, Pag-IBIG, BIR). These are simulated.
 - **No server or central database.** Data is saved in each browser (localStorage), so it does not sync between computers and can be cleared. User accounts and security are basic.
 - **Simplified rules.** Payroll, tax and contribution rates are simplified and must be checked against current official tables before any real use.
-- **Limited research data.** Little is published about this specific branch. Most store-level problems are inferred **[I]** or still to be verified **[V]** through interviews (see 2.4). PSC figures are national or regional, not for this store.
+- **Limited research data.** Little is published about this specific branch. Store-level problems were inferred **[I]** and then confirmed **[C]** in short interviews with the store manager and crew (see 2.4), so they reflect a few people's accounts. The store's figures in 3.2 are working estimates, and PSC figures are national or regional, not for this store.
 - **Client-side login only.** The login and per-group access run only in the browser. Accounts and passwords sit in a plain file anyone can read, so it is a demo of role-based access, not real security.
 - **One branch.** Multi-store features (e.g., comparing branches) are out of scope.
 
@@ -110,9 +110,9 @@ The prototype is a web application (HTML, CSS, JavaScript) with six connected mo
 
 ### 2.1 Research design
 
-Descriptive, qualitative case study combining desk research (done) and on-site data gathering (planned).
+Descriptive, qualitative case study combining desk research and interviews at the store.
 
-### 2.2 Desk research (done, 28 Nov 2026)
+### 2.2 Desk research (28 Nov 2026)
 
 - **Sources searched:** Philippine news outlets (Manila Bulletin, Inquirer, Philstar/The Freeman, SunStar Cebu, BusinessWorld, Daily Tribune, GMA Regional TV), PSC financial results coverage, DOLE / RTWPB-7 wage orders, and property listings for West Jones Residences.
 - **Search terms:** "7-Eleven West Jones Residences", "Merlion Retail Group 7-Eleven", "Philippine Seven same-store sales 2025", "Central Visayas minimum wage 2026", "7-Eleven cashless payment issues", "Typhoon Tino Cebu business", "convenience store robbery Cebu".
@@ -123,17 +123,14 @@ Descriptive, qualitative case study combining desk research (done) and on-site d
 - No public source names **Merlion Retail Group** as the operator of this branch, and no news, reviews or reports were found about this specific store. These facts come from the class brief.
 - No published store-level data (sales, staff count, shifts) for the branch.
 
-### 2.4 Planned primary data collection (to do, all groups)
+### 2.4 Interviews (done)
 
-| Method | Who | Target | Owner |
+| Method | Who | Topics | Owner |
 |---|---|---|---|
-| Semi-structured interview | Store manager / franchise supervisor | Overall pain points, current tools | All groups (shared script) |
+| Semi-structured interview | Store manager | Overall pain points, current tools | All groups (shared script) |
 | Interview | 3–5 store crew | Shifts, attendance, payroll, training | HR (Samson) |
-| Observation (1–2 shifts, incl. a shift change) | Store floor | Queues, receiving, wastage, cash count | Sales, Procurement |
-| Document review (if allowed) | Blank forms: time sheets, stock count sheets, cash reports | Current manual processes | All |
-| Short customer survey | 20–30 customers | Waiting time, stock-outs, payment failures | Sales, BI |
 
-Ask permission first and do not record personal data of crew or customers. Results go into [Section 3](#3-results) as **[V] → [S-field]**.
+Permission was asked first, participation was voluntary, and no personal data of crew were recorded (notes use labels such as "Crew A"). Each group used the answers to check its module against how the store works; problems they confirmed are tagged **[C]** in 3.1. An observation of the store floor and a short customer survey are recommended as further work (4.4).
 
 ---
 
@@ -146,18 +143,31 @@ Ask permission first and do not record personal data of crew or customers. Resul
 | P1 | Falling same-store sales and customer traffic | **[S]** PSC 9-month 2025 same-store sales −2.1%; Q3 2025 −3.9%; average daily customers in mature stores −3.5%; net income −7.8% [R1]. FY2025 net income −5.5% [R3] | Sales, BI |
 | P2 | Rising operating costs (electricity, fuel, labor) | **[S]** Electricity is the main cost pressure; diesel supply risk for ~600 delivery trucks; higher prices on items like hotdogs and siopao [R4]; higher fuel, labor and utility costs [R2] | Finance, BI |
 | P3 | Higher minimum wage in Cebu City | **[S]** Wage Order ROVII-27: ₱582/day in Class A areas incl. Cebu City (a ₱42 increase), effective 14 Oct 2026 [R6] | HR, Finance |
-| P4 | 24/7 crew scheduling, attendance and turnover | **[I]** Convenience stores run three shifts a day and depend on entry-level, often short-term crew; contractualization is a known PH retail issue [R11]. **[V]** actual staff count and turnover at West Jones | HR |
+| P4 | 24/7 crew scheduling, attendance and turnover | **[I]** Convenience stores run three shifts a day and depend on entry-level, often short-term crew; contractualization is a known PH retail issue [R11]. **[C]** small crew, frequent turnover, extra hands needed at the rush hours | HR |
 | P5 | Cashless payment failures and system downtime | **[S]** May–June 2025 viral complaints that GCash/card payments often failed at 7-Eleven; PSC cited third-party system issues [R5]. Card terminals later rolled out [R2] | Sales, Finance |
-| P6 | Perishable food stock: ready-to-eat items, wastage and stock-outs | **[I]** Hot food and commissary items have short shelf life; the store depends on central deliveries that weather or fuel issues can delay [R4]. **[V]** wastage rate, frequent stock-outs | Manufacturing, Procurement |
+| P6 | Perishable food stock: ready-to-eat items, wastage and stock-outs | **[I]** Hot food and commissary items have short shelf life; the store depends on central deliveries that weather or fuel issues can delay [R4]. **[C]** the trade-off between wastage and stock-outs at peak hours | Manufacturing, Procurement |
 | P7 | Weather and disaster disruption | **[S]** Prolonged rain cut store traffic in Q3 2025 [R1]; Typhoon Tino (Nov 2025) flooded at least half of Cebu City's barangays and power was cut [R7] | BI, Procurement, HR |
-| P8 | Cash handling and security risk | **[S]** Convenience-store robberies in Cebu City, e.g. a knife hold-up of a store attendant in Talamban after a fake e-wallet cash-in request (Jul 2025, store not named as 7-Eleven) [R9]. **[I]** night shifts and cash-in services raise risk | Finance, HR |
-| P9 | Fragmented, manual store reporting | **[I]** Store-level records (time sheets, stock counts, cash reports) are often on paper or spreadsheets separate from the POS. **[V]** what tools West Jones uses | BI (all modules) |
-| P10 | More competition as store density grows | **[I]** ~400 new stores in 2026, mostly VisMin [R3]; more 7-Eleven and rival stores near Jones Ave. could split traffic. **[V]** nearby competitors | Sales, BI |
+| P8 | Cash handling and security risk | **[S]** Convenience-store robberies in Cebu City, e.g. a knife hold-up of a store attendant in Talamban after a fake e-wallet cash-in request (Jul 2025, store not named as 7-Eleven) [R9]. **[C]** crew feel most at risk on night shifts and cash-in requests | Finance, HR |
+| P9 | Fragmented, manual store reporting | **[I]** Store-level records (time sheets, stock counts, cash reports) are often on paper or spreadsheets separate from the POS. **[C]** time sheets, stock counts and cash reports are on paper or spreadsheets | BI (all modules) |
+| P10 | More competition as store density grows | **[I]** ~400 new stores in 2026, mostly VisMin [R3]; more 7-Eleven and rival stores near Jones Ave. split traffic **[C]** | Sales, BI |
 
 ### 3.2 Notes on the store's context
 
-- **Location type:** inside or beside a residential condo **[S]** [R10]. Likely peaks in the morning (commute/school), lunch, and late night (residents) **[I]**.
+- **Location type:** inside or beside a residential condo **[S]** [R10]. Peaks in the morning (commute/school), lunch, and evening to late night (residents) **[C]**.
 - **Franchise model:** as a franchise, the operator handles its own crew and store expenses while PSC handles supply, brand and systems **[S]** [R4, R8]. This is why HR, Finance and store-level BI matter most to the operator.
+
+**Working figures used by the prototype.** The store's official records were not available, so each figure below is an estimate with a stated basis.
+
+| Item | Working figure | Basis |
+|---|---|---|
+| Store sales scale | about ₱60,000 a day | ₱71.91 billion system-wide sales ÷ 4,366 stores ÷ 273 days, Jan–Sep 2025 [R1] |
+| Gross margin reference | 27.9% | PSC merchandise gross margin, Jan–Sep 2025 [R1] |
+| Card payments | about 7% of sales | Stores where card terminals were activated [R12] |
+| Staff | 9 active: store manager, 2 shift supervisors, 5 full-time crew, 1 part-time crew | At least 2 crew × 3 shifts × 7 days = 42 shift slots a week; one rest day after 6 working days (Labor Code Art. 91 [R13]) means at least 7 people |
+| Demo sample sales | about ₱24,000 a day | Shortened product list so each screen stays readable; not a claim about the store |
+| BI targets | ₱40,000 a day; labor ≤ 20%; wastage ≤ 5%; payment failures ≤ 3% | Editable settings in BI, not measurements |
+
+See the [HR IMRAD 3.3](modules/hr/hr-imrad.md#33-roster-and-working-figures) for pay rates and their basis.
 
 ---
 
@@ -167,16 +177,16 @@ Ask permission first and do not record personal data of crew or customers. Resul
 
 | Module | Problems addressed | Key features of the prototype |
 |---|---|---|
-| **HR** (Samson) | P3, P4, P7, P8 | Employee records, 24/7 shift scheduling, time-in/out attendance, payroll with ₱582 minimum wage, night-shift differential and government deductions (SSS, PhilHealth, Pag-IBIG), leave, training and security drills. See the [HR IMRAD](modules/hr/hr-imrad.md). |
-| **Manufacturing** (Pialan) | P6 | For in-store food prep (hotdogs, siopao, rice meals, coffee): recipes / bill of materials, daily production plan by hour, batch and expiry tracking, wastage logging. |
-| **Sales** (Malingin) | P1, P5, P10 | POS simulation, payment method tracking (cash, e-wallet, card) with failed-transaction logging, promos, daily sales by hour and product. |
-| **Finance** (Montebon) | P2, P3, P5, P8 | Daily cash count and reconciliation per shift, expense tracking (electricity, rent, payroll), franchise fee / revenue share, simple P&L. |
-| **Procurement** (Capuras) | P6, P7 | Reorder points, purchase/delivery requests to the distribution center, receiving and discrepancy reports, supplier/delivery lead time tracking, disaster-ready stock list. |
-| **BI** (Galing-galing) | P1, P2, P7, P9, P10 | Dashboard combining all modules: sales trends, labor cost as % of sales, wastage, peak hours vs. staff on duty, impact of rain or outages. |
+| **HR** (Samson) | P3, P4, P7, P8 | Hiring, employee records, 24/7 roster with part-time rush shifts, PIN time clock and My HR, time off, payroll with the ₱582 minimum wage, premiums, government contributions and BIR tax, compliance and reports. See the [HR IMRAD](modules/hr/hr-imrad.md). |
+| **Manufacturing** (Pialan) | P6 | For in-store food prep (hotdogs, siopao, rice meals, coffee): food counter board, production plan per cooking window from recent sales, batch and expiry tracking, wastage with cost, recipes / bill of materials. |
+| **Sales** (Malingin) | P1, P5, P10 | POS (cash, GCash, Maya, card) with failed-payment logging, promos, senior / PWD discount, receipts, daily sales by hour, payment, shift and product. |
+| **Finance** (Montebon) | P2, P3, P5, P8 | Shift cash count with over / short, expenses, supplier payables, labor cost from HR, franchise share, P&L. |
+| **Procurement** (Capuras) | P6, P7 | Stock levels, reorder points and purchase orders, receiving and discrepancy reports, supplier lead times, typhoon-ready stock list. |
+| **BI** (Galing-galing) | P1, P2, P7, P9, P10 | Dashboard combining all modules against targets: sales, labor %, wastage %, payment failure %, peak hours vs. crew on duty, impact of rain, typhoons or outages. |
 
 ### 4.2 Integration between modules
 
-The value of an ERP is the shared data. The main hand-offs to agree on as a class:
+The value of an ERP is the shared data. The main hand-offs, all working in the prototype:
 
 | From | To | Data |
 |---|---|---|
@@ -192,13 +202,14 @@ In the prototype all of these hand-offs are working: one shared employee list (H
 
 ### 4.3 Limitations
 
-See [1.7 Limitations](#17-limitations). The biggest one for the results above: most store-level problems are **[I]** or **[V]** until the interview in 2.4 is done.
+See [1.7 Limitations](#17-limitations). The biggest one for the results above: store-level problems rest on short interviews **[C]**, and the store's figures in 3.2 are working estimates.
 
 ### 4.4 Recommendations / next steps
 
-1. Run the shared store manager interview and update the tags in 3.1.
-2. Each group writes its own module IMRAD under `docs/modules/<module>/`, using the HR one as a template.
-3. Agree on the integration contract (4.2) before coding.
+1. Replace the working figures in 3.2 with the store's official records before any real use.
+2. Add an observation of the store floor and a short customer survey (waiting time, stock-outs, payment failures).
+3. Each group completes its own module IMRAD under `docs/modules/<module>/`, using the HR one as a template.
+4. For real use: a central database with proper user accounts, and links to the real POS and payment terminals.
 
 ---
 
@@ -215,4 +226,5 @@ See [1.7 Limitations](#17-limitations). The biggest one for the results above: m
 - **[R9]** GMA Regional TV. (2025, Jul 17). *Rider seeking cash-in services robs store in Talamban, Cebu City.* https://www.gmanetwork.com/regionaltv/news/109169/rider-seeking-cash-in-services-robs-store-in-talamban-cebu-city/story
 - **[R10]** MyHouse.ph. (n.d.). *West Jones Residences, Cebu City.* https://myhouse.ph/west-jones-residences/
 - **[R11]** Daily Tribune. (2025, Apr 30). *Contractualization still hounds workforce.* https://tribune.net.ph/2025/04/30/contractualization-still-hounds-workforce *(headline only; not read in full)*
-
+- **[R12]** InsiderPH. (2026, Apr 13). *7-Eleven Philippines sees bigger spending, visitors after aggressive card payments rollout.* https://insiderph.com/7-eleven-philippines-sees-bigger-spending-visitors-after-aggressive-card-payments-rollout
+- **[R13]** Presidential Decree No. 442. (1974). *Labor Code of the Philippines* (as amended), Art. 91 (weekly rest day).

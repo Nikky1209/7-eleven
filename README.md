@@ -7,8 +7,6 @@ Plain **HTML, CSS and JavaScript**. No backend, no install, no build step.
 
 ## Modules and groups
 
-| # | Module | Group | Folder | Status |
-|---|---|---|---|---|
 | # | Module | Group | Folder | What works | Guide |
 |---|---|---|---|---|---|
 | 1 | Human Resources | Samson Group | [`modules/hr`](modules/hr) | HR platform: home to-dos, employee profiles, org chart, onboarding/offboarding, roster, attendance, time off, payroll, PH compliance, reports, app access | [HR IMRAD](docs/modules/hr/hr-imrad.md) |

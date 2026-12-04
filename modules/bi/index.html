@@ -27,10 +27,28 @@
       <!-- ===== Sidebar ===== -->
       <aside class="bi-side">
         <div class="tabs" role="tablist" aria-orientation="vertical">
-          <button class="active" data-tab="dash"><span class="ico">📊</span> Dashboard</button>
-          <button data-tab="ops"><span class="ico">⚙️</span> Operations</button>
-          <button data-tab="events"><span class="ico">⛈️</span> Weather &amp; outages</button>
-          <button data-tab="targets"><span class="ico">🎯</span> Targets</button>
+
+          <button class="active" data-tab="dash">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Dashboard</span>
+          </button>
+
+          <div class="side-group">Analysis</div>
+          <button data-tab="ops">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+            <span>Operations</span>
+          </button>
+          <button data-tab="events">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 18a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 6.5 18"/><path d="M12 12l-2 4h4l-2 4"/></svg>
+            <span>Weather &amp; outages</span>
+          </button>
+
+          <div class="side-group">Settings</div>
+          <button data-tab="targets">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+            <span>Targets</span>
+          </button>
+
         </div>
       </aside>
 

@@ -6,7 +6,7 @@
 |---|---|
 | **Subject store** | 7-Eleven West Jones Residences, Sambag II, Cebu City |
 | **Related doc** | [Overall IMRAD](../../00-overall-imrad.md) |
-| **Status** | Draft v0.1, 28 Nov 2026 |
+| **Status** | v1.0, 4 Dec 2026 (matches the built prototype) |
 
 > Evidence tags are the same as the overall doc: **[S]** sourced, **[I]** inferred, **[V]** to verify on site.
 > Labor-law rates marked **(check)** are from general knowledge of PH law and must be checked against the current DOLE / SSS / PhilHealth / Pag-IBIG tables before coding them.
@@ -15,7 +15,7 @@
 
 ## Abstract
 
-A 24-hour convenience store depends on a small crew covering three shifts every day of the year. For the West Jones Residences branch, the HR burden includes building rosters that match customer peaks, tracking attendance and tardiness, computing payroll under the new Central Visayas minimum wage of ₱582/day with night-shift and holiday premiums, managing government contributions, onboarding a high-turnover crew, and keeping staff safe on night shifts. This module proposes an HR system covering employee records, shift scheduling, attendance, payroll, leave, and training, and feeding labor data to the Finance and BI modules.
+A 24-hour convenience store depends on a small crew covering three shifts every day of the year. For the West Jones Residences branch, the HR burden includes building rosters that match customer peaks, tracking attendance and tardiness, computing payroll under the new Central Visayas minimum wage of ₱582/day with night-shift and holiday premiums, managing government contributions, onboarding a high-turnover crew, and keeping staff safe on night shifts. The module is built as a unified HR platform around one employee record: directory and org chart, onboarding and offboarding checklists, a shift roster with minimum-staff warnings, time and attendance with a PIN store time clock, time off with balances and short-shift warnings, semi-monthly payroll with the 2026 SSS / PhilHealth / Pag-IBIG tables and BIR withholding, compliance tracking, reports, and crew self-service (My HR). It shares payroll runs and labor hours with Finance, and the roster and attendance with Sales, Manufacturing and BI.
 
 ---
 
@@ -77,7 +77,7 @@ The HR module is organized like a unified HR platform (an HRIS): one employee re
 | 5 | **Offboarding**: reason and last day; 9-task checklist (clearance, return of items, access revoked, final pay within 30 days, Certificate of Employment, set Inactive); final pay estimate (unpaid days, pro-rated 13th month, unused service incentive leave) | Built |
 | 6 | **Shift schedule**: weekly Morning / Afternoon / Night roster, staff count per shift with a warning when below the minimum, holidays and approved leave shown, copy last week | Built |
 | 7 | **Time and attendance**: who is on shift now with one-click clock in; time in / out; late, hours, overtime and night hours, including shifts that cross midnight; absences exclude approved leave; CSV export | Built |
-| 8 | **Time off**: request, approve, decline, cancel; balances per leave type (service incentive leave after 1 year, sick, emergency, solo parent, paternity, maternity, unpaid); 14-day team calendar; approved leave removes the person from the roster and paid leave is added to payroll | Built |
+| 8 | **Time off**: request, approve, decline, cancel; balances per leave type (service incentive leave after 1 year, sick, emergency, solo parent, paternity, maternity, unpaid); 14-day team calendar; before approval, a red warning shows if the leave would leave any shift below the minimum crew; approved leave removes the person from the roster and paid leave is added to payroll | Built |
 | 9 | **Payroll**: semi-monthly period, pre-payroll checks (open time records, below minimum wage, pending leave, missing government IDs), basic pay, paid leave, holiday premium, overtime, night differential, SSS / PhilHealth / Pag-IBIG from the 2026 tables (SSS salary credit brackets with 5% / 10% shares and EC, PhilHealth 5% with floor and ceiling, Pag-IBIG 2% up to ₱10,000), BIR withholding tax from the semi-monthly TRAIN table with minimum wage earners exempt, employer cost per run, net pay, printable payslips; saved runs go to Finance and BI | Built |
 | 10 | **Compliance**: per-employee checks (government IDs, health certificate expiry, minimum wage, 6-month probation, contract end, signed contract); monthly remittance report with employee and employer shares, EC and tax withheld; 13th month pay accrued (PD 851); BIR withholding estimate (TRAIN table, minimum wage earners exempt); deadline calendar | Built |
 | 11 | **Reports**: headcount by position and type, attendance rate, late minutes, overtime, gross pay per period, leave used, average tenure, turnover; CSV export | Built |
@@ -86,7 +86,8 @@ The HR module is organized like a unified HR platform (an HRIS): one employee re
 | 14 | **User roles and login**: one demo account per group plus an admin; each group sees only its module | Built (client-side demo) |
 | 15 | **Crew self-service (My HR)**: crew log in with employee ID and 4-digit PIN to clock in and out (late minutes shown at once), see this week's and next week's shifts and their time records, ask for and cancel time off, read payslips from saved payroll runs, update contact details and change their PIN; requests land in HR's Time off list and the notification bell | Built (client-side demo) |
 | 16 | **Store time clock**: a shared tablet screen where crew tap their name and enter their PIN; scheduled crew are highlighted, three wrong PINs lock the person for a minute, and punches are tagged "Clock" or "My HR" in attendance | Built (client-side demo) |
-| 17 | **Training certificates with expiry, shift swap requests** | Planned |
+| 17 | **Alerts everywhere**: a notification bell, red counts in the menu and a status card on every module page show HR items that need action (leave to approve, short shifts, compliance, payroll not run, open time records) | Built |
+| 18 | **Training certificates with expiry, shift swap requests, emergency staffing list** | Planned |
 
 ### 1.7 Limitations
 
@@ -147,9 +148,9 @@ Same search as the overall doc, plus wage orders for Region VII and general PH l
 | H-P9 | **No link between labor cost and sales** | **[I]** | Owner cannot see labor cost as % of sales per shift |
 | H-P10 | **Personal data on paper** (IDs, SSS numbers) | **[I]** | Data Privacy Act (RA 10173) risk |
 
-### 3.2 Pay rules the module must compute (check)
+### 3.2 Pay rules the module computes
 
-| Item | Rule (general PH rules, verify before coding) |
+| Item | Rule used in the prototype (premiums editable in Settings; recheck yearly) |
 |---|---|
 | Basic daily rate | ₱582 (Class A, Region VII) [H1] → ₱72.75/hour for 8 hours |
 | Night-shift differential | +10% of hourly rate for work between 10:00 PM and 6:00 AM |
@@ -158,8 +159,8 @@ Same search as the overall doc, plus wage orders for Region VII and general PH l
 | Regular holiday | 200% of daily rate if worked |
 | 13th-month pay | Total basic salary in the year ÷ 12, paid by 24 Dec |
 | Service incentive leave | 5 days/year after one year of service |
-| SSS, PhilHealth, Pag-IBIG | Employee and employer shares per current contribution tables (store as editable settings, not hard-coded) |
-| Withholding tax | Per BIR table; minimum-wage earners are exempt |
+| SSS, PhilHealth, Pag-IBIG | 2026 tables built into payroll.js: SSS 15% (5% employee / 10% employer + EC) on salary credit ₱5,000–₱35,000; PhilHealth 5% split 50/50, floor ₱10,000, ceiling ₱100,000; Pag-IBIG 2% each up to ₱10,000 |
+| Withholding tax | BIR semi-monthly table (TRAIN, 2023 onward); minimum-wage earners are exempt |
 
 ### 3.3 Example roster (illustrative only) **[I]**
 
@@ -175,37 +176,40 @@ Replace with real numbers after the interview.
 
 ## 4. Discussion
 
-### 4.1 Proposed HR module features
+### 4.1 How the built module answers each problem
 
-| Feature | What it does | Solves |
-|---|---|---|
-| **Employee records** | Profile, position, employment type, date hired, government IDs (encrypted / role-restricted), emergency contact | H-P5, H-P10 |
-| **Shift scheduling** | Weekly roster builder; minimum staff per shift rule (e.g., ≥2 at night); shift swap requests with supervisor approval; roster visible to crew | H-P2, H-P3, H-P7 |
-| **Attendance** | Time-in/out (simulated biometric or PIN), auto-flag late, absent, undertime; supervisor alerts on no-shows | H-P3 |
-| **Leave management** | File and approve leave; leave balances; blocks approval if a shift would fall below minimum staff | H-P3 |
-| **Payroll** | Computes basic, night diff, OT, holiday pay, deductions and 13th-month from attendance; generates payslips; wage rates and contribution tables are editable settings | H-P1, H-P4 |
-| **Training tracker** | Onboarding checklist (POS, food safety, cash handling, robbery and fire drill); certification expiry reminders | H-P6, H-P7 |
-| **Emergency staffing** | Mark a day as weather/disaster event; quick contact list; record who can report | H-P8 |
-| **Offboarding & turnover report** | Exit reason, clearance, turnover rate per month | H-P5 |
-| **Roles and access** | Admin / Manager / Supervisor / Crew; crew see only their own data | H-P10 |
+| Feature | What it does | Solves | Status |
+|---|---|---|---|
+| **Employee record and directory** | One profile per person: job, pay, time, leave, government IDs, documents, app access, activity log | H-P5, H-P10 | Built |
+| **Compliance** | Flags missing SSS / PhilHealth / Pag-IBIG / TIN, expired health certificates, wages below ₱582, probation and contract ends; 13th month due date | H-P1, H-P10 | Built |
+| **Shift schedule** | Weekly roster; minimum staff per shift (e.g., 2 at night) with warnings | H-P2, H-P3, H-P7 | Built |
+| **Time and attendance, store time clock, My HR** | PIN clock in / out; late, overtime, night hours and absences computed at once and shown in the bell | H-P3 | Built |
+| **Time off** | Requests, balances, approvals; warns before approval if a shift would go short | H-P3, H-P7 | Built |
+| **Payroll** | Basic, night diff, OT, holiday pay, 2026 contributions, BIR tax, payslips; pre-payroll checks | H-P1, H-P4 | Built |
+| **Onboarding and offboarding** | Hire and exit checklists, final pay estimate, access turned on / off | H-P5, H-P6 | Built |
+| **Reports** | Headcount, attendance rate, lateness, overtime, gross pay per period, tenure, turnover | H-P5, H-P9 | Built |
+| **Roles and access** | Admin / HR / crew logins; crew see only their own data in My HR | H-P10 | Built (client-side demo) |
+| **Training tracker** | Certificates (food safety, cash handling, drills) with expiry reminders | H-P6, H-P7 | Planned |
+| **Shift swap requests** | Crew ask, supervisor approves | H-P2 | Planned |
+| **Emergency staffing** | Mark a disaster day; quick contact list; who can report | H-P8 | Planned |
 
 ### 4.2 Integration with other modules
 
 | HR sends | To | Used for |
 |---|---|---|
-| Payroll totals per period | **Finance** | Expense recording, labor cost |
-| Staff on duty per hour, labor cost per shift | **BI** | Labor cost % of sales, peak hour vs. staff dashboard |
-| Employee / user list and roles | **All modules** | Login and who did what (e.g., cashier on a sale) |
+| Saved payroll runs and attendance hours | **Finance** | Salaries and employer contributions in the P&L; labor cost % of sales |
+| Roster and attendance | **BI** | Crew on duty vs. sales per hour |
+| Roster (who is on duty) | **Sales** | Cashier on each sale |
 | Crew assigned to food prep | **Manufacturing** | Who prepared each batch |
 
-| HR receives | From | Used for |
+| HR could receive (later version) | From | Used for |
 |---|---|---|
 | Sales per hour | **Sales / BI** | Suggest staff levels for each shift |
 | Cash shortages per cashier/shift | **Finance** | Incident records (handled fairly, with due process) |
 
-### 4.3 Suggested data entities
+### 4.3 Data stored by the module
 
-`Employee`, `Position`, `Shift`, `ShiftAssignment`, `Attendance`, `LeaveRequest`, `PayrollPeriod`, `Payslip`, `Deduction`, `Training`, `EmployeeTraining`, `User` / `Role`.
+Browser storage keys (all start with `hr.`): `employees`, `schedule`, `attendance`, `shiftTypes`, `leaveRequests`, `leavePolicies`, `payrollRuns`, `holidays`, `settings`, `workflows`, `workflowTemplates`, `apps`, `activity`. Other modules only read them.
 
 ### 4.4 Limitations
 
@@ -213,10 +217,10 @@ See [1.7 Limitations](#17-limitations).
 
 ### 4.5 Next steps for Samson Group
 
-1. Do the interviews in 2.2 and update the tags in 3.1.
-2. Confirm current SSS, PhilHealth and Pag-IBIG tables and holiday rules.
-3. Agree the shared `Employee` / `User` table with the other groups.
-4. Build in this order: Employee records → Scheduling → Attendance → Payroll → Leave → Training.
+1. Do the interviews in 2.2 and update the tags in 3.1 and the assumed headcount and shifts.
+2. Recheck the SSS, PhilHealth, Pag-IBIG and BIR tables and the holiday list each year.
+3. For real use: a shared database, real user accounts, encrypted personal data and a biometric clock.
+4. Build the planned features: training tracker, shift swaps, emergency staffing.
 
 ---
 

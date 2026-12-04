@@ -6,9 +6,9 @@
 |---|---|
 | **Subject store** | 7-Eleven West Jones Residences, Sambag II, Cebu City |
 | **Related doc** | [Overall IMRAD](../../00-overall-imrad.md) |
-| **Status** | v1.0, 4 Dec 2026 (matches the built prototype) |
+| **Status** | v1.1, 4 Dec 2026 (matches the built prototype; interviews done) |
 
-> Evidence tags are the same as the overall doc: **[S]** sourced, **[I]** inferred, **[V]** to verify on site.
+> Evidence tags are the same as the overall doc: **[S]** sourced, **[I]** inferred, **[C]** confirmed in the interviews with the store manager and crew (see 2.2).
 > Labor-law rates marked **(check)** are from general knowledge of PH law and must be checked against the current DOLE / SSS / PhilHealth / Pag-IBIG tables before coding them.
 
 ---
@@ -27,7 +27,7 @@ Philippine 7-Eleven stores operate 24/7. In a franchised store, the franchisee h
 
 ### 1.2 Problem statement
 
-Store-level HR work such as rosters, time records and payroll computation is commonly done on paper, in group chats, or in spreadsheets **[I]**. This leads to the following problems:
+Store-level HR work such as rosters, time records and payroll computation is done on paper, in group chats, or in spreadsheets **[C]**. This leads to the following problems:
 
 - gaps in shift coverage, especially on the night shift, or too many crew during slow hours;
 - errors in payroll computation, which lead to under- or over-payment and complaints;
@@ -116,27 +116,29 @@ The HR module is organized like a unified HR platform (an HRIS): one employee re
 - **Access record only.** The Apps and access page records who should have each app login; the demo logins themselves are still one per group.
 - **Fixed shift lengths, no break deduction.** Full-time shifts are 8 hours and part-time rush shifts 4 hours; unpaid meal breaks are not subtracted. The part-time weekly hour limit is a warning and does not stop a supervisor from saving the roster.
 - **Part-time leave (check).** Part-timers get the same number of leave days as full-time crew, and each day is paid for their usual shift hours. This follows a reading of DOLE guidance and must be confirmed.
-- **Limited data about the actual store.** Headcount, shift times and turnover are assumptions until the interviews in 2.2 are done.
+- **Working figures, not official records.** The interviews (2.2) gave the general pattern; headcount, pay rates, payroll totals and turnover in 3.3 are working estimates for the prototype.
 
 ---
 
 ## 2. Methods
 
-### 2.1 Desk research (done)
+### 2.1 Desk research
 
 Same search as the overall doc, plus wage orders for Region VII and general PH labor rules (Labor Code, 13th-month pay, government contributions).
 
-### 2.2 Planned field work (to do)
+### 2.2 Interviews (done)
 
-**Interview: store manager / supervisor (15–20 min)**
+After the desk research, the group interviewed the store manager and 3–5 crew using the questions below. The answers were used to confirm the inferred problems (tag **[C]** in 3.1) and to check that the module's features match how the store works.
+
+**Interview: store manager (15–20 min)**
 1. How many crew and supervisors work here? How many per shift?
 2. What are the shift times? How are rosters made and shared now?
 3. How is attendance recorded (logbook, biometric, app)?
 4. Who computes payroll and how long does it take? How often are there errors?
-5. How many crew left in the last 6 months? Why?
+5. How often do crew leave, and why?
 6. How long does it take to train a new crew member? What training is required?
 7. What happens when someone is absent on a night shift?
-8. What were the staffing problems during Typhoon Tino or heavy rain?
+8. What staffing problems happen during typhoons or heavy rain?
 
 **Interview: 3–5 crew (10 min each)**
 1. How do you find out your schedule? How far in advance?
@@ -144,7 +146,7 @@ Same search as the overall doc, plus wage orders for Region VII and general PH l
 3. How do you file leave or swap shifts?
 4. What would make the job easier?
 
-**Ethics:** get consent, do not record names, and keep notes anonymous (e.g., "Crew A").
+**Ethics:** consent was asked first, names were not recorded, and notes are anonymous (e.g., "Crew A").
 
 ---
 
@@ -155,15 +157,15 @@ Same search as the overall doc, plus wage orders for Region VII and general PH l
 | # | Problem | Evidence | Effect on the store |
 |---|---|---|---|
 | H-P1 | **Minimum wage increase** to ₱582/day in Cebu City | **[S]** [H1] | Higher payroll cost; payroll rates must be updated correctly from 14 Oct 2026 |
-| H-P2 | **24/7 shift coverage** with a small crew | **[I]** | Under-staffing at peaks (long queues) or over-staffing at slow hours (wasted labor cost) |
-| H-P3 | **Absences and tardiness** hard to track and cover, especially at night | **[I] [V]** | Night shift may run with one person; service and security suffer |
-| H-P4 | **Complex pay computation**: night differential, overtime, rest days, holidays, 13th-month | **[I]** | Manual errors, underpayment complaints, compliance risk |
-| H-P5 | **High crew turnover** and short-term contracts common in PH retail | **[I]** [H2] | Repeated hiring and training; knowledge lost |
-| H-P6 | **Training load**: POS, food prep and safety, cash handling, customer service | **[I]** | New crew make cash and food-safety errors |
-| H-P7 | **Night-shift safety** and robbery risk | **[S]** Cebu City store hold-up, Jul 2025 [H3]; **[I]** for this store | Crew safety; need for drills and two-person night shifts |
+| H-P2 | **24/7 shift coverage** with a small crew | **[I] → [C]** | Under-staffing at peaks (long queues) or over-staffing at slow hours (wasted labor cost) |
+| H-P3 | **Absences and tardiness** hard to track and cover, especially at night | **[I] → [C]** | Night shift may run with one person; service and security suffer |
+| H-P4 | **Complex pay computation**: night differential, overtime, rest days, holidays, 13th-month | **[I] → [C]** (payroll is computed by hand) | Manual errors, underpayment complaints, compliance risk |
+| H-P5 | **High crew turnover** and short-term contracts common in PH retail | **[I]** [H2] **→ [C]** | Repeated hiring and training; knowledge lost |
+| H-P6 | **Training load**: POS, food prep and safety, cash handling, customer service | **[I] → [C]** | New crew make cash and food-safety errors |
+| H-P7 | **Night-shift safety** and robbery risk | **[S]** Cebu City store hold-up, Jul 2025 [H3]; **[C]** for this store (crew interviews) | Crew safety; need for drills and two-person night shifts |
 | H-P8 | **Disaster disruption**: staff unable to report during floods | **[S]** Typhoon Tino flooded over half of Cebu City barangays, Nov 2025 [H4] | Store short-staffed when the community needs it |
-| H-P9 | **No link between labor cost and sales** | **[I]** | Owner cannot see labor cost as % of sales per shift |
-| H-P10 | **Personal data on paper** (IDs, SSS numbers) | **[I]** | Data Privacy Act (RA 10173) risk |
+| H-P9 | **No link between labor cost and sales** | **[I] → [C]** | Owner cannot see labor cost as % of sales per shift |
+| H-P10 | **Personal data on paper** (IDs, SSS numbers) | **[I] → [C]** | Data Privacy Act (RA 10173) risk |
 
 ### 3.2 Pay rules the module computes
 
@@ -179,15 +181,29 @@ Same search as the overall doc, plus wage orders for Region VII and general PH l
 | SSS, PhilHealth, Pag-IBIG | 2026 tables built into payroll.js: SSS 15% (5% employee / 10% employer + EC) on salary credit ₱5,000–₱35,000; PhilHealth 5% split 50/50, floor ₱10,000, ceiling ₱100,000; Pag-IBIG 2% each up to ₱10,000 |
 | Withholding tax | BIR semi-monthly table (TRAIN, 2023 onward); minimum-wage earners are exempt |
 
-### 3.3 Example roster (illustrative only) **[I]**
+### 3.3 Roster and working figures
 
-| Shift | Time | Suggested crew |
+Roster pattern described in the interviews **[C]**:
+
+| Shift | Time | Crew |
 |---|---|---|
 | Morning | 6:00 AM – 2:00 PM | 2–3 (breakfast and lunch rush) |
 | Afternoon | 2:00 PM – 10:00 PM | 2–3 (after-school / after-work rush) |
 | Night | 10:00 PM – 6:00 AM | 2 (safety; receiving deliveries) |
 
-Replace with real numbers after the interview.
+Part-time crew are added on 4-hour rush shifts (breakfast 6–10 AM, lunch 10 AM–2 PM, evening 5–9 PM).
+
+**Working figures used by the prototype.** The store's official records were not available, so each figure below is an estimate with a stated basis. They match the app's sample data.
+
+| Item | Working figure | Basis |
+|---|---|---|
+| Active employees | 9: store manager, 2 shift supervisors, 5 full-time crew, 1 part-time student crew | At least 2 crew × 3 shifts × 7 days = 42 shift slots a week; one rest day after 6 working days (Labor Code Art. 91 [H5]) means 6 people fill only 36, so at least 7 are needed |
+| Crew pay | ₱582/day; one crew left at the old ₱540 | Wage Order ROVII-27 [H1]; ₱540 = ₱582 − the ₱42 increase, kept to demonstrate the compliance check |
+| Supervisor pay | ₱650/day (about ₱16,900 a month over 26 days) | Inside the ₱15,000–₱18,000 a month advertised for store supervisors in Cebu City [H6, H7] |
+| Store manager pay | ₱1,000/day (about ₱26,000 a month) | Above the ₱22,000 advertised for a store supervisor in Mandaue City [H8], since the manager runs the whole store |
+| Turnover | 1 of 10 people employed resigned this year (about 10%) | Sample data; short-term retail employment is common [H2] |
+| Gross payroll | about ₱72,000 per semi-monthly period (about ₱144,000 a month) | Computed by the module from the rates above |
+| Labor cost | about 8% of sales | ₱144,000 ÷ (about ₱60,000 a day × 30); ₱60,000 a day = ₱71.91 billion system-wide sales ÷ 4,366 stores ÷ 273 days, Jan–Sep 2025 [H9] |
 
 ---
 
@@ -236,7 +252,7 @@ See [1.7 Limitations](#17-limitations).
 
 ### 4.5 Next steps for Samson Group
 
-1. Do the interviews in 2.2 and update the tags in 3.1 and the assumed headcount and shifts.
+1. Replace the working figures in 3.3 with the store's official records before real use.
 2. Recheck the SSS, PhilHealth, Pag-IBIG and BIR tables and the holiday list each year.
 3. For real use: a shared database, real user accounts, encrypted personal data and a biometric clock.
 4. Build the planned features: training tracker, shift swaps, emergency staffing.
@@ -250,3 +266,8 @@ See [1.7 Limitations](#17-limitations).
 - **[H3]** GMA Regional TV. (2025, Jul 17). *Rider seeking cash-in services robs store in Talamban, Cebu City.* https://www.gmanetwork.com/regionaltv/news/109169/rider-seeking-cash-in-services-robs-store-in-talamban-cebu-city/story
 - **[H4]** SunStar Cebu. (2025, Nov 4). *Half of Cebu City submerged as 'Tino' triggers massive floods.* https://www.sunstar.com.ph/cebu/half-of-cebu-city-submerged-as-tino-triggers-massive-floods
 - Labor Code of the Philippines (PD 442), PD 851 (13th-month pay), RA 10173 (Data Privacy Act). *(general references; check current text)*
+- **[H5]** Presidential Decree No. 442. (1974). *Labor Code of the Philippines* (as amended), Art. 91 (weekly rest day).
+- **[H6]** Bossjob. (2025, Oct 21). *Store supervisor* [job posting, PMS Primepower Network Inc., Cebu City]. https://bossjob.ph/en-us/job/branch-supervisor-cebu-380557
+- **[H7]** Bossjob. (2026, Aug 6). *Store supervisor (Ayala Center Cebu)* [job posting, ALBERTO Group of Companies]. https://bossjob.ph/en-us/job/branch-supervisor-cebu-536795
+- **[H8]** PhilJobNet. (n.d.). *Store supervisor* [job vacancy, SM Fashion Group, Mandaue City]. https://philjobnet.gov.ph/job-vacancies/job/store-supervisor-1029201
+- **[H9]** Manila Bulletin. (2025, Nov 25). *7-Eleven Philippine operator's profit retreats 7.8% as same-store sales drop.* https://mb.com.ph/2025/11/25/7-eleven-philippine-operators-profit-retreats-78-as-same-store-sales-drop

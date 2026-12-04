@@ -112,10 +112,11 @@
         return { e, late, lateN, ot, rate: sch.length ? Math.round(showed / sch.length * 100) : 100 };
       });
       const totSched = sched.length, totShow = sched.filter((s) => att.some((r) => r.employeeId === s.employeeId && r.date === s.date)).length;
-      // Labor cost per semi-monthly period, last 4 periods
+      // Labor cost per semi-monthly period, last 4 periods fully covered by time records
       const periods = [];
+      const firstRec = ERP.get(HR.K.att, []).reduce((m, r) => (!m || r.date < m ? r.date : m), '');
       let p = HR.currentPeriod();
-      for (let i = 0; i < 4; i++) { periods.unshift(p); p = HR.periodOf(ERP.addDays(p.from, -1)); }
+      for (let i = 0; i < 4 && (i === 0 || (firstRec && p.from >= firstRec)); i++) { periods.unshift(p); p = HR.periodOf(ERP.addDays(p.from, -1)); }
       const cost = periods.map((pp) => [pp.from.slice(5) + ' to ' + pp.to.slice(5), Math.round(HR.employees().reduce((t, e) => t + HR.payLine(e, pp.from, pp.to).gross, 0))]);
       const yr = HR.today.slice(0, 4);
       const leaveUsed = HR.policies().map((pol) => [pol.name, HR.leaveReqs().filter((r) => r.type === pol.code && r.status === 'Approved').reduce((t, r) => t + R.overlapDays(r, yr + '-01-01', yr + '-12-31'), 0)]).filter((x) => x[1]);

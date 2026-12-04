@@ -26,7 +26,7 @@ body[data-module="hr"] main.hr-main { max-width: 1360px; }
 .hr-side em.bad { background: var(--red); }
 .hr-side a.on em { background: #fff; color: var(--green); }
 @media (max-width: 960px) {
-  .hr-shell { grid-template-columns: 1fr; }
+  .hr-shell { grid-template-columns: minmax(0, 1fr); }
   .hr-side { position: static; display: flex; gap: 4px; overflow-x: auto; padding: 6px; border-radius: 14px; }
   .hr-side-group { display: flex; gap: 4px; }
   .hr-side-group + .hr-side-group { margin: 0; padding: 0 0 0 4px; border-top: none; border-left: 1px solid var(--line); }

@@ -80,12 +80,21 @@ ERP.registerSeed('hr', function () {
   const dow = (new Date().getDay() + 6) % 7;           // Monday = 0
   const weekStart = ERP.addDays(today, -dow - 7);      // Monday of last week
 
+  // The roster starts early enough to cover the whole previous semi-monthly pay
+  // period (1st-15th or 16th-end), so its payroll run has a full period of hours.
+  const day = Number(today.slice(8));
+  const prevPeriodStart = day <= 15 ? ERP.addDays(today.slice(0, 8) + '01', -1).slice(0, 8) + '16' : today.slice(0, 8) + '01';
+  const mondayOf = (iso) => { const [y, m, d] = iso.split('-').map(Number); return ERP.addDays(iso, -((new Date(y, m - 1, d).getDay() + 6) % 7)); };
+  const rosterStart = prevPeriodStart < weekStart ? mondayOf(prevPeriodStart) : weekStart;
+  const hired = {};
+  employees.forEach((e) => { hired[e.id] = e.dateHired || ''; });
+
   const schedule = [];
-  for (let d = 0; d < 21; d++) { // last week, this week and next week
-    const date = ERP.addDays(weekStart, d);
+  // From rosterStart through next week. rosterStart is a Monday, so d % 7 is the weekday.
+  for (let d = 0, date = rosterStart; date < ERP.addDays(weekStart, 21); d++, date = ERP.addDays(rosterStart, d)) {
     Object.keys(pattern).forEach((empId) => {
       const shift = pattern[empId][d % 7];
-      if (shift !== 'OFF' && !onLeave(empId, date)) schedule.push({ id: 'S-' + date + '-' + empId, date, employeeId: empId, shift });
+      if (shift !== 'OFF' && date >= hired[empId] && !onLeave(empId, date)) schedule.push({ id: 'S-' + date + '-' + empId, date, employeeId: empId, shift });
     });
   }
 

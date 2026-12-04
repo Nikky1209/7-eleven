@@ -49,6 +49,8 @@ There are two kinds of access.
 
 **Store crew (My HR).** Crew log in with their **employee ID and 4-digit PIN** (demo: `E004` / `1234`; every sample employee starts with PIN `1234`). They land on **My HR** (`modules/hr/crew.html`), a phone-style app where they clock in and out, see their shifts and time records, ask for time off, read payslips from saved payroll runs, update their contact details and change their PIN. HR sets or resets a PIN in the employee's profile (blank makes a new random one).
 
+**Job applicants (Apply page).** Anyone can open `modules/hr/apply.html` (linked from the login page as "Looking for a job?") to see open jobs and apply, no account needed. Applications land in HR → **Hiring** as *New* and show in the notification bell until HR acts. HR sets an interview, makes an offer, and clicks **Hire** to open the hire form already filled in from the application, which starts onboarding.
+
 **Store time clock.** HR or the admin opens **Store time clock** from the HR side menu (`modules/hr/kiosk.html`) on the store tablet. Crew tap their name and enter their PIN. Punches from the clock and from My HR are saved in the same attendance records HR and payroll use, marked "Clock" or "My HR".
 
 The accounts live in one file, [`data/accounts.js`](data/accounts.js). This is a demo login that runs only in the browser. Anyone can read the passwords in that file, so it is **not real security**. Never put real passwords or personal data in it.

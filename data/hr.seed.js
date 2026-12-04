@@ -235,6 +235,26 @@ ERP.registerSeed('hr', function () {
       { id: 'ACT-1', at: rel(-1) + 'T09:12:00', employeeId: 'E002', text: 'requested 2 days service incentive leave', by: 'Jose Reyes' },
       { id: 'ACT-2', at: rel(0) + 'T07:40:00', employeeId: 'E008', text: 'offboarding started (end of contract)', by: 'HR Officer' },
       { id: 'ACT-3', at: rel(0) + 'T08:05:00', employeeId: 'E009', text: 'hired as Store Crew, onboarding started', by: 'HR Officer' }
+    ],
+
+    // Hiring: job openings shown on the public Apply page, and the people who applied
+    jobOpenings: [
+      { id: 'JOB-001', title: 'Store Crew', shift: 'Any shift (rotating)', type: 'Probationary', dailyRate: 582, slots: 2, open: true, postedAt: rel(-14),
+        description: 'Serve customers at the counter and POS, prepare hot food, stock shelves and keep the store clean. Training is provided.' },
+      { id: 'JOB-002', title: 'Store Crew, night shift', shift: 'Night (10 PM to 6 AM)', type: 'Probationary', dailyRate: 582, slots: 1, open: true, postedAt: rel(-7),
+        description: 'Night crew also receive deliveries and do the overnight stock count. Night differential is paid on top of the daily rate.' },
+      { id: 'JOB-003', title: 'Shift Supervisor', shift: 'Any shift (rotating)', type: 'Regular', dailyRate: 650, slots: 1, open: false, postedAt: rel(-60),
+        description: 'Leads a shift: cash counts, crew breaks, deliveries and customer concerns. At least 1 year of retail experience.' }
+    ],
+    applicants: [
+      { id: 'APP-001', jobId: 'JOB-001', firstName: 'Kristine', lastName: 'Lim', email: 'kristine.lim@mail.example', phone: '0917 200 0001', birthDate: '2003-03-08', address: 'Guadalupe, Cebu City',
+        preferredShift: 'Morning', experience: 'Cashier at a bakery for 1 year', healthCert: 'Yes', appliedAt: rel(-6) + 'T19:20:00', status: 'Interview', interviewAt: rel(1) + 'T10:00', notes: 'Good with customers. Ask about weekend availability.', employeeId: '' },
+      { id: 'APP-002', jobId: 'JOB-002', firstName: 'Joshua', lastName: 'Tan', email: 'joshua.tan@mail.example', phone: '0917 200 0002', birthDate: '2000-10-21', address: 'Sambag II, Cebu City',
+        preferredShift: 'Night', experience: 'Warehouse helper, 2 years', healthCert: 'No', appliedAt: rel(-2) + 'T22:45:00', status: 'New', interviewAt: '', notes: '', employeeId: '' },
+      { id: 'APP-003', jobId: 'JOB-001', firstName: 'Rhea', lastName: 'Bautista', email: 'rhea.b@mail.example', phone: '0917 200 0003', birthDate: '2004-06-30', address: 'Labangon, Cebu City',
+        preferredShift: 'Afternoon', experience: 'Fresh graduate (senior high, ABM strand)', healthCert: 'No', appliedAt: rel(0) + 'T07:15:00', status: 'New', interviewAt: '', notes: '', employeeId: '' },
+      { id: 'APP-004', jobId: 'JOB-001', firstName: 'Dennis', lastName: 'Uy', email: 'dennis.uy@mail.example', phone: '0917 200 0004', birthDate: '1998-01-12', address: 'Mandaue City',
+        preferredShift: 'Morning', experience: 'Fast food crew, 6 months', healthCert: 'Yes', appliedAt: rel(-12) + 'T13:05:00', status: 'Not selected', interviewAt: rel(-9) + 'T14:00', notes: 'Can only work mornings on weekdays.', employeeId: '' }
     ]
   };
 });

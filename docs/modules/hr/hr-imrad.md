@@ -63,6 +63,7 @@ The HR module puts employee records, the roster, attendance and payroll in one p
 | Store Manager | Manages employees, approves rosters, leave and payroll |
 | Shift Supervisor | Builds the roster, records and corrects attendance |
 | Crew | Views own schedule, attendance and payslip |
+| Job applicant | Applies for an open job on the public Apply page |
 
 ### 1.6 Scope (system functionalities)
 
@@ -87,7 +88,8 @@ The HR module is organized like a unified HR platform (an HRIS): one employee re
 | 15 | **Crew self-service (My HR)**: crew log in with employee ID and 4-digit PIN to clock in and out (late minutes shown at once), see this week's and next week's shifts and their time records, ask for and cancel time off, read payslips from saved payroll runs, update contact details and change their PIN; requests land in HR's Time off list and the notification bell | Built (client-side demo) |
 | 16 | **Store time clock**: a shared tablet screen where crew tap their name and enter their PIN; scheduled crew are highlighted, three wrong PINs lock the person for a minute, and punches are tagged "Clock" or "My HR" in attendance | Built (client-side demo) |
 | 17 | **Alerts everywhere**: a notification bell, red counts in the menu and a status card on every module page show HR items that need action (leave to approve, short shifts, compliance, payroll not run, open time records) | Built |
-| 18 | **Training certificates with expiry, shift swap requests, emergency staffing list** | Planned |
+| 18 | **Hiring**: a public Apply page (linked from the login page, no account needed) lists open jobs and takes applications with a Data Privacy Act consent and an 18-and-over check; HR → Hiring shows each applicant by stage (New, Interview, Offer, Hired, Not selected) with notes and history; new applications and today's interviews show in the bell and on HR Home; "Hire" opens the hire form filled in from the application and starts onboarding; HR adds, edits, opens and closes job openings | Built (client-side demo) |
+| 19 | **Training certificates with expiry, shift swap requests, emergency staffing list** | Planned |
 
 ### 1.7 Limitations
 
@@ -186,6 +188,7 @@ Replace with real numbers after the interview.
 | **Time and attendance, store time clock, My HR** | PIN clock in / out; late, overtime, night hours and absences computed at once and shown in the bell | H-P3 | Built |
 | **Time off** | Requests, balances, approvals; warns before approval if a shift would go short | H-P3, H-P7 | Built |
 | **Payroll** | Basic, night diff, OT, holiday pay, 2026 contributions, BIR tax, payslips; pre-payroll checks | H-P1, H-P4 | Built |
+| **Hiring** | Public Apply page, applicant stages, alerts for new applications, hire straight into onboarding | H-P5 | Built |
 | **Onboarding and offboarding** | Hire and exit checklists, final pay estimate, access turned on / off | H-P5, H-P6 | Built |
 | **Reports** | Headcount, attendance rate, lateness, overtime, gross pay per period, tenure, turnover | H-P5, H-P9 | Built |
 | **Roles and access** | Admin / HR / crew logins; crew see only their own data in My HR | H-P10 | Built (client-side demo) |
@@ -209,7 +212,7 @@ Replace with real numbers after the interview.
 
 ### 4.3 Data stored by the module
 
-Browser storage keys (all start with `hr.`): `employees`, `schedule`, `attendance`, `shiftTypes`, `leaveRequests`, `leavePolicies`, `payrollRuns`, `holidays`, `settings`, `workflows`, `workflowTemplates`, `apps`, `activity`. Other modules only read them.
+Browser storage keys (all start with `hr.`): `employees`, `schedule`, `attendance`, `shiftTypes`, `leaveRequests`, `leavePolicies`, `payrollRuns`, `holidays`, `settings`, `workflows`, `workflowTemplates`, `apps`, `activity`, `jobOpenings`, `applicants`. Other modules only read them.
 
 ### 4.4 Limitations
 

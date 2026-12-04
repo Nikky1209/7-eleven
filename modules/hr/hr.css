@@ -275,3 +275,6 @@ tr.hr-short-row td { padding-top: 0; border-top: 0; }
 tr.hr-short-row .hr-short-note { margin-top: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
 tr.hr-short-row .hr-short-note strong { display: inline; }
 tr.hr-short-row .hr-short-note span { display: inline; }
+
+/* Hiring */
+.notice.bad { background: var(--bad-bg); border-left-color: var(--red); }

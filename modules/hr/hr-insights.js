@@ -29,6 +29,12 @@
       const staff = ERP.staffingData();
       ERP.shortShifts(staff, HR.today, ERP.addDays(HR.today, 13)).forEach((x) => todos.push({ date: x.date, html: '<span class="hr-todo-ico bad">' + HR.icon('clock') + '</span><span><strong>Short shift</strong> · ' + esc(ERP.shortText(x, staff.shiftTypes, x.date > HR.today)) +
         '<small>Add crew to the roster or move someone over</small></span><span class="hr-todo-act"><a class="btn btn-ghost btn-sm" href="#/schedule/' + esc(x.date) + '">Fix</a></span>' }));
+      HR.applicants().filter((a) => a.status === 'New' || (a.status === 'Interview' && (a.interviewAt || '').slice(0, 10) <= ERP.addDays(HR.today, 1) && (a.interviewAt || '').slice(0, 10) >= HR.today)).forEach((a) => {
+        const job = HR.jobs().find((j) => j.id === a.jobId) || {};
+        const isNew = a.status === 'New';
+        todos.push({ date: isNew ? a.appliedAt.slice(0, 10) : a.interviewAt.slice(0, 10), html: '<span class="hr-todo-ico">' + HR.icon('briefcase') + '</span><span><strong>' + (isNew ? 'New application' : 'Interview ' + esc(HR.fmtDate(a.interviewAt.slice(0, 10))) + ', ' + esc(ERP.t12(a.interviewAt.slice(11, 16)))) + '</strong> · ' + esc(a.firstName + ' ' + a.lastName) +
+          '<small>' + esc(job.title || '') + (a.preferredShift ? ', wants ' + esc(a.preferredShift.toLowerCase()) + ' shift' : '') + '</small></span><span class="hr-todo-act"><a class="btn ' + (isNew ? '' : 'btn-ghost ') + 'btn-sm" href="#/hiring/' + esc(a.id) + '">' + (isNew ? 'Review' : 'Open') + '</a></span>' });
+      });
       const openRecs = att.filter((r) => !r.timeOut && r.date < ERP.addDays(HR.today, -1));
       if (openRecs.length) todos.push({ date: HR.today, html: '<span class="hr-todo-ico">' + HR.icon('clock') + '</span><span><strong>' + openRecs.length + ' time record(s) missing a time out</strong><small>They are not paid until fixed</small></span><span class="hr-todo-act"><a class="btn btn-ghost btn-sm" href="#/attendance">Open</a></span>' });
       const prev = HR.previousPeriod();

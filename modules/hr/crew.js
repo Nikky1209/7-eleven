@@ -178,7 +178,7 @@
     const row = (k, v) => '<tr><td>' + k + '</td><td class="num">' + v + '</td></tr>';
     $('#crew-dialog-body').innerHTML = '<h2>Payslip</h2><div class="payslip"><p class="small muted">' + esc(store.name || '') + '<br>Period ' + esc(run.periodStart) + ' to ' + esc(run.periodEnd) + '</p>' +
       '<p><strong>' + esc(l.name) + '</strong> · ' + esc(l.position) + ' · ' + esc(l.employeeId) + '</p>' +
-      '<h3>Earnings</h3><table>' + row('Basic pay (' + l.days + ' days)', peso(l.basic)) + (l.leavePay ? row('Paid leave (' + l.leaveDays + ' days)', peso(l.leavePay)) : '') +
+      '<h3>Earnings</h3><table>' + row('Basic pay (' + l.days + ' days)', peso(l.basic)) + (l.leavePay ? row('Paid leave (' + l.leaveDays + ' days' + (l.leaveHours && l.leaveHours < 8 ? ' × ' + l.leaveHours + ' hrs' : '') + ')', peso(l.leavePay)) : '') +
       row('Holiday premium', peso(l.holidayPay)) + row('Overtime (' + l.otHours + ' hrs)', peso(l.otPay)) + row('Night differential (' + l.nightHours + ' hrs)', peso(l.nightPay)) +
       '<tr class="total"><td>Gross pay</td><td class="num">' + peso(l.gross) + '</td></tr></table>' +
       '<h3>Deductions</h3><table>' + row('SSS', peso(l.sss)) + row('PhilHealth', peso(l.philhealth)) + row('Pag-IBIG', peso(l.pagibig)) +

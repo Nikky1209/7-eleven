@@ -106,9 +106,21 @@
   }
 
   /**
+   * Hours one paid leave day is worth. Full-time: a full day (regular hours).
+   * Part-time: their usual hours a shift, so a 4-hour part-timer gets half a day's pay per leave day.
+   * (DOLE: part-time workers get the full 5 days of service incentive leave, paid at their part-time daily pay. Check.)
+   */
+  function leaveHours(employee, settings) {
+    const full = (settings && settings.regularHours) || 8;
+    const h = Number(employee && employee.hoursPerDay);
+    return employee && employee.workSchedule === 'Part-time' && h > 0 ? Math.min(h, full) : full;
+  }
+
+  /**
    * Compute one employee's pay for a list of their attendance records.
    * Returns every line so the payslip can show how the total was reached.
-   * paidLeaveDays (optional): approved employer-paid leave days, paid at the daily rate.
+   * paidLeaveDays (optional): approved employer-paid leave days, paid at the daily rate
+   * (a part-timer's leave day is paid for their usual shift hours, see leaveHours).
    */
   function computePay(employee, records, shiftTypes, settings, holidays, paidLeaveDays) {
     const hourly = employee.dailyRate / (settings.regularHours || 8);
@@ -134,7 +146,7 @@
     });
 
     const leaveDays = paidLeaveDays || 0;
-    const leavePay = employee.dailyRate * leaveDays;
+    const leavePay = hourly * leaveHours(employee, settings) * leaveDays;
     const base = t.basic + leavePay; // basic salary for PhilHealth and Pag-IBIG
     const gross = t.basic + leavePay + t.holidayPay + t.otPay + t.nightPay;
     // Payroll is semi-monthly but the tables are monthly: treat this period as half
@@ -165,6 +177,7 @@
       holidayDays: t.holidayDays,
       basic: r2(t.basic),
       leaveDays,
+      leaveHours: leaveHours(employee, settings),
       leavePay: r2(leavePay),
       holidayPay: r2(t.holidayPay),
       otPay: r2(t.otPay),
@@ -187,7 +200,7 @@
     };
   }
 
-  const api = { GOV, toMin, computeAttendance, computePay, sssMsc, contributions, withholdingSemiMonthly };
+  const api = { GOV, toMin, computeAttendance, computePay, leaveHours, sssMsc, contributions, withholdingSemiMonthly };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HRPayroll = api;
 })(this);

@@ -51,11 +51,14 @@
       '<label>Employment type<select name="type">' + HR.options(['Probationary', 'Contractual', 'Regular'], j.type) + '</select></label>' +
       '<label>Daily rate (₱)<input type="number" name="dailyRate" min="0" step="0.01" required value="' + esc(j.dailyRate) + '"></label>' +
       '<label>People needed<input type="number" name="slots" min="1" required value="' + esc(j.slots) + '"></label>' +
+      '<label class="check"><input type="checkbox" name="partTime"' + (j.partTime ? ' checked' : '') + '> Part-time (4-hour rush shifts)</label>' +
+      '<label>Most hours a week (part-time)<input type="number" name="weeklyHours" min="1" max="47" value="' + esc(j.weeklyHours || 24) + '"></label>' +
       '<label class="check"><input type="checkbox" name="open"' + (j.open ? ' checked' : '') + '> Show on the Apply page</label>' +
       '<label class="span-all">What the job involves<textarea name="description" rows="3">' + esc(j.description || '') + '</textarea></label></div>', {
       submit: 'Save',
       onSubmit(d) {
-        const rec = { title: d.title.trim(), shift: d.shift.trim(), type: d.type, dailyRate: Number(d.dailyRate), slots: Number(d.slots), open: !!d.open, description: d.description.trim() };
+        const rec = { title: d.title.trim(), shift: d.shift.trim(), type: d.type, dailyRate: Number(d.dailyRate), slots: Number(d.slots), open: !!d.open, description: d.description.trim(),
+          partTime: !!d.partTime, weeklyHours: d.partTime ? Number(d.weeklyHours) || 24 : 0 };
         if (!HR.belowMinOk(rec.dailyRate)) return false;
         if (j.id) ERP.update(HR.K.jobs, j.id, rec); else {
           const n = HR.jobs().reduce((mx, x) => Math.max(mx, Number(String(x.id).replace(/\D/g, '')) || 0), 0) + 1;
@@ -139,7 +142,7 @@
       '<div class="card"><h3>Application</h3><dl class="hr-dl">' +
       row('Mobile', esc(a.phone)) + row('Email', esc(a.email)) + row('Birthday', a.birthDate ? esc(HR.fmtDate(a.birthDate, true)) + (ag !== null ? ' (' + ag + ' years old)' : '') : '') +
       row('Address', esc(a.address)) + row('Shift wanted', esc(a.preferredShift)) + row('Work experience', esc(a.experience)) +
-      row('Health certificate', esc(a.healthCert)) + row('Pay offered', peso(j.dailyRate) + ' a day, ' + esc((j.type || '').toLowerCase())) + '</dl></div>' +
+      row('Health certificate', esc(a.healthCert)) + row('Pay offered', peso(j.dailyRate) + ' a day, ' + esc((j.type || '').toLowerCase()) + (j.partTime ? ', part-time up to ' + esc(j.weeklyHours || 24) + ' hours a week' : '')) + '</dl></div>' +
       '<div class="card"><h3>Notes</h3><form id="apl-notes"><textarea name="notes" rows="5" style="width:100%" placeholder="Interview notes, references, availability">' + esc(a.notes || '') + '</textarea>' +
       '<div class="row" style="margin-top:8px"><button class="btn btn-sm" type="submit">Save notes</button><span class="small muted" id="apl-saved"></span></div></form>' +
       '<h3 style="margin-top:16px">History</h3><ul class="small">' + ['<li>' + esc(when(a.appliedAt)) + ': applied on the Apply page</li>'].concat((a.history || []).map((h) => '<li>' + esc(when(h.at)) + ': ' + esc(h.text) + ' (' + esc(h.by) + ')</li>')).join('') + '</ul></div></div>';

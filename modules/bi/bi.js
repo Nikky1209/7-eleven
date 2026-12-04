@@ -144,9 +144,10 @@
     const hours = s.byHour.map((v) => v / n);
     // Crew on duty each hour from the roster. Night shift (10 PM–6 AM) spills into the next date.
     const sched = ERP.get('hr.schedule', []);
-    const shiftHours = { M: [6, 7, 8, 9, 10, 11, 12, 13], A: [14, 15, 16, 17, 18, 19, 20, 21], N: [22, 23, 0, 1, 2, 3, 4, 5] };
+    // Hours each shift covers come from HR's shift types, so 4-hour part-time shifts count only in their hours
+    const types = ERP.get('hr.shiftTypes', []);
     const staff = Array(24).fill(0);
-    sched.filter((x) => x.date >= from && x.date <= to).forEach((x) => shiftHours[x.shift].forEach((h) => { staff[h] += 1; }));
+    sched.filter((x) => x.date >= from && x.date <= to).forEach((x) => ERP.shiftHourList(x.shift, types).forEach((h) => { staff[h] += 1; }));
     const crew = staff.map((v) => v / n);
     const hl = (h) => ERP.t12(h);
     bars('ch-hour', hours.map((v, h) => ({ label: hl(h), value: v, tip: hl(h) + '<br>Avg sales ' + peso(v) })), { format: short, height: 180, label: 'Average sales per hour' });

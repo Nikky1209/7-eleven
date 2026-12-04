@@ -14,6 +14,7 @@ ERP.registerSeed('hr', function () {
     department: 'Store Operations', managerId: 'E001', email: '', address: 'Cebu City', birthDate: '', civilStatus: 'Single',
     emergencyName: '', emergencyRelation: '', emergencyPhone: '',
     sssNo: '', philhealthNo: '', pagibigNo: '', tin: '', healthCardExpiry: '', contractSigned: true, contractEnd: '', pin: '1234',
+    workSchedule: 'Full-time', weeklyHours: 48, hoursPerDay: 8,
     apps: { pos: true, food: false, receiving: false, cashCount: false, erp: false }
   }, o);
   const employees = [
@@ -58,7 +59,13 @@ ERP.registerSeed('hr', function () {
     base({ id: 'E010', firstName: 'Ben', lastName: 'Carillo', position: 'Store Crew', employmentType: 'Contractual', dailyRate: 582, dateHired: '2025-08-04', phone: '0917 000 0010', status: 'Inactive', managerId: 'E003',
       email: 'ben.c@westjones.example', birthDate: '1998-08-17', address: 'Pardo, Cebu City', emergencyName: 'Lita Carillo', emergencyRelation: 'Mother', emergencyPhone: '0917 100 0010',
       sssNo: '06-1000010-0', philhealthNo: '12-000000010-0', pagibigNo: '1210-0000-0010', tin: '100-000-010-000', healthCardExpiry: '2026-08-31', lastDay: '2026-10-31', pin: '',
-      apps: { pos: false, food: false, receiving: false, cashCount: false, erp: false } })
+      apps: { pos: false, food: false, receiving: false, cashCount: false, erp: false } }),
+    // A part-time crew member: a college student who covers the evening and weekend breakfast rush, 4 hours a shift, up to 24 hours a week
+    base({ id: 'E011', firstName: 'Jessa', lastName: 'Cabahug', position: 'Store Crew', employmentType: 'Probationary', workSchedule: 'Part-time', weeklyHours: 24, hoursPerDay: 4,
+      dailyRate: 582, dateHired: rel(-75), phone: '0917 000 0011', status: 'Active', managerId: 'E002',
+      email: 'jessa.c@westjones.example', birthDate: '2005-03-18', address: 'Sambag II, Cebu City', emergencyName: 'Merly Cabahug', emergencyRelation: 'Mother', emergencyPhone: '0917 100 0011',
+      sssNo: '06-1000011-1', philhealthNo: '12-000000011-1', pagibigNo: '1210-0000-0011', tin: '100-000-011-000', healthCardExpiry: '2027-08-31',
+      apps: { pos: true, food: false, receiving: false, cashCount: false, erp: false } })
   ];
 
   const leaveRequests = [
@@ -86,7 +93,9 @@ ERP.registerSeed('hr', function () {
     E006: ['N', 'N', 'N', 'N', 'OFF', 'N', 'N'],
     E007: ['OFF', 'M', 'A', 'A', 'N', 'M', 'A'],
     E008: ['A', 'N', 'N', 'M', 'A', 'OFF', 'N'],
-    E010: ['N', 'OFF', 'N', 'N', 'N', 'N', 'A'] // former crew, only used for older payroll history
+    E010: ['N', 'OFF', 'N', 'N', 'N', 'N', 'A'], // former crew, only used for older payroll history
+    // Part-timer: E = evening rush 5-9 PM on school days, B = breakfast rush 6-10 AM on weekends (20 hours a week)
+    E011: ['E', 'OFF', 'E', 'OFF', 'E', 'B', 'B']
   };
 
   const dow = (new Date().getDay() + 6) % 7;           // Monday = 0
@@ -110,10 +119,13 @@ ERP.registerSeed('hr', function () {
       if (shift !== 'OFF' && works(empId, date) && !onLeave(empId, date)) schedule.push({ id: 'S-' + date + '-' + empId, date, employeeId: empId, shift });
     });
   }
+  // Next week Jessa was also put on Tuesday and Thursday evenings: 28 hours, over her 24-hour limit,
+  // so the schedule page and the bell show the part-time hours warning.
+  [8, 10].forEach((n) => { const date = ERP.addDays(weekStart, 14 + n - 7); schedule.push({ id: 'S-' + date + '-E011', date, employeeId: 'E011', shift: 'E' }); });
 
   // Sample time records for scheduled shifts, with some late arrivals, overtime and absences.
-  const starts = { M: '06:00', A: '14:00', N: '22:00' };
-  const ends = { M: '14:00', A: '22:00', N: '06:00' };
+  const starts = { M: '06:00', A: '14:00', N: '22:00', B: '06:00', L: '10:00', E: '17:00' };
+  const ends = { M: '14:00', A: '22:00', N: '06:00', B: '10:00', L: '14:00', E: '21:00' };
   const lateMins = [0, 0, 0, 5, 0, 12, 0, 0, 25, 0, 0, 3];
   const p2 = (n) => String(n).padStart(2, '0');
   const at = (hm, plus) => { const [h, m] = hm.split(':').map(Number); const t = new Date(2000, 0, 1, h, m + plus); return p2(t.getHours()) + ':' + p2(t.getMinutes()); };
@@ -161,8 +173,11 @@ ERP.registerSeed('hr', function () {
     if (!e.dateHired || from > to || e.status === 'Pre-hire') return;
     const days = Math.round((new Date(to) - new Date(from)) / 864e5) + 1;
     const until = e.lastDay && e.lastDay < to ? e.lastDay : to;
-    // About 6 working days a week. Crew at today's ₱582 earned the old ₱540 minimum before Wage Order ROVII-27 (14 Oct 2026).
-    const workdays = (a, b) => (a > b ? 0 : Math.round(((new Date(b) - new Date(a)) / 864e5 + 1) * 6 / 7));
+    // About 6 working days a week (a part-timer: their weekly hours from the pattern, in 8-hour day equivalents).
+    // Crew at today's ₱582 earned the old ₱540 minimum before Wage Order ROVII-27 (14 Oct 2026).
+    const len = (c) => (((Number(ends[c].slice(0, 2)) - Number(starts[c].slice(0, 2))) + 24) % 24);
+    const perWeek = e.workSchedule === 'Part-time' && pattern[e.id] ? pattern[e.id].filter((c) => c !== 'OFF').reduce((t, c) => t + len(c), 0) / 8 : 6;
+    const workdays = (a, b) => (a > b ? 0 : Math.round(((new Date(b) - new Date(a)) / 864e5 + 1) * perWeek / 7));
     const cut = yr + '-10-14';
     const oldRate = e.dailyRate === 582 ? 540 : e.dailyRate;
     const before = workdays(from, until < cut ? until : ERP.addDays(cut, -1)), after = workdays(from > cut ? from : cut, until);
@@ -189,7 +204,11 @@ ERP.registerSeed('hr', function () {
     shiftTypes: [
       { code: 'M', name: 'Morning', start: '06:00', end: '14:00' },
       { code: 'A', name: 'Afternoon', start: '14:00', end: '22:00' },
-      { code: 'N', name: 'Night', start: '22:00', end: '06:00' }
+      { code: 'N', name: 'Night', start: '22:00', end: '06:00' },
+      // 4-hour part-time shifts for the busy hours. They add crew on top of the minimum and do not count toward it.
+      { code: 'B', name: 'Breakfast rush', start: '06:00', end: '10:00', partTime: true },
+      { code: 'L', name: 'Lunch rush', start: '10:00', end: '14:00', partTime: true },
+      { code: 'E', name: 'Evening rush', start: '17:00', end: '21:00', partTime: true }
     ],
     schedule,
     attendance,
@@ -319,7 +338,10 @@ ERP.registerSeed('hr', function () {
       { id: 'JOB-002', title: 'Store Crew, night shift', shift: 'Night (10 PM to 6 AM)', type: 'Probationary', dailyRate: 582, slots: 1, open: true, postedAt: rel(-7),
         description: 'Night crew also receive deliveries and do the overnight stock count. Night differential is paid on top of the daily rate.' },
       { id: 'JOB-003', title: 'Shift Supervisor', shift: 'Any shift (rotating)', type: 'Regular', dailyRate: 650, slots: 1, open: false, postedAt: rel(-60),
-        description: 'Leads a shift: cash counts, crew breaks, deliveries and customer concerns. At least 1 year of retail experience.' }
+        description: 'Leads a shift: cash counts, crew breaks, deliveries and customer concerns. At least 1 year of retail experience.' },
+      { id: 'JOB-004', title: 'Part-time Store Crew (students welcome)', shift: 'Evening rush 5 to 9 PM, or weekend breakfast rush 6 to 10 AM', type: 'Probationary', partTime: true, weeklyHours: 24,
+        dailyRate: 582, slots: 1, open: true, postedAt: rel(-3),
+        description: '4-hour shifts during the busiest hours, up to 24 hours a week, so you can work around your classes. Paid by the hour (₱72.75 an hour at the minimum wage).' }
     ],
     applicants: [
       { id: 'APP-001', jobId: 'JOB-001', firstName: 'Carlo', lastName: 'Mendoza', email: 'carlo.m@westjones.example', phone: '0917 000 0009', birthDate: '2004-05-05', address: 'Sambag I, Cebu City',

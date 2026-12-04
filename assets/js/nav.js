@@ -188,6 +188,11 @@
     const nowT = ERP.nowTime();
     ERP.shortShifts(staff, today, ERP.addDays(today, 13)).filter((x) => !(x.date === today && ((x.shift === 'M' && nowT >= '14:00') || (x.shift === 'A' && nowT >= '22:00'))))
       .forEach((x) => add('hr', 'bad', 'Short shift: ' + ERP.shortText(x, staff.shiftTypes, false), '#/schedule/' + x.date));
+    // Part-timers rostered over their weekly hour limit, this week and next
+    ERP.overHours(staff.schedule, staff.shiftTypes, emps, today, ERP.addDays(today, 7)).forEach((x) => {
+      const e = emps.find((y) => y.id === x.employeeId);
+      add('hr', 'warn', (e ? name(e) : x.employeeId) + ': ' + x.hours + ' hours on the roster the week of ' + ERP.dayLabel(x.week) + ', over the ' + x.limit + '-hour part-time limit', '#/schedule/' + x.week);
+    });
     const plus6 = (d) => { const [y, m, dd] = d.split('-').map(Number); const t = new Date(y, m + 5, dd); return ERP.isoDate(t); };
     emps.filter((e) => e.status !== 'Inactive').forEach((e) => {
       const miss = [['sssNo', 'SSS'], ['philhealthNo', 'PhilHealth'], ['pagibigNo', 'Pag-IBIG'], ['tin', 'TIN']].filter(([k]) => k in e && !e[k]).map((x) => x[1]);

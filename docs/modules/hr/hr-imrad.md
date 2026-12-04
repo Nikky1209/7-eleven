@@ -15,7 +15,7 @@
 
 ## Abstract
 
-A 24-hour convenience store depends on a small crew covering three shifts every day of the year. For the West Jones Residences branch, the HR burden includes building rosters that match customer peaks, tracking attendance and tardiness, computing payroll under the new Central Visayas minimum wage of ₱582/day with night-shift and holiday premiums, managing government contributions, onboarding a high-turnover crew, and keeping staff safe on night shifts. The module is built as a unified HR platform around one employee record: directory and org chart, onboarding and offboarding checklists, a shift roster with minimum-staff warnings, time and attendance with a PIN store time clock, time off with balances and short-shift warnings, semi-monthly payroll with the 2026 SSS / PhilHealth / Pag-IBIG tables and BIR withholding, compliance tracking, reports, and crew self-service (My HR). It shares payroll runs and labor hours with Finance, and the roster and attendance with Sales, Manufacturing and BI.
+A convenience store open twenty-four hours a day depends on a small crew covering three shifts daily. For the 7-Eleven branch at West Jones Residences in Sambag II, Cebu City, managing this crew means building rosters that match customer peaks, tracking attendance, computing payroll under the ₱582 Central Visayas minimum wage with night-shift, overtime, and holiday premiums, deducting government contributions, handling high crew turnover, and keeping staff safe at night. This manuscript presents the Human Resources (HR) module of a six-module prototype Enterprise Resource Planning (ERP) system for the branch. Desk research identified ten HR-related problems, classified as sourced, inferred, or to be verified. In response, the module was built as a unified HR platform in which one employee record serves every function: a directory and organization chart, a public job application page with an applicant tracker, onboarding and offboarding checklists, a shift roster with minimum-staff warnings and four-hour part-time shifts with weekly hour limits, a PIN-based store time clock, time-off requests with short-shift warnings, semi-monthly payroll using the 2026 SSS, PhilHealth, Pag-IBIG, and BIR withholding tables, a compliance tracker, reports, and crew self-service for schedules, payslips, and time off. The module shares payroll and labor hours with Finance and staffing data with Sales, Manufacturing, and Business Intelligence. Its limitations, including simplified pay rules, a client-side login, and browser-based storage, are discussed.
 
 ---
 
@@ -27,13 +27,27 @@ Philippine 7-Eleven stores operate 24/7. In a franchised store, the franchisee h
 
 ### 1.2 Problem statement
 
-Store-level HR work such as rosters, time records and payroll computation is commonly done on paper, in group chats, or in spreadsheets **[I]**. This leads to scheduling gaps, payroll errors, late detection of tardiness and absences, and no clear view of labor cost against sales.
+Store-level HR work such as rosters, time records and payroll computation is commonly done on paper, in group chats, or in spreadsheets **[I]**. This leads to the following problems:
+
+- gaps in shift coverage, especially on the night shift, or too many crew during slow hours;
+- errors in payroll computation, which lead to under- or over-payment and complaints;
+- late detection of tardiness and absences;
+- part-time crew who cover the rush hours being scheduled beyond the hours agreed with them;
+- no clear view of labor cost against sales.
+
+Specifically, this study seeks to answer the following questions:
+
+- What HR problems does the West Jones branch face?
+- How can an HR module be designed to solve these problems inside the class ERP?
+- What data must the HR module share with the other five modules?
 
 ### 1.3 Objectives
 
-1. Identify the HR problems of the West Jones branch.
-2. Design an HR module that solves them inside the class ERP.
-3. Define the data the HR module shares with the other five modules.
+The general objective is to design and develop the HR module of the prototype ERP for 7-Eleven West Jones Residences. Specifically, it aims:
+
+- to identify the HR problems of the West Jones branch;
+- to design an HR module that solves them through connected employee, hiring, scheduling, attendance, time-off and payroll functions for both full-time and part-time crew;
+- to define the data the HR module shares with the other five modules.
 
 ### 1.4 Rationale
 
@@ -72,23 +86,23 @@ The HR module is organized like a unified HR platform (an HRIS): one employee re
 | # | Functionality | Status in prototype |
 |---|---|---|
 | 1 | **HR Home**: to-dos (leave to approve, onboarding/offboarding tasks due, compliance issues, payroll not yet run), who is on shift and out today, next 30 days (birthdays, work anniversaries, first and last days, probation and contract ends, holidays), recent activity, and where HR data goes in the ERP | Built |
-| 2 | **Employee directory and profile (central record)**: list or cards, filters, CSV export; profile with personal, job, emergency contact, pay, time, time off, government IDs and documents, app access and an activity log; edit all fields in one form; warning if the rate is below ₱582 | Built |
+| 2 | **Employee directory and profile (central record)**: list or cards, filters, CSV export; profile with personal, job, emergency contact, pay, time, time off, government IDs and documents, app access and an activity log; edit all fields in one form; full-time or part-time with a weekly hour limit; warning if the rate is below ₱582 | Built |
 | 3 | **Org chart**: built from each person's "Reports to" field | Built |
 | 4 | **Onboarding**: hire form creates a Pre-hire record and a 10-task checklist (contract, SSS/PhilHealth/Pag-IBIG/TIN, health certificate, clearance, agency reporting, payroll, POS login, uniform, training, roster) with owners and due dates; some tasks act on the record (e.g. turn on POS login, activate the employee) | Built |
 | 5 | **Offboarding**: reason and last day; 9-task checklist (clearance, return of items, access revoked, final pay within 30 days, Certificate of Employment, set Inactive); final pay estimate (unpaid days, pro-rated 13th month, unused service incentive leave) | Built |
-| 6 | **Shift schedule**: weekly Morning / Afternoon / Night roster, staff count per shift with a warning when below the minimum, holidays and approved leave shown, copy last week | Built |
+| 6 | **Shift schedule**: weekly Morning / Afternoon / Night roster plus 4-hour part-time rush shifts (breakfast 6–10 AM, lunch 10 AM–2 PM, evening 5–9 PM) that add crew without counting toward the minimum; staff count per shift with a warning when below the minimum; scheduled hours per person each week, with a warning on the roster, HR Home and the bell when a part-timer is over their weekly limit; holidays and approved leave shown; copy last week | Built |
 | 7 | **Time and attendance**: who is on shift now with one-click clock in; time in / out; late, hours, overtime and night hours, including shifts that cross midnight; absences exclude approved leave; CSV export | Built |
 | 8 | **Time off**: request, approve, decline, cancel; balances per leave type (service incentive leave after 1 year, sick, emergency, solo parent, paternity, maternity, unpaid); 14-day team calendar; before approval, a red warning shows if the leave would leave any shift below the minimum crew; approved leave removes the person from the roster and paid leave is added to payroll | Built |
-| 9 | **Payroll**: semi-monthly period, pre-payroll checks (open time records, below minimum wage, pending leave, missing government IDs), basic pay, paid leave, holiday premium, overtime, night differential, SSS / PhilHealth / Pag-IBIG from the 2026 tables (SSS salary credit brackets with 5% / 10% shares and EC, PhilHealth 5% with floor and ceiling, Pag-IBIG 2% up to ₱10,000), BIR withholding tax from the semi-monthly TRAIN table with minimum wage earners exempt, employer cost per run, net pay, printable payslips; saved runs go to Finance and BI | Built |
+| 9 | **Payroll**: semi-monthly period, pre-payroll checks (open time records, below minimum wage, pending leave, missing government IDs), basic pay from hours worked (so a 4-hour part-time shift earns half the daily rate), paid leave (a part-timer's leave day is paid for their usual shift hours), holiday premium, overtime, night differential, SSS / PhilHealth / Pag-IBIG from the 2026 tables (SSS salary credit brackets with 5% / 10% shares and EC, PhilHealth 5% with floor and ceiling, Pag-IBIG 2% up to ₱10,000), BIR withholding tax from the semi-monthly TRAIN table with minimum wage earners exempt, employer cost per run, net pay, printable payslips; saved runs go to Finance and BI | Built |
 | 10 | **Compliance**: per-employee checks (government IDs, health certificate expiry, minimum wage, 6-month probation, contract end, signed contract); monthly remittance report with employee and employer shares, EC and tax withheld; 13th month pay accrued (PD 851); BIR withholding estimate (TRAIN table, minimum wage earners exempt); deadline calendar | Built |
-| 11 | **Reports**: headcount by position and type, attendance rate, late minutes, overtime, gross pay per period, leave used, average tenure, turnover; CSV export | Built |
+| 11 | **Reports**: headcount by position, type and full-time / part-time, attendance rate, late minutes, overtime, gross pay per period, leave used, average tenure, turnover; CSV export | Built |
 | 12 | **Apps and access**: which person can use which store app (POS, food counter, receiving, cash count, ERP admin); turned on by onboarding and off by offboarding; flags inactive staff who still have access | Built |
 | 13 | **Settings**: pay rules and employer shares, minimum staff per shift, holidays, leave types, onboarding and offboarding checklist templates | Built |
 | 14 | **User roles and login**: one demo account per group plus an admin; each group sees only its module | Built (client-side demo) |
 | 15 | **Crew self-service (My HR)**: crew log in with employee ID and 4-digit PIN to clock in and out (late minutes shown at once), see this week's and next week's shifts and their time records, ask for and cancel time off, read payslips from saved payroll runs, update contact details and change their PIN; requests land in HR's Time off list and the notification bell | Built (client-side demo) |
 | 16 | **Store time clock**: a shared tablet screen where crew tap their name and enter their PIN; scheduled crew are highlighted, three wrong PINs lock the person for a minute, and punches are tagged "Clock" or "My HR" in attendance | Built (client-side demo) |
 | 17 | **Alerts everywhere**: a notification bell, red counts in the menu and a status card on every module page show HR items that need action (leave to approve, short shifts, compliance, payroll not run, open time records) | Built |
-| 18 | **Hiring**: a public Apply page (linked from the login page, no account needed) lists open jobs and takes applications with a Data Privacy Act consent and an 18-and-over check; HR → Hiring shows each applicant by stage (New, Interview, Offer, Hired, Not selected) with notes and history; new applications and today's interviews show in the bell and on HR Home; "Hire" opens the hire form filled in from the application and starts onboarding; HR adds, edits, opens and closes job openings | Built (client-side demo) |
+| 18 | **Hiring**: a public Apply page (linked from the login page, no account needed) lists open jobs and takes applications with a Data Privacy Act consent and an 18-and-over check; HR → Hiring shows each applicant by stage (New, Interview, Offer, Hired, Not selected) with notes and history; new applications and today's interviews show in the bell and on HR Home; "Hire" opens the hire form filled in from the application and starts onboarding; HR adds, edits, opens and closes job openings, which can be marked part-time with a weekly hour limit that carries into the hire form | Built (client-side demo) |
 | 19 | **Training certificates with expiry, shift swap requests, emergency staffing list** | Planned |
 
 ### 1.7 Limitations
@@ -100,7 +114,8 @@ The HR module is organized like a unified HR platform (an HRIS): one employee re
 - **Client-side login only.** The login and per-group access run only in the browser. Accounts and passwords sit in a plain file anyone can read, so it is a demo of role-based access, not real security.
 - **PIN time clock, not biometric.** Crew PINs are stored as plain text in the browser and the time clock trusts the device's clock, so a crew member could punch for a co-worker who knows their PIN. Because data stays in one browser, My HR on a crew member's own phone does not reach the store's copy; in the demo, crew and the time clock must use the same browser as HR.
 - **Access record only.** The Apps and access page records who should have each app login; the demo logins themselves are still one per group.
-- **8-hour shifts, no break deduction.** Unpaid meal breaks are not subtracted.
+- **Fixed shift lengths, no break deduction.** Full-time shifts are 8 hours and part-time rush shifts 4 hours; unpaid meal breaks are not subtracted. The part-time weekly hour limit is a warning and does not stop a supervisor from saving the roster.
+- **Part-time leave (check).** Part-timers get the same number of leave days as full-time crew, and each day is paid for their usual shift hours. This follows a reading of DOLE guidance and must be confirmed.
 - **Limited data about the actual store.** Headcount, shift times and turnover are assumptions until the interviews in 2.2 are done.
 
 ---
@@ -185,6 +200,7 @@ Replace with real numbers after the interview.
 | **Employee record and directory** | One profile per person: job, pay, time, leave, government IDs, documents, app access, activity log | H-P5, H-P10 | Built |
 | **Compliance** | Flags missing SSS / PhilHealth / Pag-IBIG / TIN, expired health certificates, wages below ₱582, probation and contract ends; 13th month due date | H-P1, H-P10 | Built |
 | **Shift schedule** | Weekly roster; minimum staff per shift (e.g., 2 at night) with warnings | H-P2, H-P3, H-P7 | Built |
+| **Part-time crew** | 4-hour rush shifts add crew only at peak hours; weekly hour limit per part-timer with roster and bell warnings; pay and leave by the hour | H-P2, H-P4, H-P9 | Built |
 | **Time and attendance, store time clock, My HR** | PIN clock in / out; late, overtime, night hours and absences computed at once and shown in the bell | H-P3 | Built |
 | **Time off** | Requests, balances, approvals; warns before approval if a shift would go short | H-P3, H-P7 | Built |
 | **Payroll** | Basic, night diff, OT, holiday pay, 2026 contributions, BIR tax, payslips; pre-payroll checks | H-P1, H-P4 | Built |

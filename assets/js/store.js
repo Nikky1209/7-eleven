@@ -16,7 +16,7 @@
   const seeds = {};
   // Bump this when the seed data changes shape. Browsers with older demo data
   // are reset once so every module gets the new sample data.
-  const DATA_VERSION = 8;
+  const DATA_VERSION = 9;
 
   function read(key) {
     try {
@@ -184,6 +184,54 @@
       return new Date(y, m - 1, dd).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     },
     shiftOrder: (code) => ({ M: 1, A: 2, N: 3 }[code] || 9),
+
+    /* ---------- Shift lengths and part-timers ---------- */
+    /** Minutes from shift start to end (night shifts cross midnight). Unknown code -> 8 hours. */
+    shiftMinutes(code, shiftTypes) {
+      const st = (shiftTypes || []).find((s) => s.code === code);
+      if (!st) return 480;
+      const m = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+      return ((m(st.end) - m(st.start)) + 1440) % 1440 || 1440;
+    },
+    /** Clock hours (0-23) a shift covers: "06:00"-"10:00" -> [6, 7, 8, 9]. */
+    shiftHourList(code, shiftTypes) {
+      const st = (shiftTypes || []).find((s) => s.code === code);
+      const start = st ? Number(st.start.slice(0, 2)) : { M: 6, A: 14, N: 22 }[code] || 0;
+      return Array.from({ length: Math.round(ERP.shiftMinutes(code, shiftTypes) / 60) }, (_, i) => (start + i) % 24);
+    },
+    /** Roster entries working at `time` on `date`, any shift (a part-timer's 5-9 PM shift too). */
+    onDuty(schedule, shiftTypes, date, time) {
+      const m = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+      const now = m(time), yday = ERP.addDays(date, -1);
+      return (schedule || []).filter((s) => {
+        if (s.date !== date && s.date !== yday) return false;
+        const st = (shiftTypes || []).find((x) => x.code === s.shift);
+        if (!st) return false;
+        const start = m(st.start) - (s.date === yday ? 1440 : 0);
+        return now >= start && now < start + ERP.shiftMinutes(s.shift, shiftTypes);
+      });
+    },
+    /** Scheduled hours for one person in the week starting `monday`. */
+    weekHours(schedule, shiftTypes, empId, monday) {
+      const end = ERP.addDays(monday, 6);
+      return (schedule || []).filter((s) => s.employeeId === empId && s.date >= monday && s.date <= end)
+        .reduce((t, s) => t + ERP.shiftMinutes(s.shift, shiftTypes), 0) / 60;
+    },
+    /**
+     * Part-timers rostered over their weekly hour limit, in weeks (Monday start) touching [from, to].
+     * employees: list with workSchedule 'Part-time' and weeklyHours. -> [{ employeeId, week, hours, limit }]
+     */
+    overHours(schedule, shiftTypes, employees, from, to) {
+      const mon = (iso) => { const [y, m, d] = iso.split('-').map(Number); return ERP.addDays(iso, -((new Date(y, m - 1, d).getDay() + 6) % 7)); };
+      const out = [];
+      (employees || []).filter((e) => e.workSchedule === 'Part-time' && Number(e.weeklyHours) > 0 && e.status !== 'Inactive').forEach((e) => {
+        for (let w = mon(from); w <= to; w = ERP.addDays(w, 7)) {
+          const hours = ERP.weekHours(schedule, shiftTypes, e.id, w);
+          if (hours > Number(e.weeklyHours)) out.push({ employeeId: e.id, week: w, hours, limit: Number(e.weeklyHours) });
+        }
+      });
+      return out;
+    },
     /** "Dec 5, 6:00 AM shift" */
     shiftLabel(date, code, shiftTypes) {
       const st = (shiftTypes || []).find((s) => s.code === code);

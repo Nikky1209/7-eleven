@@ -41,3 +41,21 @@ d.schedule.push({ date: '2026-12-05', employeeId: 'E5', shift: 'M' });
 assert.strictEqual(ERP.leaveImpact(d, req).length, 0);
 
 console.log('staffing tests passed');
+
+// Part-time shifts and weekly hour limits
+{
+  const same = (a, b, msg) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b), msg);
+  const types = [{ code: 'M', start: '06:00', end: '14:00' }, { code: 'N', start: '22:00', end: '06:00' }, { code: 'E', start: '17:00', end: '21:00', partTime: true }];
+  assert.strictEqual(ERP.shiftMinutes('E', types), 240);
+  assert.strictEqual(ERP.shiftMinutes('N', types), 480);
+  same(ERP.shiftHourList('E', types), [17, 18, 19, 20]);
+  same(ERP.shiftHourList('N', types).slice(0, 3), [22, 23, 0]);
+  const sch = ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06'].map((date) => ({ date, employeeId: 'P', shift: 'E' }))
+    .concat([{ date: '2026-11-30', employeeId: 'F', shift: 'N' }]);
+  assert.strictEqual(ERP.weekHours(sch, types, 'P', '2026-11-30'), 28);
+  const over = ERP.overHours(sch, types, [{ id: 'P', workSchedule: 'Part-time', weeklyHours: 24, status: 'Active' }, { id: 'F', status: 'Active' }], '2026-12-01', '2026-12-01');
+  same(over, [{ employeeId: 'P', week: '2026-11-30', hours: 28, limit: 24 }]);
+  same(ERP.onDuty(sch, types, '2026-12-01', '18:00').map((s) => s.employeeId), ['P']);
+  same(ERP.onDuty(sch, types, '2026-12-01', '02:00').map((s) => s.employeeId), ['F'], 'last night\'s shift is still on after midnight');
+  console.log('part-time staffing tests passed');
+}

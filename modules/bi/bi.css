@@ -10,11 +10,11 @@
 .bi-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
 details summary { cursor: pointer; color: var(--green); margin-top: 8px; }
 
-/* ===== BI sidebar layout ===== */
+/* ===== BI sidebar layout (HR-module style) ===== */
 .bi-layout {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 24px;
   align-items: start;
 }
 
@@ -23,8 +23,8 @@ details summary { cursor: pointer; color: var(--green); margin-top: 8px; }
   top: 16px;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 10px;
+  border-radius: 22px;
+  padding: 12px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, .05);
 }
 
@@ -32,7 +32,7 @@ details summary { cursor: pointer; color: var(--green); margin-top: 8px; }
 .bi-side .tabs {
   display: flex !important;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   background: none !important;
   border: 0 !important;
   box-shadow: none !important;
@@ -41,36 +41,82 @@ details summary { cursor: pointer; color: var(--green); margin-top: 8px; }
   overflow: visible;
 }
 
+/* group labels: PEOPLE / TIME / PAY style */
+.bi-side .side-group {
+  margin-top: 10px;
+  padding: 14px 14px 4px;
+  border-top: 1px solid var(--line);
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #5f6b63;
+}
+
 .bi-side .tabs button {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
   text-align: left;
-  padding: 12px 14px;
+  padding: 10px 14px;
   border-radius: 12px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: #1f2a24;
+  font-size: 1.05rem;
+  font-weight: 500;
   white-space: normal;
+  cursor: pointer;
 }
 
-.bi-side .tabs button .ico { font-size: 1.05rem; width: 22px; text-align: center; }
+.bi-side .tabs button:hover { background: rgba(0, 122, 77, .08); }
 
+.bi-side .tabs button .ico {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* active item: solid green pill, like "Home" in HR */
 .bi-side .tabs button.active {
   background: var(--green);
   color: #fff;
-  box-shadow: 0 4px 10px rgba(0, 122, 77, .25);
+  font-weight: 700;
+  box-shadow: none;
+}
+
+/* optional count badge: <span class="side-badge">7</span> inside a button */
+.bi-side .side-badge {
+  margin-left: auto;
+  min-width: 24px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f58220;
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 700;
+  text-align: center;
 }
 
 .bi-content { min-width: 0; } /* lets charts shrink instead of overflowing */
 
-/* phones / narrow screens: go back to a horizontal strip */
+/* phones / narrow screens: horizontal strip, no group labels */
 @media (max-width: 800px) {
   .bi-layout { grid-template-columns: 1fr; }
-  .bi-side { position: static; padding: 6px; }
+  .bi-side { position: static; padding: 6px; border-radius: 16px; }
   .bi-side .tabs { flex-direction: row; overflow-x: auto; }
-  .bi-side .tabs button { width: auto; white-space: nowrap; padding: 10px 14px; }
+  .bi-side .side-group { display: none; }
+  .bi-side .tabs button { width: auto; white-space: nowrap; padding: 10px 14px; font-size: 1rem; }
 }
 
-/* print: hide the sidebar, let content use full width */
+/* print: hide the sidebar */
 @media print {
   .bi-layout { display: block; }
   .bi-side { display: none; }

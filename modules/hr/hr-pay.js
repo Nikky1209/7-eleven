@@ -135,8 +135,7 @@
       const tot = (f) => r2(rem.reduce((t, x) => t + f(x), 0));
       const yr = HR.today.slice(0, 4);
       const thirteenth = HR.employees().filter((e) => e.status !== 'Pre-hire').map((e) => {
-        const att = ERP.get(HR.K.att, []).filter((r) => r.employeeId === e.id && r.date.slice(0, 4) === yr);
-        const b = HRPayroll.computePay(e, att, HR.shiftTypes(), st, HR.holidays()).basic;
+        const b = HR.basicYtd(e, yr);
         return { e, basic: b, due: R.thirteenthMonth(b) };
       }).filter((x) => x.basic > 0);
       const dec24 = yr + '-12-24';

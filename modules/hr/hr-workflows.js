@@ -134,8 +134,7 @@
     const to = wf.keyDate < HR.today ? wf.keyDate : HR.today;
     const unpaid = from <= to ? HR.payLine(e, from, to) : { gross: 0, days: 0 };
     const y = wf.keyDate.slice(0, 4);
-    const att = ERP.get(HR.K.att, []).filter((r) => r.employeeId === e.id && r.date.slice(0, 4) === y && r.date <= wf.keyDate);
-    const basicYtd = HRPayroll.computePay(e, att, HR.shiftTypes(), st, HR.holidays()).basic;
+    const basicYtd = HR.basicYtd(e, y, wf.keyDate);
     const sil = (R.balances(e, HR.policies(), HR.leaveReqs(), HR.today).find((b) => b.code === 'SIL') || { remaining: 0 }).remaining;
     const silPay = Math.round(e.dailyRate * sil * 100) / 100;
     const thirteenth = R.thirteenthMonth(basicYtd);

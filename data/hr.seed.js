@@ -53,6 +53,11 @@ ERP.registerSeed('hr', function () {
     base({ id: 'E009', firstName: 'Carlo', lastName: 'Mendoza', position: 'Store Crew', employmentType: 'Probationary', dailyRate: 582, dateHired: rel(5), phone: '0917 000 0009', status: 'Pre-hire', managerId: 'E002',
       email: 'carlo.m@westjones.example', birthDate: '2004-05-05', address: 'Sambag I, Cebu City', emergencyName: 'Elena Mendoza', emergencyRelation: 'Mother', emergencyPhone: '0917 100 0009',
       sssNo: '06-1000009-9', philhealthNo: '', pagibigNo: '', tin: '', healthCardExpiry: '', contractSigned: true,
+      apps: { pos: false, food: false, receiving: false, cashCount: false, erp: false } }),
+    // A former crew member who resigned in October (shows in turnover reports and the completed offboarding list)
+    base({ id: 'E010', firstName: 'Ben', lastName: 'Carillo', position: 'Store Crew', employmentType: 'Contractual', dailyRate: 582, dateHired: '2025-08-04', phone: '0917 000 0010', status: 'Inactive', managerId: 'E003',
+      email: 'ben.c@westjones.example', birthDate: '1998-08-17', address: 'Pardo, Cebu City', emergencyName: 'Lita Carillo', emergencyRelation: 'Mother', emergencyPhone: '0917 100 0010',
+      sssNo: '06-1000010-0', philhealthNo: '12-000000010-0', pagibigNo: '1210-0000-0010', tin: '100-000-010-000', healthCardExpiry: '2026-08-31', lastDay: '2026-10-31', pin: '',
       apps: { pos: false, food: false, receiving: false, cashCount: false, erp: false } })
   ];
 
@@ -61,7 +66,13 @@ ERP.registerSeed('hr', function () {
     { id: 'LV-002', employeeId: 'E002', type: 'SIL', start: rel(3), end: rel(4), reason: 'Sister\'s wedding in Bohol', status: 'Pending', requestedAt: rel(-1) },
     { id: 'LV-003', employeeId: 'E006', type: 'SL', start: rel(1), end: rel(1), reason: 'Dental procedure', status: 'Pending', requestedAt: rel(0) },
     { id: 'LV-004', employeeId: 'E001', type: 'SIL', start: rel(20), end: rel(22), reason: 'Christmas trip home', status: 'Approved', requestedAt: rel(-6), decidedBy: 'Admin' },
-    { id: 'LV-005', employeeId: 'E007', type: 'EL', start: rel(-4), end: rel(-4), reason: 'Flooding at home', status: 'Approved', requestedAt: rel(-4), decidedBy: 'Jose Reyes' }
+    { id: 'LV-005', employeeId: 'E007', type: 'EL', start: rel(-4), end: rel(-4), reason: 'Flooding at home', status: 'Approved', requestedAt: rel(-4), decidedBy: 'Jose Reyes' },
+    { id: 'LV-006', employeeId: 'E005', type: 'SL', start: rel(-18), end: rel(-17), reason: 'Fever, with medical certificate', status: 'Approved', requestedAt: rel(-18), decidedBy: 'Jose Reyes' },
+    { id: 'LV-007', employeeId: 'E002', type: 'SL', start: rel(-12), end: rel(-12), reason: 'Migraine', status: 'Approved', requestedAt: rel(-12), decidedBy: 'Maria Santos' },
+    { id: 'LV-008', employeeId: 'E003', type: 'SIL', start: rel(15), end: rel(17), reason: 'Christmas with family in Leyte', status: 'Declined', requestedAt: rel(-5), decidedBy: 'Maria Santos' },
+    { id: 'LV-009', employeeId: 'E006', type: 'EL', start: rel(-7), end: rel(-7), reason: 'Brother in hospital', status: 'Cancelled', requestedAt: rel(-8), decidedBy: 'Paolo Ramos' },
+    { id: 'LV-010', employeeId: 'E004', type: 'SIL', start: rel(19), end: rel(19), reason: 'New Year errands in Toledo', status: 'Approved', requestedAt: rel(-3), decidedBy: 'Jose Reyes' },
+    { id: 'LV-011', employeeId: 'E007', type: 'UL', start: rel(8), end: rel(8), reason: 'TESDA assessment', status: 'Pending', requestedAt: rel(0) }
   ];
   const onLeave = (empId, date) => leaveRequests.some((r) => r.employeeId === empId && r.status === 'Approved' && r.start <= date && r.end >= date);
 
@@ -74,7 +85,8 @@ ERP.registerSeed('hr', function () {
     E005: ['A', 'A', 'OFF', 'A', 'A', 'A', 'A'],
     E006: ['N', 'N', 'N', 'N', 'OFF', 'N', 'N'],
     E007: ['OFF', 'M', 'A', 'A', 'N', 'M', 'A'],
-    E008: ['A', 'N', 'N', 'M', 'A', 'OFF', 'N']
+    E008: ['A', 'N', 'N', 'M', 'A', 'OFF', 'N'],
+    E010: ['N', 'OFF', 'N', 'N', 'N', 'N', 'A'] // former crew, only used for older payroll history
   };
 
   const dow = (new Date().getDay() + 6) % 7;           // Monday = 0
@@ -86,41 +98,91 @@ ERP.registerSeed('hr', function () {
   const prevPeriodStart = day <= 15 ? ERP.addDays(today.slice(0, 8) + '01', -1).slice(0, 8) + '16' : today.slice(0, 8) + '01';
   const mondayOf = (iso) => { const [y, m, d] = iso.split('-').map(Number); return ERP.addDays(iso, -((new Date(y, m - 1, d).getDay() + 6) % 7)); };
   const rosterStart = prevPeriodStart < weekStart ? mondayOf(prevPeriodStart) : weekStart;
-  const hired = {};
-  employees.forEach((e) => { hired[e.id] = e.dateHired || ''; });
+  const hired = {}, left = {};
+  employees.forEach((e) => { hired[e.id] = e.dateHired || ''; left[e.id] = e.lastDay || '9999'; });
+  const works = (empId, date) => date >= hired[empId] && date <= left[empId];
 
   const schedule = [];
   // From rosterStart through next week. rosterStart is a Monday, so d % 7 is the weekday.
   for (let d = 0, date = rosterStart; date < ERP.addDays(weekStart, 21); d++, date = ERP.addDays(rosterStart, d)) {
     Object.keys(pattern).forEach((empId) => {
       const shift = pattern[empId][d % 7];
-      if (shift !== 'OFF' && date >= hired[empId] && !onLeave(empId, date)) schedule.push({ id: 'S-' + date + '-' + empId, date, employeeId: empId, shift });
+      if (shift !== 'OFF' && works(empId, date) && !onLeave(empId, date)) schedule.push({ id: 'S-' + date + '-' + empId, date, employeeId: empId, shift });
     });
   }
 
-  // Sample time records for scheduled shifts before today, with some late arrivals.
+  // Sample time records for scheduled shifts, with some late arrivals, overtime and absences.
   const starts = { M: '06:00', A: '14:00', N: '22:00' };
   const ends = { M: '14:00', A: '22:00', N: '06:00' };
   const lateMins = [0, 0, 0, 5, 0, 12, 0, 0, 25, 0, 0, 3];
-  const attendance = [];
-  schedule.filter((s) => s.date < today).forEach((s, i) => {
-    if (i % 23 === 7) return; // an absence now and then
-    const late = lateMins[i % lateMins.length];
-    const [h, m] = starts[s.shift].split(':').map(Number);
-    const tin = new Date(2000, 0, 1, h, m + late);
-    const p = (n) => String(n).padStart(2, '0');
-    const extra = i % 9 === 4 ? 60 : 0; // occasional 1-hour overtime
-    const [eh, em] = ends[s.shift].split(':').map(Number);
-    const tout = new Date(2000, 0, 1, eh, em + extra);
-    attendance.push({
-      id: 'A-' + s.id.slice(2),
-      date: s.date,
-      employeeId: s.employeeId,
-      shift: s.shift,
-      timeIn: p(tin.getHours()) + ':' + p(tin.getMinutes()),
-      timeOut: p(tout.getHours()) + ':' + p(tout.getMinutes())
+  const p2 = (n) => String(n).padStart(2, '0');
+  const at = (hm, plus) => { const [h, m] = hm.split(':').map(Number); const t = new Date(2000, 0, 1, h, m + plus); return p2(t.getHours()) + ':' + p2(t.getMinutes()); };
+  function timeRecords(shifts) {
+    const out = [];
+    shifts.forEach((s, i) => {
+      if (i % 23 === 7) return; // an absence now and then
+      out.push({ id: 'A-' + s.date + '-' + s.employeeId, date: s.date, employeeId: s.employeeId, shift: s.shift,
+        timeIn: at(starts[s.shift], lateMins[i % lateMins.length]), timeOut: at(ends[s.shift], i % 9 === 4 ? 60 : 0), via: i % 5 === 2 ? 'crew' : 'kiosk' });
     });
+    return out;
+  }
+  const attendance = timeRecords(schedule.filter((s) => s.date < today));
+
+  // Today: whoever's shift has started is clocked in (open record), except Mark (E004),
+  // so the demo can show him clocking in at the store time clock or on My HR.
+  const nowT = ERP.nowTime();
+  schedule.filter((s) => s.date === today && starts[s.shift] <= nowT && s.employeeId !== 'E004').forEach((s, i) => {
+    const done = s.shift !== 'N' && ends[s.shift] <= nowT;
+    attendance.push({ id: 'A-' + s.date + '-' + s.employeeId, date: s.date, employeeId: s.employeeId, shift: s.shift,
+      timeIn: at(starts[s.shift], i % 2 ? 7 : -4), timeOut: done ? ends[s.shift] : '', via: 'kiosk' });
   });
+
+  /* Older history (before the roster above) is not stored as time records. It is used once,
+   * by modules/hr/hr-sample-runs.js, to build saved payroll runs for earlier pay periods,
+   * and below to give each employee the basic pay they earned this year before the records start. */
+  window.HR_SAMPLE_HISTORY = function (from, to) {
+    const out = [], mon = mondayOf(from);
+    for (let d = 0, date = mon; date <= to; d++, date = ERP.addDays(mon, d)) {
+      if (date < from) continue;
+      Object.keys(pattern).forEach((empId) => {
+        const shift = pattern[empId][d % 7];
+        if (shift !== 'OFF' && works(empId, date)) out.push({ date, employeeId: empId, shift });
+      });
+    }
+    return timeRecords(out);
+  };
+
+  // Basic pay earned this year before the first time record (as if carried over from the old
+  // payroll spreadsheet), so 13th month pay and final pay cover the whole year.
+  const yr = today.slice(0, 4);
+  employees.forEach((e) => {
+    const from = e.dateHired > yr + '-01-01' ? e.dateHired : yr + '-01-01';
+    const to = ERP.addDays(rosterStart, -1);
+    if (!e.dateHired || from > to || e.status === 'Pre-hire') return;
+    const days = Math.round((new Date(to) - new Date(from)) / 864e5) + 1;
+    const until = e.lastDay && e.lastDay < to ? e.lastDay : to;
+    // About 6 working days a week. Crew at today's ₱582 earned the old ₱540 minimum before Wage Order ROVII-27 (14 Oct 2026).
+    const workdays = (a, b) => (a > b ? 0 : Math.round(((new Date(b) - new Date(a)) / 864e5 + 1) * 6 / 7));
+    const cut = yr + '-10-14';
+    const oldRate = e.dailyRate === 582 ? 540 : e.dailyRate;
+    const before = workdays(from, until < cut ? until : ERP.addDays(cut, -1)), after = workdays(from > cut ? from : cut, until);
+    e.ytdOpening = { year: Number(yr), upTo: to, days: Math.min(before + after, days), basic: Math.round((before * oldRate + after * e.dailyRate) * 100) / 100 };
+  });
+
+  // Finished checklists for past hires and a past leaver, built from the same templates as new ones
+  const TEMPLATES = {
+    onboarding: [['Signed employment contract on file', 'HR', -5, 'contract'], ['Collect SSS, PhilHealth, Pag-IBIG and TIN numbers', 'Employee', -3], ['Submit health certificate (Cebu City health office)', 'Employee', -2],
+      ['Submit NBI or police clearance', 'Employee', -2], ['Report new hire to SSS, PhilHealth and Pag-IBIG', 'HR', 0], ['Set daily rate and add to payroll', 'Finance', 0], ['Create POS cashier login', 'IT', 0, 'grant-pos'],
+      ['Issue uniform, ID badge and locker', 'Manager', 0], ['Store orientation and food safety training', 'Manager', 1], ['Add to shift roster', 'Manager', 1, 'activate']],
+    offboarding: [['Record resignation letter or end-of-contract notice', 'HR', -14], ['Turn over cash fund and last shift cash count', 'Finance', 0], ['Return uniform, ID badge and locker key', 'Employee', 0],
+      ['Revoke POS and system access', 'IT', 0, 'revoke-apps'], ['Clearance signed by store manager', 'Manager', 1], ['Compute final pay (unpaid days, pro-rated 13th month, unused SIL)', 'HR', 7],
+      ['Release final pay within 30 days (DOLE Labor Advisory 06-2020)', 'Finance', 30], ['Issue Certificate of Employment', 'HR', 3], ['Mark employee inactive', 'HR', 1, 'deactivate']]
+  };
+  const done = (id, type, empId, keyDate) => ({ id, type, employeeId: empId, keyDate, status: 'Completed',
+    tasks: TEMPLATES[type].map(([title, owner, off, action], i) => {
+      const due = ERP.addDays(keyDate, off);
+      return { id: 'T' + (i + 1), title, owner, action: action || '', due, done: true, doneAt: off > 2 ? ERP.addDays(due, -1) : due, doneBy: owner === 'Employee' ? 'HR Officer' : owner === 'Manager' ? 'Maria Santos' : 'HR Officer' };
+    }) });
 
   return {
     employees,
@@ -141,8 +203,9 @@ ERP.registerSeed('hr', function () {
       // SSS, PhilHealth, Pag-IBIG and BIR tables for 2026 are built into modules/hr/payroll.js (GOV)
       minShiftStaff: { M: 2, A: 2, N: 2 }
     },
-    // Philippine holidays in Dec 2026 to Jan 2027 (check against the official proclamation)
+    // Philippine holidays in Nov 2026 to Jan 2027 (check against the official proclamation)
     holidays: [
+      { date: '2026-11-01', name: "All Saints' Day", type: 'special' },
       { date: '2026-11-30', name: 'Bonifacio Day', type: 'regular' },
       { date: '2026-12-08', name: 'Immaculate Conception', type: 'special' },
       { date: '2026-12-24', name: 'Christmas Eve', type: 'special' },
@@ -195,6 +258,9 @@ ERP.registerSeed('hr', function () {
       ] }
     ],
     workflows: [
+      done('WF-000', 'onboarding', 'E006', '2026-09-15'),
+      done('WF-003', 'onboarding', 'E007', '2026-10-01'),
+      Object.assign(done('WF-004', 'offboarding', 'E010', '2026-10-31'), { reason: 'Resignation', notes: 'Moving to Manila for college. Gave 30 days notice on Oct 1.' }),
       { id: 'WF-001', type: 'onboarding', employeeId: 'E009', keyDate: rel(5), status: 'In progress', tasks: [
         { id: 'T1', title: 'Signed employment contract on file', owner: 'HR', action: 'contract', due: rel(0), done: true },
         { id: 'T2', title: 'Collect SSS, PhilHealth, Pag-IBIG and TIN numbers', owner: 'Employee', due: rel(2), done: false },
@@ -232,6 +298,15 @@ ERP.registerSeed('hr', function () {
 
     // Audit trail shown on HR Home and each profile
     activity: [
+      { id: 'ACT-01', at: rel(-25) + 'T10:15:00', employeeId: 'E010', text: 'offboarding completed (resignation), set to Inactive', by: 'HR Officer' },
+      { id: 'ACT-02', at: rel(-23) + 'T16:30:00', employeeId: '', text: 'saved payroll run for the first half of the month', by: 'Maria Santos' },
+      { id: 'ACT-03', at: rel(-18) + 'T08:20:00', employeeId: 'E005', text: 'sick leave approved (2 days)', by: 'Jose Reyes' },
+      { id: 'ACT-04', at: rel(-16) + 'T20:10:00', employeeId: '', text: 'new application from Carlo Mendoza (Store Crew)', by: 'Apply page' },
+      { id: 'ACT-05', at: rel(-12) + 'T07:05:00', employeeId: 'E002', text: 'sick leave approved (1 day)', by: 'Maria Santos' },
+      { id: 'ACT-06', at: rel(-8) + 'T15:00:00', employeeId: 'E006', text: 'cancelled own emergency leave on My HR', by: 'Paolo Ramos' },
+      { id: 'ACT-07', at: rel(-5) + 'T11:40:00', employeeId: 'E003', text: 'service incentive leave declined: Christmas week is short-staffed', by: 'Maria Santos' },
+      { id: 'ACT-08', at: rel(-4) + 'T06:30:00', employeeId: 'E007', text: 'emergency leave approved (flooding at home)', by: 'Jose Reyes' },
+      { id: 'ACT-09', at: rel(-3) + 'T13:10:00', employeeId: 'E004', text: 'service incentive leave approved for ' + rel(19), by: 'Jose Reyes' },
       { id: 'ACT-1', at: rel(-1) + 'T09:12:00', employeeId: 'E002', text: 'requested 2 days service incentive leave', by: 'Jose Reyes' },
       { id: 'ACT-2', at: rel(0) + 'T07:40:00', employeeId: 'E008', text: 'offboarding started (end of contract)', by: 'HR Officer' },
       { id: 'ACT-3', at: rel(0) + 'T08:05:00', employeeId: 'E009', text: 'hired as Store Crew, onboarding started', by: 'HR Officer' }
@@ -247,14 +322,32 @@ ERP.registerSeed('hr', function () {
         description: 'Leads a shift: cash counts, crew breaks, deliveries and customer concerns. At least 1 year of retail experience.' }
     ],
     applicants: [
-      { id: 'APP-001', jobId: 'JOB-001', firstName: 'Kristine', lastName: 'Lim', email: 'kristine.lim@mail.example', phone: '0917 200 0001', birthDate: '2003-03-08', address: 'Guadalupe, Cebu City',
-        preferredShift: 'Morning', experience: 'Cashier at a bakery for 1 year', healthCert: 'Yes', appliedAt: rel(-6) + 'T19:20:00', status: 'Interview', interviewAt: rel(1) + 'T10:00', notes: 'Good with customers. Ask about weekend availability.', employeeId: '' },
-      { id: 'APP-002', jobId: 'JOB-002', firstName: 'Joshua', lastName: 'Tan', email: 'joshua.tan@mail.example', phone: '0917 200 0002', birthDate: '2000-10-21', address: 'Sambag II, Cebu City',
-        preferredShift: 'Night', experience: 'Warehouse helper, 2 years', healthCert: 'No', appliedAt: rel(-2) + 'T22:45:00', status: 'New', interviewAt: '', notes: '', employeeId: '' },
-      { id: 'APP-003', jobId: 'JOB-001', firstName: 'Rhea', lastName: 'Bautista', email: 'rhea.b@mail.example', phone: '0917 200 0003', birthDate: '2004-06-30', address: 'Labangon, Cebu City',
-        preferredShift: 'Afternoon', experience: 'Fresh graduate (senior high, ABM strand)', healthCert: 'No', appliedAt: rel(0) + 'T07:15:00', status: 'New', interviewAt: '', notes: '', employeeId: '' },
-      { id: 'APP-004', jobId: 'JOB-001', firstName: 'Dennis', lastName: 'Uy', email: 'dennis.uy@mail.example', phone: '0917 200 0004', birthDate: '1998-01-12', address: 'Mandaue City',
-        preferredShift: 'Morning', experience: 'Fast food crew, 6 months', healthCert: 'Yes', appliedAt: rel(-12) + 'T13:05:00', status: 'Not selected', interviewAt: rel(-9) + 'T14:00', notes: 'Can only work mornings on weekdays.', employeeId: '' }
+      { id: 'APP-001', jobId: 'JOB-001', firstName: 'Carlo', lastName: 'Mendoza', email: 'carlo.m@westjones.example', phone: '0917 000 0009', birthDate: '2004-05-05', address: 'Sambag I, Cebu City',
+        preferredShift: 'Any', experience: 'Service crew at a milk tea shop, 8 months', healthCert: 'No', appliedAt: rel(-16) + 'T20:10:00', status: 'Hired', interviewAt: rel(-11) + 'T10:00', employeeId: 'E009',
+        notes: 'Friendly, fast learner. Lives nearby, can cover early mornings.', history: [
+          { at: rel(-15) + 'T09:30', text: 'interview set for ' + rel(-11) + ', 10:00 AM', by: 'HR Officer' },
+          { at: rel(-11) + 'T11:05', text: 'offer made: ₱582.00 a day', by: 'Maria Santos' },
+          { at: rel(0) + 'T08:05', text: 'hired as E009, onboarding started', by: 'HR Officer' }] },
+      { id: 'APP-002', jobId: 'JOB-001', firstName: 'Dennis', lastName: 'Uy', email: 'dennis.uy@mail.example', phone: '0917 200 0004', birthDate: '1998-01-12', address: 'Mandaue City',
+        preferredShift: 'Morning', experience: 'Fast food crew, 6 months', healthCert: 'Yes', appliedAt: rel(-14) + 'T13:05:00', status: 'Not selected', interviewAt: rel(-10) + 'T14:00', employeeId: '',
+        notes: 'Can only work weekday mornings; we need rotating shifts.', history: [
+          { at: rel(-13) + 'T10:00', text: 'interview set for ' + rel(-10) + ', 2:00 PM', by: 'HR Officer' },
+          { at: rel(-10) + 'T15:20', text: 'marked not selected', by: 'HR Officer' }] },
+      { id: 'APP-003', jobId: 'JOB-002', firstName: 'Angelo', lastName: 'Perez', email: 'angelo.perez@mail.example', phone: '0917 200 0005', birthDate: '1999-09-02', address: 'Sambag II, Cebu City',
+        preferredShift: 'Night', experience: 'Security guard (night duty), 2 years; convenience store crew, 1 year', healthCert: 'Yes', appliedAt: rel(-9) + 'T23:40:00', status: 'Offer', interviewAt: rel(-5) + 'T15:00', employeeId: '',
+        notes: 'Strong fit for nights: used to receiving deliveries. Waiting for his answer on the offer.', history: [
+          { at: rel(-8) + 'T09:15', text: 'interview set for ' + rel(-5) + ', 3:00 PM', by: 'HR Officer' },
+          { at: rel(-4) + 'T10:30', text: 'offer made: ₱582.00 a day', by: 'Maria Santos' }] },
+      { id: 'APP-004', jobId: 'JOB-001', firstName: 'Kristine', lastName: 'Lim', email: 'kristine.lim@mail.example', phone: '0917 200 0001', birthDate: '2003-03-08', address: 'Guadalupe, Cebu City',
+        preferredShift: 'Morning', experience: 'Cashier at a bakery for 1 year', healthCert: 'Yes', appliedAt: rel(-6) + 'T19:20:00', status: 'Interview', interviewAt: rel(0) + 'T14:00', employeeId: '',
+        notes: 'Good with customers. Ask about weekend availability.', history: [{ at: rel(-4) + 'T11:00', text: 'interview set for today, 2:00 PM', by: 'HR Officer' }] },
+      { id: 'APP-005', jobId: 'JOB-001', firstName: 'Mae', lastName: 'Torres', email: 'mae.torres@mail.example', phone: '0917 200 0006', birthDate: '2002-12-19', address: 'Basak Pardo, Cebu City',
+        preferredShift: 'Afternoon', experience: 'Sales clerk at a department store, 1 year', healthCert: 'Yes', appliedAt: rel(-4) + 'T12:50:00', status: 'Interview', interviewAt: rel(2) + 'T10:30', employeeId: '',
+        notes: '', history: [{ at: rel(-3) + 'T09:40', text: 'interview set for ' + rel(2) + ', 10:30 AM', by: 'HR Officer' }] },
+      { id: 'APP-006', jobId: 'JOB-002', firstName: 'Joshua', lastName: 'Tan', email: 'joshua.tan@mail.example', phone: '0917 200 0002', birthDate: '2000-10-21', address: 'Sambag II, Cebu City',
+        preferredShift: 'Night', experience: 'Warehouse helper, 2 years', healthCert: 'No', appliedAt: rel(-2) + 'T22:45:00', status: 'New', interviewAt: '', notes: '', employeeId: '', history: [] },
+      { id: 'APP-007', jobId: 'JOB-001', firstName: 'Rhea', lastName: 'Bautista', email: 'rhea.b@mail.example', phone: '0917 200 0003', birthDate: '2004-06-30', address: 'Labangon, Cebu City',
+        preferredShift: 'Afternoon', experience: 'Fresh graduate (senior high, ABM strand)', healthCert: 'No', appliedAt: rel(0) + 'T07:15:00', status: 'New', interviewAt: '', notes: '', employeeId: '', history: [] }
     ]
   };
 });

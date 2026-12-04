@@ -51,6 +51,10 @@ There are two kinds of access.
 
 **Job applicants (Apply page).** Anyone can open `modules/hr/apply.html` (linked from the login page as "Looking for a job?") to see open jobs and apply, no account needed. Applications land in HR → **Hiring** as *New* and show in the notification bell until HR acts. HR sets an interview, makes an offer, and clicks **Hire** to open the hire form already filled in from the application, which starts onboarding.
 
+**Demo data (HR).** Sample data is generated around the day it first loads, so press **Reset demo data** (page footer) on the presenting computer on the day of the demo. It includes: time records from the start of the previous pay period up to today (today's morning crew already clocked in, except Mark E004, left for a live clock-in); two saved payroll runs before that, so payslips and Finance totals have history (the last finished period is left unsaved so it can be run live); basic pay earned earlier in the year (`ytdOpening` on each employee) so 13th month pay covers the whole year; 11 time-off requests in every status; finished onboarding checklists for two past hires; a former employee (E010) with a finished offboarding; and 7 applicants in every hiring stage, including an interview today at 2 PM.
+
+**Cache.** HR pages load their files with `?v=YYYYMMDD`. Change that number when you publish an update, so browsers fetch the new files instead of an old copy.
+
 **Store time clock.** HR or the admin opens **Store time clock** from the HR side menu (`modules/hr/kiosk.html`) on the store tablet. Crew tap their name and enter their PIN. Punches from the clock and from My HR are saved in the same attendance records HR and payroll use, marked "Clock" or "My HR".
 
 The accounts live in one file, [`data/accounts.js`](data/accounts.js). This is a demo login that runs only in the browser. Anyone can read the passwords in that file, so it is **not real security**. Never put real passwords or personal data in it.

@@ -122,8 +122,10 @@
       const periods = [];
       const firstRec = ERP.get(HR.K.att, []).reduce((m, r) => (!m || r.date < m ? r.date : m), '');
       let p = HR.currentPeriod();
-      for (let i = 0; i < 4 && (i === 0 || (firstRec && p.from >= firstRec)); i++) { periods.unshift(p); p = HR.periodOf(ERP.addDays(p.from, -1)); }
-      const cost = periods.map((pp) => [pp.from.slice(5) + ' to ' + pp.to.slice(5), Math.round(HR.employees().reduce((t, e) => t + HR.payLine(e, pp.from, pp.to).gross, 0))]);
+      // Older periods (before the time records start) come from their saved payroll run
+      const savedRun = (pp) => ERP.get(HR.K.runs, []).find((r) => r.periodStart === pp.from && r.periodEnd === pp.to);
+      for (let i = 0; i < 4 && (i === 0 || (firstRec && p.from >= firstRec) || savedRun(p)); i++) { periods.unshift(p); p = HR.periodOf(ERP.addDays(p.from, -1)); }
+      const cost = periods.map((pp) => [pp.from.slice(5) + ' to ' + pp.to.slice(5), Math.round(firstRec && pp.from >= firstRec ? HR.employees().reduce((t, e) => t + HR.payLine(e, pp.from, pp.to).gross, 0) : (savedRun(pp) ? savedRun(pp).totals.gross : 0))]);
       const yr = HR.today.slice(0, 4);
       const leaveUsed = HR.policies().map((pol) => [pol.name, HR.leaveReqs().filter((r) => r.type === pol.code && r.status === 'Approved').reduce((t, r) => t + R.overlapDays(r, yr + '-01-01', yr + '-12-31'), 0)]).filter((x) => x[1]);
       const left = HR.employees().filter((e) => e.status === 'Inactive' && (e.lastDay || '').slice(0, 4) === yr).length;

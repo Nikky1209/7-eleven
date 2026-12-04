@@ -110,7 +110,7 @@ The prototype is a working web application (HTML, CSS, JavaScript) with six conn
 
 ### 2.1 Research design
 
-Descriptive, qualitative case study combining desk research and interviews at the store.
+Descriptive, qualitative case study (desk research and interviews at the store) to gather the requirements, and Agile development (2.5) to build the system.
 
 ### 2.2 Desk research (28 Nov 2026)
 
@@ -131,6 +131,18 @@ Descriptive, qualitative case study combining desk research and interviews at th
 | Interview | 3–5 store crew | Shifts, attendance, payroll, training | HR (Samson) |
 
 Permission was asked first, participation was voluntary, and no personal data of crew were recorded (notes use labels such as "Crew A"). Each group used the answers to check its module against how the store works; problems they confirmed are tagged **[C]** in 3.1. An observation of the store floor and a short customer survey are recommended as further work (4.4).
+
+### 2.5 Software development methodology (Agile)
+
+The system was built with Agile software development: working software in short iterations, open to changing requirements, built in close contact with its users [R14]. The groups used a simplified Scrum: each group kept a prioritized product backlog for its module, built from the problems in 3.1 and the interview answers, and finished items in short, time-boxed sprints that each ended in a review of a working version [R15]. Shared items (layout, login, common data) were agreed by all six groups.
+
+| Sprint | Dates | Delivered |
+|---|---|---|
+| 1 | 28 Nov 2026 | Shared layout, login and data store; first working version of all six modules |
+| 2 | 29–30 Nov 2026 | Notification bell and status cards on every page, common app-style design, 12-hour times; HR rebuilt around one employee record with crew self-service, store time clock and 2026 payroll tables |
+| 3 | 4 Dec 2026 | Defense review: site opens on the login page, BI dashboard reorganized, HR job applications, part-time crew and complete sample data |
+
+Each backlog item was built on its own GitHub branch, checked with automated tests of the shared pay, staffing, stock, sales and P&L rules and by opening the affected pages in a browser, and submitted as a pull request that was reviewed and approved before it reached the main version. Each merge was published on GitHub Pages, so every group could try the latest version and add feedback to the backlog for the next sprint.
 
 ---
 
@@ -228,3 +240,5 @@ See [1.7 Limitations](#17-limitations). The biggest one for the results above: s
 - **[R11]** Daily Tribune. (2025, Apr 30). *Contractualization still hounds workforce.* https://tribune.net.ph/2025/04/30/contractualization-still-hounds-workforce *(headline only; not read in full)*
 - **[R12]** InsiderPH. (2026, Apr 13). *7-Eleven Philippines sees bigger spending, visitors after aggressive card payments rollout.* https://insiderph.com/7-eleven-philippines-sees-bigger-spending-visitors-after-aggressive-card-payments-rollout
 - **[R13]** Presidential Decree No. 442. (1974). *Labor Code of the Philippines* (as amended), Art. 91 (weekly rest day).
+- **[R14]** Beck, K., Beedle, M., van Bennekum, A., Cockburn, A., Cunningham, W., Fowler, M., Grenning, J., Highsmith, J., Hunt, A., Jeffries, R., Kern, J., Marick, B., Martin, R. C., Mellor, S., Schwaber, K., Sutherland, J., & Thomas, D. (2001). *Manifesto for Agile Software Development.* https://agilemanifesto.org/
+- **[R15]** Schwaber, K., & Sutherland, J. (2020). *The Scrum Guide: The definitive guide to Scrum: The rules of the game.* https://scrumguides.org/scrum-guide.html

@@ -170,6 +170,14 @@
       return out.sort((a, b) => a.task.due.localeCompare(b.task.due));
     },
     pendingLeave: () => HR.leaveReqs().filter((r) => r.status === 'Pending'),
+    /** Basic pay earned in a year: time records in the system, plus any opening balance carried over
+     *  from before the records start (e.ytdOpening). Used for 13th month and final pay. */
+    basicYtd(e, year, upTo) {
+      year = String(year || HR.today.slice(0, 4));
+      const att = ERP.get(K.att, []).filter((r) => r.employeeId === e.id && r.date.slice(0, 4) === year && (!upTo || r.date <= upTo));
+      const open = e.ytdOpening && String(e.ytdOpening.year) === year ? e.ytdOpening.basic : 0;
+      return Math.round((HRPayroll.computePay(e, att, HR.shiftTypes(), HR.settings(), HR.holidays()).basic + open) * 100) / 100;
+    },
     jobs: () => ERP.get(K.jobs, []),
     applicants: () => ERP.get(K.apl, []),
 

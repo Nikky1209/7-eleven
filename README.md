@@ -60,8 +60,8 @@ Every page loads all seed files, then `data/accounts.js`, then `assets/js/nav.js
 ## Folder layout
 
 ```
-index.html               Sends you to login, or straight to your module (admin starts in HR)
-login.html               Landing and login page
+index.html               Login page (the site opens here)
+login.html               Old link, forwards to index.html
 denied.html              Shown when a group opens another group's module
 data/accounts.js         Login accounts (one per module + admin)
 assets/css/style.css     Shared styles (buttons, tables, cards, tabs)

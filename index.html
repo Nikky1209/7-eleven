@@ -3,17 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>West Jones ERP</title>
-  <!-- No landing page: send people to login, or straight to their module. -->
+  <title>Log in | West Jones ERP</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-module="login" class="login-page">
+  <header id="app-nav"></header>
+
+  <main class="lp lp-solo">
+
+    <section class="lp-card" aria-labelledby="login-title">
+      <form id="login-form" autocomplete="off">
+        <span class="lp-stripes" aria-hidden="true"><i></i><i></i><i></i></span>
+        <p class="lp-hello" id="lp-hello">Hello!</p>
+        <h2 id="login-title">Log in to West Jones ERP</h2>
+        <p class="muted">7-Eleven West Jones Residences store system. Use your store account.</p>
+        <label class="lp-field"><span>Username</span><input name="username" required autocomplete="username" placeholder="Username or employee ID"></label>
+        <label class="lp-field"><span>Password</span>
+          <span class="lp-pw"><input name="password" type="password" required autocomplete="current-password" placeholder="Password or PIN"><button type="button" id="pw-toggle" aria-label="Show password">Show</button></span>
+        </label>
+        <p class="auth-error" id="login-error" role="alert"></p>
+        <button class="btn lp-btn" type="submit">Log in</button>
+        <p class="lp-crew"><strong>Store crew?</strong> Log in with your employee ID (like E004) and the 4-digit PIN HR gave you to clock in, see your shifts and payslips, and ask for time off.</p>
+        <p class="lp-foot">Class prototype for 7-Eleven West Jones Residences, Sambag II, Cebu City.</p>
+      </form>
+    </section>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script src="assets/js/store.js"></script>
+  <script src="data/shared.seed.js"></script>
+  <script src="data/hr.seed.js"></script>
+  <script src="data/sales.seed.js"></script>
+  <script src="data/manufacturing.seed.js"></script>
+  <script src="data/procurement.seed.js"></script>
+  <script src="data/finance.seed.js"></script>
+  <script src="data/bi.seed.js"></script>
+  <script src="data/accounts.js"></script>
+  <script src="assets/js/nav.js"></script>
   <script>
     (function () {
-      var u = null;
-      try { u = JSON.parse(localStorage.getItem('erp-session')); } catch (e) { /* ignore */ }
-      location.replace(!u || !u.role ? 'login.html' : u.role === 'crew' ? 'modules/hr/crew.html' : 'modules/' + (u.role === 'admin' ? 'hr' : u.role) + '/index.html');
+      const form = document.getElementById('login-form');
+      const already = ERP_AUTH.user();
+      if (already) { location.replace(ERP_AUTH.homeFor(already)); return; }
+
+      const h = new Date().getHours();
+      document.getElementById('lp-hello').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + '! 👋';
+      const pw = document.getElementById('pw-toggle');
+      pw.addEventListener('click', () => {
+        const show = form.password.type === 'password';
+        form.password.type = show ? 'text' : 'password';
+        pw.textContent = show ? 'Hide' : 'Show';
+        pw.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      });
+
+      form.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const u = ERP_AUTH.login(form.username.value, form.password.value);
+        if (!u) { document.getElementById('login-error').textContent = /^e\d+$/i.test(form.username.value.trim()) ? 'Wrong employee ID or PIN, or this account is not active yet.' : 'Wrong username or password.'; return; }
+        const next = new URLSearchParams(location.search).get('next') || '';
+        const m = next.match(/modules\/([a-z]+)\//);
+        location.href = (m && ERP_AUTH.canOpen(m[1], u)) ? ERP_ROOT + 'modules/' + m[1] + '/index.html' : ERP_AUTH.homeFor(u);
+      });
     })();
   </script>
-</head>
-<body>
-  <p><a href="login.html">Open West Jones ERP</a></p>
 </body>
 </html>

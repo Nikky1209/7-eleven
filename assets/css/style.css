@@ -493,9 +493,12 @@ body.login-page .app-nav { box-shadow: none; }
 .lp-pw button { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: none; background: none; color: var(--green); font: 700 .85rem var(--head-font); cursor: pointer; padding: 6px 8px; border-radius: 8px; }
 .lp-btn { padding: 14px; font-size: 1.05rem; width: 100%; }
 .lp-foot { margin: 4px 0 0; font-size: .78rem; color: var(--muted); text-align: center; }
+.lp-solo { grid-template-columns: minmax(0, 440px); justify-content: center; align-content: center; min-height: calc(100vh - 160px); }
+.lp-solo .lp-hello { align-self: flex-start; margin: 0; }
 .lp-crew { margin: 2px 0 0; font-size: .82rem; color: var(--ink); background: var(--ok-bg); border-radius: 12px; padding: 10px 12px; line-height: 1.45; }
 @media (max-width: 960px) {
   .lp { grid-template-columns: 1fr; gap: 28px; padding: 24px 16px 40px; }
+  .lp-solo { min-height: 0; }
   .lp-hero h1 { font-size: 2rem; }
 }
 @media (max-width: 600px) {

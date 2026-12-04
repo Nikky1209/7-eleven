@@ -84,3 +84,17 @@ assert.deepStrictEqual([p.mwe, p.sss, p.philhealth, p.pagibig, p.taxable, p.tax]
 assert.strictEqual(p.net, 20000 - 875 - 500 - 100 - 1309.1);
 
 console.log('All payroll tests passed.');
+
+// Part-timer: a paid leave day is worth their usual shift hours (4 of 8 = half the daily rate)
+{
+  const P2 = require('./payroll.js');
+  const s2 = { regularHours: 8, minimumDailyRate: 582, overtimePct: 0.25, nightDiffPct: 0.1, specialHolidayPct: 0.3, regularHolidayPct: 1 };
+  const types = [{ code: 'E', start: '17:00', end: '21:00' }];
+  const ptEmp = { id: 'P1', firstName: 'P', lastName: 'T', dailyRate: 582, workSchedule: 'Part-time', hoursPerDay: 4 };
+  const line = P2.computePay(ptEmp, [{ date: '2026-12-02', shift: 'E', timeIn: '17:00', timeOut: '21:00' }], types, s2, [], 2);
+  require('assert').strictEqual(line.basic, 291, '4 hours at 72.75');
+  require('assert').strictEqual(line.leavePay, 582, '2 leave days x 4 hours');
+  require('assert').strictEqual(line.otHours, 0, 'no overtime inside the 4-hour shift');
+  require('assert').strictEqual(P2.leaveHours({ workSchedule: 'Full-time', hoursPerDay: 4 }, s2), 8);
+  console.log('payroll part-time tests passed');
+}

@@ -2,18 +2,17 @@
 (function () {
   const { esc, peso } = HR;
   const R = HRRules;
-  const SH = { M: 'Morning', A: 'Afternoon', N: 'Night' };
 
   /* ---------------- Home ---------------- */
   HR.view('home', {
     render(el) {
       const st = HR.settings();
-      const now = ERP.nowTime(), code = ERP.shiftOf(now), sd = ERP.shiftDate(HR.today, now);
+      const now = ERP.nowTime(), code = ERP.shiftOf(now);
       const active = HR.active();
       const prehire = HR.employees().filter((e) => e.status === 'Pre-hire');
-      const onShift = ERP.get(HR.K.sched, []).filter((s) => s.date === sd && s.shift === code);
+      const onShift = ERP.onDuty(ERP.get(HR.K.sched, []), HR.shiftTypes(), HR.today, now); // part-timers on a rush shift count too
       const att = ERP.get(HR.K.att, []);
-      const clockedIn = onShift.filter((s) => att.some((r) => r.date === sd && r.employeeId === s.employeeId && !r.timeOut)).length;
+      const clockedIn = onShift.filter((s) => att.some((r) => r.date === s.date && r.employeeId === s.employeeId && !r.timeOut)).length;
       const outToday = HR.leaveReqs().filter((r) => r.status === 'Approved' && r.start <= HR.today && r.end >= HR.today);
       const pending = HR.pendingLeave();
       const alerts = HR.alerts();
@@ -29,6 +28,8 @@
       const staff = ERP.staffingData();
       ERP.shortShifts(staff, HR.today, ERP.addDays(HR.today, 13)).forEach((x) => todos.push({ date: x.date, html: '<span class="hr-todo-ico bad">' + HR.icon('clock') + '</span><span><strong>Short shift</strong> · ' + esc(ERP.shortText(x, staff.shiftTypes, x.date > HR.today)) +
         '<small>Add crew to the roster or move someone over</small></span><span class="hr-todo-act"><a class="btn btn-ghost btn-sm" href="#/schedule/' + esc(x.date) + '">Fix</a></span>' }));
+      ERP.overHours(staff.schedule, staff.shiftTypes, HR.employees(), HR.today, ERP.addDays(HR.today, 7)).forEach((x) => todos.push({ date: x.week, html: '<span class="hr-todo-ico">' + HR.icon('clock') + '</span><span><strong>Over part-time hours</strong> · ' + esc(HR.name(x.employeeId)) + ', ' + x.hours + ' of ' + x.limit + ' hours the week of ' + esc(HR.fmtDate(x.week)) +
+        '<small>Remove a shift so they stay part-time</small></span><span class="hr-todo-act"><a class="btn btn-ghost btn-sm" href="#/schedule/' + esc(x.week) + '">Fix</a></span>' }));
       HR.applicants().filter((a) => a.status === 'New' || (a.status === 'Interview' && (a.interviewAt || '').slice(0, 10) <= ERP.addDays(HR.today, 1) && (a.interviewAt || '').slice(0, 10) >= HR.today)).forEach((a) => {
         const job = HR.jobs().find((j) => j.id === a.jobId) || {};
         const isNew = a.status === 'New';
@@ -59,7 +60,7 @@
       up.sort((a, b) => a[0].localeCompare(b[0]));
 
       const hour = Number(now.slice(0, 2));
-      el.innerHTML = '<div class="hr-hello"><div><h2>Good ' + (hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening') + ', ' + esc(HR.user.name) + '</h2><p class="muted">' + esc(HR.fmtDate(HR.today, true)) + ' · ' + SH[code] + ' shift is on</p></div></div>' +
+      el.innerHTML = '<div class="hr-hello"><div><h2>Good ' + (hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening') + ', ' + esc(HR.user.name) + '</h2><p class="muted">' + esc(HR.fmtDate(HR.today, true)) + ' · ' + esc(HR.shiftName(code)) + ' shift is on</p></div></div>' +
         '<div class="grid hr-kpis">' +
         HR.kpi('Active employees', active.length, '', prehire.length ? '+ ' + prehire.length + ' starting soon' : 'No one starting soon', '#/people') +
         HR.kpi('On shift now', clockedIn + ' / ' + onShift.length, clockedIn < onShift.length ? 'warn' : '', 'clocked in / scheduled', '#/attendance') +
@@ -79,8 +80,8 @@
   /** Live list of where HR data goes in the ERP. */
   function integrationStrip() {
     const runs = ERP.get(HR.K.runs, []);
-    const now = ERP.nowTime(), sd = ERP.shiftDate(HR.today, now), code = ERP.shiftOf(now);
-    const onShift = ERP.get(HR.K.sched, []).filter((s) => s.date === sd && s.shift === code).map((s) => HR.name(s.employeeId).split(' ')[0]);
+    const now = ERP.nowTime();
+    const onShift = ERP.onDuty(ERP.get(HR.K.sched, []), HR.shiftTypes(), HR.today, now).map((s) => HR.name(s.employeeId).split(' ')[0]);
     const lastRun = runs[runs.length - 1];
     const items = [
       ['finance', 'Finance', 'Labor cost in the P&L and payroll cost', lastRun ? 'Last saved run ' + lastRun.periodStart + ' to ' + lastRun.periodEnd : 'No payroll run saved yet'],
@@ -138,7 +139,7 @@
         HR.kpi('Attendance rate', totSched ? Math.round(totShow / totSched * 100) + '%' : '—', '', totShow + ' of ' + totSched + ' shifts, last ' + days + ' days') +
         HR.kpi('Average tenure', Math.floor(avgTenure / 12) + 'y ' + (avgTenure % 12) + 'm') + HR.kpi('Left this year', left, '', 'Turnover ' + (cur.length + left ? Math.round(left / (cur.length + left) * 100) : 0) + '%') + '</div>' +
         '<div class="grid two hr-tight">' +
-        '<div class="card"><h3>Headcount by position</h3>' + bars(count(cur, 'position')) + '<h3 class="hr-sub">By employment type</h3>' + bars(count(cur, 'employmentType')) + '</div>' +
+        '<div class="card"><h3>Headcount by position</h3>' + bars(count(cur, 'position')) + '<h3 class="hr-sub">By employment type</h3>' + bars(count(cur, 'employmentType')) + '<h3 class="hr-sub">Full-time and part-time</h3>' + bars(count(cur.map((e) => Object.assign({}, e, { workSchedule: e.workSchedule || 'Full-time' })), 'workSchedule')) + '</div>' +
         '<div class="card"><h3>Gross pay per pay period</h3>' + bars(cost, (v) => peso(v)) + '<p class="small muted">Same pay rules as Payroll. The current period is still running.</p></div>' +
         '<div class="card"><h3>Attendance rate by person</h3>' + bars(per.map((x) => [x.e.firstName + ' ' + x.e.lastName[0] + '.', x.rate]).sort((a, b) => a[1] - b[1]), (v) => v + '%') + '</div>' +
         '<div class="card"><h3>Late minutes by person</h3>' + bars(per.map((x) => [x.e.firstName + ' ' + x.e.lastName[0] + '.', x.late]).sort((a, b) => b[1] - a[1]), (v) => v + ' min') + '</div>' +

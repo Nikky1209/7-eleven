@@ -136,13 +136,15 @@
     const y = wf.keyDate.slice(0, 4);
     const basicYtd = HR.basicYtd(e, y, wf.keyDate);
     const sil = (R.balances(e, HR.policies(), HR.leaveReqs(), HR.today).find((b) => b.code === 'SIL') || { remaining: 0 }).remaining;
-    const silPay = Math.round(e.dailyRate * sil * 100) / 100;
+    // A leave day is worth a full day, or a part-timer's usual shift hours
+    const silDay = Math.round(e.dailyRate / (HR.settings().regularHours || 8) * HR.leaveHours(e) * 100) / 100;
+    const silPay = Math.round(silDay * sil * 100) / 100;
     const thirteenth = R.thirteenthMonth(basicYtd);
     const total = Math.round((unpaid.gross + thirteenth + silPay) * 100) / 100;
     return '<div class="card"><h3>Final pay estimate</h3><table class="hr-mini-table"><tbody>' +
       '<tr><td>Unpaid days worked (' + esc(from) + ' to ' + esc(to) + ', ' + unpaid.days + ' days so far)</td><td class="num">' + peso(unpaid.gross) + '</td></tr>' +
       '<tr><td>Pro-rated 13th month (' + y + ' basic ' + peso(basicYtd) + ' ÷ 12)</td><td class="num">' + peso(thirteenth) + '</td></tr>' +
-      '<tr><td>Unused service incentive leave (' + sil + ' days × ' + peso(e.dailyRate) + ')</td><td class="num">' + peso(silPay) + '</td></tr>' +
+      '<tr><td>Unused service incentive leave (' + sil + ' days × ' + peso(silDay) + (HR.isPartTime(e) ? ', ' + HR.leaveHours(e) + ' hours a day' : '') + ')</td><td class="num">' + peso(silPay) + '</td></tr>' +
       '</tbody><tfoot><tr><td>Estimated final pay, before deductions</td><td class="num">' + peso(total) + '</td></tr></tfoot></table>' +
       '<p class="small muted">Release within 30 days of the last day (DOLE Labor Advisory 06-2020). Grows as remaining shifts are worked. Prototype estimate (check).</p></div>';
   }
@@ -155,11 +157,13 @@
     const job = apl ? HR.jobs().find((j) => j.id === apl.jobId) || {} : {};
     const pos = apl && /supervisor/i.test(job.title || '') ? 'Shift Supervisor' : 'Store Crew';
     const from = apl ? { firstName: apl.firstName, lastName: apl.lastName, email: apl.email, phone: apl.phone, birthDate: apl.birthDate, address: apl.address,
-      position: pos, employmentType: job.type || 'Probationary', dailyRate: job.dailyRate || st.minimumDailyRate } : {};
+      position: pos, employmentType: job.type || 'Probationary', dailyRate: job.dailyRate || st.minimumDailyRate,
+      workSchedule: job.partTime ? 'Part-time' : 'Full-time', weeklyHours: job.partTime ? job.weeklyHours || 24 : 48, hoursPerDay: job.partTime ? 4 : 8 } : {};
     const sections = HR.EMP_FIELDS.slice(0, 3).map(([t, fs]) => [t, fs.filter((f) => f[0] !== 'status')]);
     el.innerHTML = '<p class="small"><a href="#/onboarding">← Onboarding</a></p>' +
       '<div class="hr-title"><div><h2>Hire ' + (apl ? esc(apl.firstName + ' ' + apl.lastName) : 'someone') + '</h2><p class="muted small">' + (apl ? 'Filled in from their application for ' + esc(job.title || 'a job opening') + '. ' : '') + 'Fill in what you have now. Missing IDs and documents become onboarding tasks and compliance alerts.</p></div></div>' +
-      '<form class="card" id="hire">' + HR.fieldsHtml(sections, Object.assign({ position: 'Store Crew', employmentType: 'Probationary', department: 'Store Operations', dateHired: ERP.addDays(HR.today, 7), dailyRate: st.minimumDailyRate, managerId: 'E002', contractSigned: false }, from)) +
+      '<form class="card" id="hire">' + HR.fieldsHtml(sections, Object.assign({ position: 'Store Crew', employmentType: 'Probationary', department: 'Store Operations', dateHired: ERP.addDays(HR.today, 7), dailyRate: st.minimumDailyRate, managerId: 'E002', contractSigned: false,
+        workSchedule: 'Full-time', weeklyHours: 48, hoursPerDay: 8 }, from)) +
       '<p class="small muted">Cebu City minimum wage: ' + peso(st.minimumDailyRate) + ' per day (Wage Order ROVII-27, effective 14 Oct 2026).</p>' +
       '<div class="row"><button class="btn" type="submit">Hire and start onboarding</button><a class="btn btn-ghost" href="#/onboarding">Cancel</a></div></form>';
     el.querySelector('#hire').addEventListener('submit', (ev) => {

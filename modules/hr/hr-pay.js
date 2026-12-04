@@ -27,7 +27,7 @@
     HR.dialog('Payslip', '<div class="payslip"><p class="small muted">' + esc(store.name) + '<br>Period ' + esc(run.periodStart) + ' to ' + esc(run.periodEnd) + '</p>' +
       '<p><strong>' + esc(l.name) + '</strong> · ' + esc(l.position) + ' · ' + esc(l.employeeId) + '<br><span class="small">Daily rate ' + peso(l.dailyRate) + ' · Hourly ' + peso(l.hourlyRate) + '</span></p>' +
       '<h3>Earnings</h3><table>' + row('Basic pay (' + l.days + ' days, ' + l.regHours + ' hrs)', peso(l.basic)) +
-      (l.leavePay ? row('Paid leave (' + l.leaveDays + ' days)', peso(l.leavePay)) : '') +
+      (l.leavePay ? row('Paid leave (' + l.leaveDays + ' days' + (l.leaveHours && l.leaveHours < 8 ? ' × ' + l.leaveHours + ' hrs' : '') + ')', peso(l.leavePay)) : '') +
       row('Holiday premium (' + l.holidayDays + ' days)', peso(l.holidayPay)) + row('Overtime (' + l.otHours + ' hrs)', peso(l.otPay)) +
       row('Night differential (' + l.nightHours + ' hrs)', peso(l.nightPay)) + '<tr class="total"><td>Gross pay</td><td class="num">' + peso(l.gross) + '</td></tr></table>' +
       '<h3>Deductions</h3><table>' + row('SSS' + (l.msc ? ' <small class="muted">(salary credit ' + peso(l.msc) + ', half this cutoff)</small>' : ''), peso(l.sss)) + row('PhilHealth', peso(l.philhealth)) + row('Pag-IBIG', peso(l.pagibig)) +
@@ -212,7 +212,7 @@
         '<form class="card" id="set-pol"><h3>Leave types</h3><div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th class="num">Days a year</th><th>Paid</th><th class="num">Months of service needed</th><th>Basis</th></tr></thead><tbody>' +
         pol.map((p, i) => '<tr><td>' + esc(p.code) + '</td><td>' + esc(p.name) + '</td><td class="num"><input class="hr-num" type="number" min="0" name="d' + i + '" value="' + (p.days === null ? '' : p.days) + '" placeholder="no limit"></td>' +
           '<td><input type="checkbox" name="p' + i + '" value="1"' + (p.paid ? ' checked' : '') + (p.paidBy ? ' disabled title="Paid by ' + esc(p.paidBy) + '"' : '') + '></td><td class="num"><input class="hr-num" type="number" min="0" name="m' + i + '" value="' + (p.minServiceMonths || 0) + '"></td><td class="small">' + esc(p.basis || '') + '</td></tr>').join('') +
-        '</tbody></table></div><div class="row hr-gap"><button class="btn" type="submit">Save leave types</button></div></form>' +
+        '</tbody></table></div><p class="small muted">Part-timers get the same number of days. Each leave day is paid for their usual hours a shift (set on their profile), so a 4-hour part-timer gets half a day\'s pay per leave day (check with DOLE).</p><div class="row hr-gap"><button class="btn" type="submit">Save leave types</button></div></form>' +
         '<div class="card"><h3>Onboarding and offboarding checklists</h3><p class="small muted">New workflows copy these tasks. Days are counted from the first day (onboarding) or last day (offboarding); negative means before.</p><div class="grid two hr-tight">' +
         tpls.map((t, ti) => '<div><h3>' + esc(t.name) + ' <span class="small muted">(' + esc(t.type) + ')</span></h3><ul class="hr-tpl">' + t.tasks.map((k, ki) => '<li><span>' + esc(k.title) + ' <small class="muted">' + esc(k.owner) + ' · day ' + (k.offset || 0) + '</small></span>' +
           (k.action ? '<span class="badge ok" title="Automatic">auto</span>' : '<button class="btn btn-ghost btn-sm" data-tpl-del="' + ti + ':' + ki + '">Remove</button>') + '</li>').join('') + '</ul>' +

@@ -21,7 +21,7 @@
     const jobs = openJobs();
     $('#jobs').innerHTML = jobs.length ? jobs.map((j) =>
       '<article class="apply-job' + (j.id === selected ? ' on' : '') + '"><h3>' + esc(j.title) + '</h3>' +
-      '<p class="apply-tags"><span>' + esc(j.shift) + '</span><span>' + esc(j.type) + '</span><span>' + ERP.peso(j.dailyRate) + ' a day</span>' + (j.slots > 1 ? '<span>' + esc(j.slots) + ' openings</span>' : '') + '</p>' +
+      '<p class="apply-tags"><span>' + esc(j.shift) + '</span><span>' + esc(j.type) + '</span>' + (j.partTime ? '<span>Part-time, up to ' + esc(j.weeklyHours || 24) + ' hrs a week</span>' : '') + '<span>' + ERP.peso(j.dailyRate) + ' a day</span>' + (j.slots > 1 ? '<span>' + esc(j.slots) + ' openings</span>' : '') + '</p>' +
       '<p>' + esc(j.description || '') + '</p><button class="btn" type="button" data-job="' + esc(j.id) + '">Apply for this job</button></article>').join('')
       : '<p class="muted">No open jobs right now. Please check again soon.</p>';
   }
@@ -39,7 +39,7 @@
       '<label>Email<input name="email" type="email" autocomplete="email"></label>' +
       '<label>Birthday *<input name="birthDate" type="date" required max="' + today + '"></label>' +
       '<label>Home address *<input name="address" required autocomplete="street-address" placeholder="Barangay, city"></label>' +
-      '<label>Shift you want<select name="preferredShift"><option>Any</option><option>Morning</option><option>Afternoon</option><option>Night</option></select></label>' +
+      '<label>Shift you want<select name="preferredShift"><option>Any</option><option>Morning</option><option>Afternoon</option><option>Night</option><option>Part-time (rush hours)</option></select></label>' +
       '<label>Health certificate<select name="healthCert"><option value="No">None yet</option><option value="Yes">Yes, I have one</option></select></label>' +
       '<label class="span-all">Work experience<textarea name="experience" rows="3" placeholder="Past jobs, or your school if this is your first job"></textarea></label>' +
       '<label class="check span-all"><input type="checkbox" name="consent" required> I agree that 7-Eleven West Jones Residences may keep and use my details only to process this application, as allowed by the Data Privacy Act of 2012 (RA 10173). *</label>' +

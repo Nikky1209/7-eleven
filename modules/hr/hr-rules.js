@@ -96,7 +96,8 @@
   }
 
   /**
-   * Withholding estimate for one employee working a full schedule (26 days a month).
+   * Withholding estimate for one employee working a full schedule (26 days a month),
+   * or, for a part-timer, their weekly hour limit every week.
    * Uses the same 2026 contribution tables and semi-monthly BIR table as payroll.
    * Minimum wage earners are exempt (RA 10963).
    */
@@ -104,7 +105,8 @@
     const s = settings || {};
     const P = typeof module !== 'undefined' && module.exports ? require('./payroll.js') : root.HRPayroll;
     const mwe = emp.dailyRate <= (s.minimumDailyRate || 0);
-    const monthly = emp.dailyRate * 26;
+    const pt = emp.workSchedule === 'Part-time' && Number(emp.weeklyHours) > 0;
+    const monthly = pt ? r2(emp.dailyRate / (s.regularHours || 8) * Number(emp.weeklyHours) * 52 / 12) : emp.dailyRate * 26;
     const c = P.contributions(monthly, monthly);
     const taxable = r2(Math.max(0, (monthly - c.sssEE - c.phEE - c.piEE) / 2));
     const perPeriod = mwe ? 0 : P.withholdingSemiMonthly(taxable);
@@ -174,7 +176,9 @@
       return hmToMin(st ? st.start : '00:00') - (s.date === yesterday ? 1440 : 0);
     };
     let best = null, bestGap = Infinity;
-    (schedule || []).filter((s) => s.employeeId === empId && (s.date === today || (s.date === yesterday && s.shift === 'N'))).forEach((s) => {
+    // Yesterday's shift still counts after midnight if it crosses midnight (the night shift)
+    const overnight = (code) => { const st = (shiftTypes || []).find((x) => x.code === code); return st && st.end ? hmToMin(st.end) <= hmToMin(st.start) : code === 'N'; };
+    (schedule || []).filter((s) => s.employeeId === empId && (s.date === today || (s.date === yesterday && overnight(s.shift)))).forEach((s) => {
       const d = now - startOf(s);
       if (d >= -120 && d <= 480 && Math.abs(d) < bestGap) { best = s; bestGap = Math.abs(d); }
     });

@@ -8,7 +8,7 @@ Each module **writes only its own keys** (`sales.*`, `finance.*` ...) and **read
 | Key | Written by | Read by |
 |---|---|---|
 | `shared.store`, `shared.products` | all (agree first) | everyone |
-| `hr.employees` (incl. `apps` access record), `hr.schedule`, `hr.attendance`, `hr.settings`, `hr.payrollRuns`, `hr.leaveRequests`, `hr.leavePolicies`, `hr.workflows`, `hr.workflowTemplates`, `hr.apps`, `hr.activity`, `hr.jobOpenings`, `hr.applicants` | HR | Sales (cashier), Manufacturing (cook), Procurement (receiver), Finance (labor cost), BI |
+| `hr.employees` (incl. `apps` access record, `workSchedule` Full-time / Part-time, `weeklyHours`, `hoursPerDay`), `hr.shiftTypes`, `hr.schedule`, `hr.attendance`, `hr.settings`, `hr.payrollRuns`, `hr.leaveRequests`, `hr.leavePolicies`, `hr.workflows`, `hr.workflowTemplates`, `hr.apps`, `hr.activity`, `hr.jobOpenings`, `hr.applicants` | HR | Sales (cashier), Manufacturing (cook), Procurement (receiver), Finance (labor cost), BI |
 | `sales.transactions`, `sales.promos`, `sales.settings` | Sales | Manufacturing (plan), Procurement (stock), Finance (P&L, cash count), BI |
 | `manufacturing.recipes`, `manufacturing.batches`, `manufacturing.wastage`, `manufacturing.settings` | Manufacturing | Procurement (stock), Finance (food cost, wastage), BI |
 | `procurement.materials`, `.suppliers`, `.stockRules`, `.openingStock`, `.purchaseOrders`, `.receipts`, `.adjustments`, `.disasterList` | Procurement | Manufacturing (recipes, stock), Sales (stock), Finance (payables, costs), BI |
@@ -22,6 +22,7 @@ Each module **writes only its own keys** (`sales.*`, `finance.*` ...) and **read
 | HR → All | Employee status: only `Active` people appear on rosters and pickers; `Pre-hire` (onboarding) and `Inactive` (offboarded) are left out. Approved leave removes the person's shifts from `hr.schedule` | `modules/hr/hr-time.js` `decideLeave()`, `hr-workflows.js` |
 | HR → Finance | Labor cost for any period | `modules/finance/finance.js` `laborCost()` runs HR's `HRPayroll.computePay` on attendance |
 | HR → BI | Crew on duty per hour, labor % of sales | `modules/bi/bi.js` `renderOps()`, `laborGross()` |
+| HR → All | Shift types (`hr.shiftTypes`): Morning, Afternoon and Night, plus 4-hour part-time rush shifts (B, L, E, marked `partTime`). Use `ERP.shiftHourList()` / `ERP.onDuty()` instead of hard-coding M/A/N hours, so part-timers count only in the hours they work | `assets/js/store.js`; BI peak-hours chart uses it |
 | HR → Sales | Cashier on duty | `modules/sales/sales.js` `fillCashier()` |
 | Sales → Finance | Net sales, cash expected per shift, e-wallet fees | `modules/finance/pnl.js` `computePnl()`, `expectedCash()` |
 | Sales → Procurement / Manufacturing | Items sold lower stock; sales history drives the production plan | `assets/js/inventory.js`, `modules/manufacturing/manufacturing.js` `planFor()` |

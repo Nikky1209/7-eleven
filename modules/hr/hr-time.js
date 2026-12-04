@@ -18,6 +18,10 @@
       const min = HR.settings().minShiftStaff || {};
       const active = HR.active();
       const name = (id) => HR.name(id);
+      const types = HR.shiftTypes();
+      const codes = [''].concat(types.map((t) => t.code));
+      const ptCodes = types.filter((t) => t.partTime).map((t) => t.code);
+      const over = ERP.overHours(sched, types, active, days[0], days[6]);
 
       const cell = (date, empId) => {
         const lv = R.onLeave(empId, date, reqs);
@@ -25,22 +29,32 @@
         const s = sched.find((x) => x.date === date && x.employeeId === empId);
         const v = s ? s.shift : '';
         return '<td><select data-date="' + date + '" data-emp="' + esc(empId) + '" data-v="' + v + '" aria-label="Shift for ' + esc(name(empId)) + ' on ' + date + '">' +
-          ['', 'M', 'A', 'N'].map((o) => '<option value="' + o + '"' + (o === v ? ' selected' : '') + '>' + (o || 'Off') + '</option>').join('') + '</select></td>';
+          codes.map((o) => '<option value="' + o + '"' + (o === v ? ' selected' : '') + '>' + (o || 'Off') + '</option>').join('') + '</select></td>';
       };
       let html = '<thead><tr><th>Employee</th>' + days.map((d) => {
         const h = hol.find((x) => x.date === d);
         return '<th class="' + (h ? 'holiday' : '') + (d === HR.today ? ' today' : '') + '" title="' + (h ? esc(h.name) : '') + '">' + esc(HR.fmtDate(d)) + (h ? ' ★' : '') + '</th>';
-      }).join('') + '</tr></thead><tbody>';
-      html += active.map((e) => '<tr><td>' + HR.person(e) + '</td>' + days.map((d) => cell(d, e.id)).join('') + '</tr>').join('');
+      }).join('') + '<th class="num">Hours</th></tr></thead><tbody>';
+      html += active.map((e) => {
+        const hrs = ERP.weekHours(sched, types, e.id, days[0]), pt = HR.isPartTime(e), bad = over.some((x) => x.employeeId === e.id);
+        return '<tr><td>' + HR.person(e, pt ? 'Part-time, up to ' + e.weeklyHours + ' hrs a week' : undefined) + '</td>' + days.map((d) => cell(d, e.id)).join('') +
+          '<td class="num"><span class="badge ' + (bad ? 'bad' : pt ? 'ok' : '') + '" title="' + (pt ? 'Part-time limit ' + esc(e.weeklyHours) + ' hours' : 'Scheduled hours') + '">' + hrs + (pt ? ' / ' + esc(e.weeklyHours) : '') + '</span></td></tr>';
+      }).join('');
       html += '</tbody><tfoot>' + ['M', 'A', 'N'].map((code) => '<tr class="coverage"><td>' + SH[code] + ' staff</td>' + days.map((d) => {
         const n = sched.filter((x) => x.date === d && x.shift === code && active.some((e) => e.id === x.employeeId) && !R.onLeave(x.employeeId, d, reqs)).length;
         const need = min[code] || 0;
         return '<td><span class="badge ' + (n < need ? 'bad' : 'ok') + '">' + n + (n < need ? ' / need ' + need : '') + '</span></td>';
-      }).join('') + '</tr>').join('') + '</tfoot>';
+      }).join('') + '<td></td></tr>').join('') +
+        (ptCodes.length ? '<tr class="coverage"><td>Part-time help</td>' + days.map((d) => {
+          const n = sched.filter((x) => x.date === d && ptCodes.includes(x.shift) && active.some((e) => e.id === x.employeeId) && !R.onLeave(x.employeeId, d, reqs)).length;
+          return '<td>' + (n ? '<span class="badge">' + n + '</span>' : '<span class="muted">—</span>') + '</td>';
+        }).join('') + '<td></td></tr>' : '') + '</tfoot>';
 
-      el.innerHTML = '<div class="hr-title"><div><h2>Shift schedule</h2><p class="muted small">M = Morning 6 AM–2 PM · A = Afternoon 2–10 PM · N = Night 10 PM–6 AM. Changes save right away. Approved leave shows as Leave. Sales, Manufacturing and BI read this roster.</p></div>' +
+      el.innerHTML = '<div class="hr-title"><div><h2>Shift schedule</h2><p class="muted small">' + types.map((t) => esc(t.code) + ' = ' + esc(t.name) + ' ' + ERP.t12(t.start) + '–' + ERP.t12(t.end) + (t.partTime ? ' (part-time)' : '')).join(' · ') +
+        '. Part-time shifts add crew at busy hours and do not count toward the minimum. Changes save right away. Approved leave shows as Leave. Sales, Manufacturing and BI read this roster.</p></div>' +
         '<div class="row"><button class="btn btn-ghost btn-sm" id="wk-prev">‹ Prev</button><strong>' + esc(HR.fmtDate(days[0]) + ' – ' + HR.fmtDate(days[6])) + '</strong><button class="btn btn-ghost btn-sm" id="wk-next">Next ›</button>' +
         '<button class="btn btn-ghost btn-sm" id="wk-copy">Copy last week</button></div></div>' +
+        (over.length ? '<div class="notice bad" role="alert"><strong>Over part-time hours:</strong> ' + over.map((x) => esc(name(x.employeeId)) + ' is scheduled ' + x.hours + ' hours this week, over the ' + x.limit + '-hour limit').join(' · ') + '. Remove a shift or change the limit on their profile.</div>' : '') +
         '<div class="card"><div class="table-wrap"><table class="roster">' + html + '</table></div></div>';
 
       el.querySelector('.roster').addEventListener('change', (ev) => {
@@ -96,15 +110,16 @@
 
       // Who should be working right now
       const now = ERP.nowTime(), code = ERP.shiftOf(now), sd = ERP.shiftDate(HR.today, now);
-      const onShift = sched.filter((s) => s.date === sd && s.shift === code);
+      // Everyone whose shift covers this minute, part-timers on a rush shift too
+      const onShift = ERP.onDuty(sched, sh, HR.today, now);
       const board = onShift.map((s) => {
-        const r = all.find((x) => x.date === sd && x.employeeId === s.employeeId);
-        return '<div class="hr-onshift">' + HR.person(HR.emp(s.employeeId), r ? (r.timeOut ? 'Clocked out ' + ERP.t12(r.timeOut) : 'In since ' + ERP.t12(r.timeIn)) : 'Not clocked in') +
+        const r = all.find((x) => x.date === s.date && x.employeeId === s.employeeId);
+        return '<div class="hr-onshift">' + HR.person(HR.emp(s.employeeId), (s.shift !== code ? HR.shiftName(s.shift) + ' · ' : '') + (r ? (r.timeOut ? 'Clocked out ' + ERP.t12(r.timeOut) : 'In since ' + ERP.t12(r.timeIn)) : 'Not clocked in')) +
           (r && !r.timeOut ? '<span class="badge ok">Working</span>' : r ? '<span class="badge">Done</span>' : '<button class="btn btn-orange btn-sm" data-clock="' + esc(s.employeeId) + '">Clock in</button>') + '</div>';
       }).join('');
 
       el.innerHTML = '<div class="hr-title"><div><h2>Time and attendance</h2><p class="muted small">Time in and out per shift. Late, overtime and night hours are worked out from the roster and feed Payroll, Finance labor cost and BI.</p></div></div>' +
-        '<div class="grid two hr-tight"><div class="card"><h3>' + SH[code] + ' shift now · ' + esc(HR.fmtDate(sd)) + '</h3>' + (board || HR.empty('No one is scheduled for this shift.')) + '</div>' +
+        '<div class="grid two hr-tight"><div class="card"><h3>' + esc(HR.shiftName(code)) + ' shift now · ' + esc(HR.fmtDate(sd)) + '</h3>' + (board || HR.empty('No one is scheduled for this shift.')) + '</div>' +
         '<div class="card"><h3>Record time in / out</h3><form id="att-form" class="form-grid">' +
         '<label>Date <input name="date" type="date" required value="' + HR.today + '"></label>' +
         '<label>Employee <select name="employeeId" required>' + HR.options(HR.active().map((e) => [e.id, e.firstName + ' ' + e.lastName])) + '</select></label>' +
@@ -117,7 +132,7 @@
         '<div class="row small hr-badges"><span class="badge">' + list.length + ' records</span><span class="badge warn">' + lates + ' late</span><span class="badge bad">' + absent.length + ' absent (scheduled, no record, not on leave)</span><span class="badge">' + HR.hm(otMin) + ' overtime</span></div>' +
         '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Employee</th><th>Shift</th><th>In</th><th>Out</th><th class="num">Late</th><th class="num">Worked</th><th class="num">OT</th><th class="num">Night</th><th></th></tr></thead><tbody>' +
         (rows || '<tr><td colspan="10" class="muted">No records in this range.</td></tr>') + '</tbody></table></div>' +
-        (absent.length ? '<h3 class="hr-sub">Absences</h3><p class="small">' + absent.map((s) => esc(HR.name(s.employeeId)) + ' (' + esc(HR.fmtDate(s.date)) + ', ' + SH[s.shift] + ')').join(' · ') + '</p>' : '') + '</div>';
+        (absent.length ? '<h3 class="hr-sub">Absences</h3><p class="small">' + absent.map((s) => esc(HR.name(s.employeeId)) + ' (' + esc(HR.fmtDate(s.date)) + ', ' + esc(HR.shiftName(s.shift)) + ')').join(' · ') + '</p>' : '') + '</div>';
 
       const f = el.querySelector('#att-form');
       const sync = () => { const s = sched.find((x) => x.date === f.date.value && x.employeeId === f.employeeId.value); if (s) f.shift.value = s.shift; };

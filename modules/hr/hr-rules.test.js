@@ -79,3 +79,14 @@ pu = R.decidePunch('E3', '2026-12-01', '04:30', sch, [{ employeeId: 'E3', date: 
 assert.strictEqual(pu.action, 'in', 'yesterday\'s finished afternoon shift does not block an early punch');
 
 console.log('All HR rules tests passed.');
+
+// Part-timers: a 4-hour rush shift that does not cross midnight is not picked up the next day
+const st4 = st3.map((s) => Object.assign({ end: { M: '14:00', A: '22:00', N: '06:00' }[s.code] }, s)).concat([{ code: 'E', start: '17:00', end: '21:00' }]);
+pu = R.decidePunch('E4', '2026-12-01', '17:05', [{ employeeId: 'E4', date: '2026-12-01', shift: 'E' }], [], st4);
+assert.deepStrictEqual([pu.action, pu.shift, pu.lateMin, pu.scheduled], ['in', 'E', 5, true]);
+pu = R.decidePunch('E4', '2026-12-02', '00:30', [{ employeeId: 'E4', date: '2026-12-01', shift: 'E' }], [], st4);
+assert.strictEqual(pu.scheduled, false, 'yesterday\'s evening rush shift is over by midnight');
+// Tax estimate for a part-timer uses their weekly hours, not 26 full days
+const pt = { dailyRate: 800, workSchedule: 'Part-time', weeklyHours: 24 };
+assert.ok(R.taxEstimate(pt, { minimumDailyRate: 582, regularHours: 8 }).annualGross < R.taxEstimate({ dailyRate: 800 }, { minimumDailyRate: 582, regularHours: 8 }).annualGross / 1.5);
+console.log('hr-rules part-time tests passed');

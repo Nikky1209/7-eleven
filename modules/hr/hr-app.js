@@ -76,6 +76,11 @@
     templates: () => ERP.get(K.tpl, []),
     appList: () => ERP.get(K.apps, []),
     policy: (code) => HR.policies().find((p) => p.code === code) || { code, name: code },
+    /** "Morning", "Evening rush", ... from the shift types. */
+    shiftName: (code) => (HR.shiftTypes().find((s) => s.code === code) || { name: code }).name,
+    isPartTime: (e) => !!e && e.workSchedule === 'Part-time',
+    /** Hours a leave day is paid for: a part-timer's usual shift, everyone else a full day. */
+    leaveHours: (e) => HRPayroll.leaveHours(e, HR.settings()),
 
     /** Record who did what. Shown on Home and on each profile. */
     log(employeeId, text) {

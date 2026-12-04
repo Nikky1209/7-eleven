@@ -10,7 +10,9 @@
   HR.EMP_FIELDS = [
     ['Personal', [['firstName', 'First name', 'text', 1], ['lastName', 'Last name', 'text', 1], ['email', 'Email', 'email'], ['phone', 'Mobile number'],
       ['birthDate', 'Birthday', 'date'], ['civilStatus', 'Civil status', 'select', 0, ['Single', 'Married', 'Widowed', 'Separated', 'Solo parent']], ['address', 'Home address']]],
-    ['Job and pay', [['position', 'Position', 'select', 1, POSITIONS], ['employmentType', 'Employment type', 'select', 1, TYPES], ['department', 'Department'],
+    ['Job and pay', [['position', 'Position', 'select', 1, POSITIONS], ['employmentType', 'Employment type', 'select', 1, TYPES],
+      ['workSchedule', 'Full-time or part-time', 'select', 1, ['Full-time', 'Part-time']], ['weeklyHours', 'Most hours a week (part-time)', 'number'], ['hoursPerDay', 'Usual hours a shift (part-time)', 'number'],
+      ['department', 'Department'],
       ['managerId', 'Reports to', 'manager'], ['dateHired', 'Start date', 'date', 1], ['contractEnd', 'Contract end (contractual only)', 'date'],
       ['dailyRate', 'Daily rate (₱)', 'number', 1], ['status', 'Status', 'select', 1, ['Pre-hire', 'Active', 'Inactive']],
       ['pin', 'Crew PIN (4 digits, for My HR and the time clock)', 'pin']]],
@@ -178,6 +180,7 @@
         '<div class="grid two hr-tight">' +
         '<div class="card"><h3>Personal</h3>' + dl([['Email', esc(e.email)], ['Mobile', esc(e.phone)], ['Birthday', e.birthDate ? esc(HR.fmtDate(e.birthDate, true)) : ''], ['Civil status', esc(e.civilStatus)], ['Address', esc(e.address)]]) + '</div>' +
         '<div class="card"><h3>Job</h3>' + dl([['Position', esc(e.position)], ['Department', esc(e.department)], ['Employment type', esc(e.employmentType)],
+          ['Schedule', HR.isPartTime(e) ? 'Part-time, up to ' + esc(e.weeklyHours) + ' hours a week, about ' + esc(HR.leaveHours(e)) + ' hours a shift' : 'Full-time'],
           ['Probation ends', prob ? esc(HR.fmtDate(prob, true)) + ' <span class="small muted">(6 months, Labor Code Art. 296)</span>' : ''],
           ['Contract ends', e.contractEnd ? esc(HR.fmtDate(e.contractEnd, true)) : ''], ['Direct reports', reports.map((r) => '<a href="#/people/' + esc(r.id) + '">' + esc(r.firstName + ' ' + r.lastName) + '</a>').join(', ')]]) + '</div>' +
         '<div class="card"><h3>Emergency contact</h3>' + dl([['Name', esc(e.emergencyName)], ['Relationship', esc(e.emergencyRelation)], ['Phone', esc(e.emergencyPhone)]]) + '</div>' +
@@ -219,12 +222,14 @@
           (a.lateMin ? '<span class="badge ' + (a.lateMin > 15 ? 'bad' : 'warn') + '">' + a.lateMin + ' min</span>' : '—') + '</td><td class="num">' + (a.open ? '—' : HR.hm(a.workedMin)) + '</td><td class="num">' + (a.otMin ? HR.hm(a.otMin) : '—') + '</td></tr>';
       }).join('');
       const week = Array.from({ length: 7 }, (_, i) => ERP.addDays(HR.mondayOf(HR.today), i));
-      const SH = { M: 'Morning', A: 'Afternoon', N: 'Night' };
+      const wkHrs = ERP.weekHours(sched, HR.shiftTypes(), e.id, week[0]);
+      const over = HR.isPartTime(e) && wkHrs > Number(e.weeklyHours);
       box.innerHTML = '<div class="grid hr-kpis">' + HR.kpi('Attendance, last 14 days', past.length ? Math.round(showed / past.length * 100) + '%' : '—', '', showed + ' of ' + past.length + ' scheduled shifts') +
-        HR.kpi('Late arrivals', lates, lates > 2 ? 'warn' : '') + HR.kpi('Overtime', HR.hm(ot)) + '</div>' +
+        HR.kpi('Late arrivals', lates, lates > 2 ? 'warn' : '') + HR.kpi('Overtime', HR.hm(ot)) +
+        HR.kpi('Hours this week', wkHrs, over ? 'bad' : '', HR.isPartTime(e) ? (over ? 'Over the ' : 'Part-time limit ') + esc(e.weeklyHours) + (over ? '-hour part-time limit' : ' hours') : 'Scheduled') + '</div>' +
         '<div class="card"><h3>This week</h3><div class="hr-week">' + week.map((d) => {
           const s = sched.find((x) => x.date === d), lv = R.onLeave(e.id, d, HR.leaveReqs());
-          return '<div class="' + (d === HR.today ? 'today' : '') + '"><small>' + esc(HR.fmtDate(d)) + '</small><strong>' + (lv ? 'Leave' : s ? SH[s.shift] : 'Off') + '</strong></div>';
+          return '<div class="' + (d === HR.today ? 'today' : '') + '"><small>' + esc(HR.fmtDate(d)) + '</small><strong>' + (lv ? 'Leave' : s ? esc(HR.shiftName(s.shift)) : 'Off') + '</strong></div>';
         }).join('') + '</div></div>' +
         '<div class="card"><h3>Time records, last 14 days</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Shift</th><th>In</th><th>Out</th><th class="num">Late</th><th class="num">Worked</th><th class="num">OT</th></tr></thead><tbody>' +
         (rows || '<tr><td colspan="7" class="muted">No time records.</td></tr>') + '</tbody></table></div></div>';

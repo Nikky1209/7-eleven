@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Procurement | West Jones ERP</title>
   <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="procurement.css">
 </head>
 <body data-module="procurement">
   <header id="app-nav"></header>
@@ -18,7 +19,7 @@
       <div class="grid mini-stats" id="proc-stats"></div>
     </div>
 
-    <div class="tabs" role="tablist">
+    <div class="tabs" role="tablist" aria-label="Procurement sections">
       <button class="active" data-tab="stock">Stock levels</button>
       <button data-tab="orders">Purchase orders</button>
       <button data-tab="receiving">Receiving</button>
@@ -30,16 +31,17 @@
     <!-- ===== Stock ===== -->
     <section class="tab-panel active" id="tab-stock">
       <div class="card">
-        <div class="row" style="justify-content:space-between">
+        <div class="row stock-toolbar" style="justify-content:space-between">
           <div>
             <h2>Stock on hand</h2>
             <p class="small muted">Worked out live from deliveries, food production, wastage and paid sales. "Days left" uses the last 7 days' average use.</p>
           </div>
           <div class="row">
-            <div class="chips" id="stock-filter"></div>
-            <button class="btn btn-orange" id="stock-reorder">Create orders for low items</button>
+            <label class="stock-search">Search inventory<input type="search" id="stock-search" placeholder="Search item, code or supplier…"></label>
+            <button class="btn btn-orange" id="stock-reorder">Reorder low stock</button>
           </div>
         </div>
+        <div class="inventory-filters"><div class="chips" id="stock-filter"></div><span id="stock-result-count" class="small muted" aria-live="polite"></span></div>
         <div class="table-wrap"><table id="stock-table"></table></div>
       </div>
       <div class="grid two">

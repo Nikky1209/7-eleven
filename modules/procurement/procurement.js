@@ -18,7 +18,15 @@
   const fmtQty = (n) => (Math.round(n * 100) / 100).toLocaleString('en-PH');
 
   /* ---------------- Tabs ---------------- */
+  $$('.tabs button').forEach((b) => {
+    b.id = 'nav-' + b.dataset.tab; b.setAttribute('role', 'tab');
+    b.setAttribute('aria-controls', 'tab-' + b.dataset.tab);
+    const panel = $('#tab-' + b.dataset.tab);
+    panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', b.id);
+  });
   function showTab(name) {
+    if (!$('#tab-' + name)) name = 'stock';
+    $$('.tabs button').forEach((b) => { b.setAttribute('aria-selected', String(b.dataset.tab === name)); b.tabIndex = b.dataset.tab === name ? 0 : -1; });
     $$('.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
     $$('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + name));
     try { sessionStorage.setItem('procurement.tab', name); } catch (e) { /* ignore */ }
@@ -26,6 +34,13 @@
   }
   $$('.tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
+  $('.tabs').addEventListener('keydown', (ev) => {
+    const buttons = $$('.tabs button'), i = buttons.indexOf(document.activeElement);
+    if (i < 0 || !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(ev.key)) return;
+    ev.preventDefault();
+    const next = ev.key === 'Home' ? 0 : ev.key === 'End' ? buttons.length - 1 : (i + (ev.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
+    buttons[next].click(); buttons[next].focus();
+  });
   /* ---------------- Stock ---------------- */
   let inv, onHand, items, avgUse;
   function loadStock() {
@@ -58,27 +73,34 @@
 
   let stockFilter = 'All';
   function renderStock() {
-    const F = ['All', 'Low', 'Out', 'Products', 'Raw materials'];
+    const F = ['All', 'Attention', 'Low', 'Out', 'Products', 'Raw materials'];
     $('#stock-filter').innerHTML = F.map((f) => '<button class="chip' + (f === stockFilter ? ' on' : '') + '" data-f="' + f + '">' + f + '</button>').join('');
     const R = rules();
+    const search = $('#stock-search').value.trim().toLowerCase();
     const list = items.filter((i) => {
+      if (search && !(i.name + ' ' + i.sku + ' ' + supName((R[i.sku] || {}).supplierId)).toLowerCase().includes(search)) return false;
       const st = statusOf(i.sku);
-      return stockFilter === 'All' || (stockFilter === 'Low' && st === 'low') || (stockFilter === 'Out' && st === 'out') ||
+      return stockFilter === 'All' || (stockFilter === 'Attention' && st !== 'ok') || (stockFilter === 'Low' && st === 'low') || (stockFilter === 'Out' && st === 'out') ||
         (stockFilter === 'Products' && i.kind === 'Product') || (stockFilter === 'Raw materials' && i.kind === 'Raw material');
     });
-    $('#stock-table').innerHTML = '<thead><tr><th>Code</th><th>Item</th><th>Type</th><th class="num">On hand</th><th class="num">Reorder at</th><th class="num">On order</th><th class="num">Avg use / day</th><th class="num">Days left</th><th>Supplier</th><th>Status</th><th class="num">Value</th><th></th></tr></thead><tbody>' +
+    $('#stock-result-count').textContent = list.length + ' of ' + items.length + ' items';
+    $('#stock-table').innerHTML = '<thead><tr><th>Item code</th><th>Item</th><th>Type</th><th class="num">On hand</th><th class="num">Reorder at</th><th class="num">On order</th><th class="num">Avg use / day</th><th class="num">Days left</th><th>Supplier</th><th>Status</th><th class="num">Value</th><th></th></tr></thead><tbody>' +
       list.map((i) => {
         const q = onHand[i.sku] || 0, r = R[i.sku] || {}, st = statusOf(i.sku), use = avgUse[i.sku] || 0;
         const days = use ? q / use : Infinity;
         return '<tr class="' + (st === 'ok' ? '' : st) + '"><td>' + esc(i.sku) + '</td><td>' + esc(i.name) + '</td><td>' + esc(i.kind) + '</td><td class="num"><strong>' + fmtQty(q) + '</strong> ' + esc(i.unit) +
           '</td><td class="num">' + fmtQty(r.reorderPoint || 0) + '</td><td class="num">' + (onOrder(i.sku) ? fmtQty(onOrder(i.sku)) : '—') + '</td><td class="num">' + fmtQty(use) +
           '</td><td class="num">' + (days === Infinity ? '—' : days.toFixed(1)) + '</td><td>' + esc(supName(r.supplierId)) + '</td><td>' +
-          (st === 'out' ? '<span class="badge bad">Out</span>' : st === 'low' ? '<span class="badge warn">Reorder</span>' : '<span class="badge ok">OK</span>') +
-          '</td><td class="num">' + peso(q * i.cost) + '</td><td><button class="btn btn-ghost btn-sm" data-hist="' + esc(i.sku) + '">History</button></td></tr>';
-      }).join('') + '</tbody><tfoot><tr><td colspan="10">Stock value (at cost)</td><td class="num">' + peso(ERP.sum(list, (i) => (onHand[i.sku] || 0) * i.cost)) + '</td><td></td></tr></tfoot>';
+          (st === 'out' ? '<span class="badge bad">Out of stock</span>' : st === 'low' ? '<span class="badge warn">Reorder</span>' : '<span class="badge ok">In stock</span>') +
+          '</td><td class="num">' + peso(q * i.cost) + '</td><td><div class="table-actions"><button class="btn btn-ghost btn-sm" data-reorder="' + esc(i.sku) + '">Reorder</button><button class="btn btn-ghost btn-sm" data-hist="' + esc(i.sku) + '">History</button></div></td></tr>';
+      }).join('') + (list.length ? '' : '<tr><td colspan="12" class="muted">No items match your search and filters.</td></tr>') + '</tbody><tfoot><tr><td colspan="10">Stock value (at cost)</td><td class="num">' + peso(ERP.sum(list, (i) => (onHand[i.sku] || 0) * i.cost)) + '</td><td></td></tr></tfoot>';
   }
+  $('#stock-search').addEventListener('input', renderStock);
   $('#stock-filter').addEventListener('click', (ev) => { const f = ev.target.dataset.f; if (f) { stockFilter = f; renderStock(); } });
-  $('#stock-table').addEventListener('click', (ev) => { const s = ev.target.dataset.hist; if (s) renderHistory(s); });
+  $('#stock-table').addEventListener('click', (ev) => { const s = ev.target.dataset.hist;
+    if (s) { renderHistory(s); $('#hist-title').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    const sku = ev.target.dataset.reorder;
+    if (sku) { const r = rules()[sku] || {}; fillPoForm(null); poForm.supplierId.value = r.supplierId || suppliers()[0]?.id || ''; poLines = [{ sku, qty: r.reorderQty || 10, unitCost: ERPInventory.unitCost(sku, inv) }]; showTab('orders'); renderPoLines(); poForm.supplierId.focus(); } });
 
   function renderHistory(sku) {
     const mv = ERPInventory.movements(inv).filter((m) => m.sku === sku).sort((a, b) => a.date.localeCompare(b.date));
@@ -186,10 +208,10 @@
 
   let poFilter = 'Open';
   function renderPOs() {
-    const F = ['Open', 'Draft', 'Sent', 'Received', 'All'];
-    $('#po-filter').innerHTML = F.map((f) => '<button class="chip' + (f === poFilter ? ' on' : '') + '" data-f="' + f + '">' + f + '</button>').join('');
+    const F = ['Open', 'Draft', 'Sent', 'Partially received', 'Received', 'All'];
+    $('#po-filter').innerHTML = F.map((f) => '<button class="chip' + (f === poFilter ? ' on' : '') + '" data-f="' + f + '">' + (f === 'Sent' ? 'Ordered' : f) + '</button>').join('');
     const list = ERP.get(K.po, []).filter((p) => poFilter === 'All' || p.status === poFilter ||
-      (poFilter === 'Open' && ['Draft', 'Sent', 'Partially received'].includes(p.status)) || (poFilter === 'Received' && p.status === 'Partially received')).slice().reverse();
+      (poFilter === 'Open' && ['Draft', 'Sent', 'Partially received'].includes(p.status))).slice().reverse();
     const badge = { Draft: '', Sent: 'warn', 'Partially received': 'warn', Received: 'ok', Cancelled: 'bad' };
     $('#po-table').innerHTML = '<thead><tr><th>PO</th><th>Supplier</th><th>Ordered</th><th>Expected</th><th>Items</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead><tbody>' +
       (list.map((p) => {
@@ -197,16 +219,16 @@
         const act = p.status === 'Draft' ? '<button class="btn btn-sm" data-send="' + p.id + '">Send</button> <button class="btn btn-ghost btn-sm" data-edit="' + p.id + '">Edit</button> <button class="btn btn-ghost btn-sm" data-cancel="' + p.id + '">Cancel</button>'
           : ['Sent', 'Partially received'].includes(p.status) ? '<button class="btn btn-sm btn-orange" data-receive="' + p.id + '">Receive</button> ' + (p.status === 'Sent' ? '<button class="btn btn-ghost btn-sm" data-cancel="' + p.id + '">Cancel</button>' : '<button class="btn btn-ghost btn-sm" data-close="' + p.id + '">Close</button>') : '';
         return '<tr><td>' + esc(p.id) + '</td><td>' + esc(supName(p.supplierId)) + '</td><td>' + esc(p.date) + '</td><td>' + esc(p.expectedDate) + (late ? ' <span class="badge bad">Late</span>' : '') +
-          '</td><td>' + p.lines.length + ' items</td><td class="num">' + peso(ERP.sum(p.lines, (l) => l.qty * l.unitCost)) + '</td><td><span class="badge ' + (badge[p.status] || '') + '">' + esc(p.status) + '</span></td><td>' + act + '</td></tr>';
+          '</td><td>' + p.lines.length + ' items</td><td class="num">' + peso(ERP.sum(p.lines, (l) => l.qty * l.unitCost)) + '</td><td><span class="badge ' + (badge[p.status] || '') + '">' + esc(p.status === 'Sent' ? 'Ordered' : p.status) + '</span></td><td>' + act + '</td></tr>';
       }).join('') || '<tr><td colspan="8" class="muted">No orders.</td></tr>') + '</tbody>';
   }
-  $('#po-filter').addEventListener('click', (ev) => { const f = ev.target.dataset.f; if (f) { poFilter = f; renderPOs(); } });
+  $('#po-filter').addEventListener('click', (ev) => { const f = ev.target.dataset.f; if (f) { poFilter = f; refreshAll(); } });
   $('#po-table').addEventListener('click', (ev) => {
     const d = ev.target.dataset;
-    if (d.send) { ERP.update(K.po, d.send, { status: 'Sent', sentAt: new Date().toISOString() }); renderPOs(); }
+    if (d.send) { ERP.update(K.po, d.send, { status: 'Sent', sentAt: new Date().toISOString() }); refreshAll(); }
     if (d.edit) { fillPoForm(ERP.get(K.po, []).find((p) => p.id === d.edit)); poForm.scrollIntoView({ behavior: 'smooth' }); }
-    if (d.cancel && window.confirm('Cancel ' + d.cancel + '?')) { ERP.update(K.po, d.cancel, { status: 'Cancelled' }); renderPOs(); }
-    if (d.close && window.confirm('Close ' + d.close + ' without receiving the rest?')) { ERP.update(K.po, d.close, { status: 'Received', closedShort: true }); renderPOs(); }
+    if (d.cancel && window.confirm('Cancel ' + d.cancel + '?')) { ERP.update(K.po, d.cancel, { status: 'Cancelled' }); refreshAll(); }
+    if (d.close && window.confirm('Close ' + d.close + ' without receiving the rest?')) { ERP.update(K.po, d.close, { status: 'Received', closedShort: true }); refreshAll(); }
     if (d.receive) { showTab('receiving'); $('#rc-po').value = d.receive; renderReceiveLines(); }
   });
 
@@ -225,12 +247,21 @@
     const po = ERP.get(K.po, []).find((p) => p.id === $('#rc-po').value);
     $('#rc-save').disabled = !po;
     if (!po) { $('#rc-lines').innerHTML = '<tbody><tr><td class="muted">Nothing to receive. Send a purchase order first.</td></tr></tbody>'; return; }
-    $('#rc-lines').innerHTML = '<thead><tr><th>Item</th><th class="num">Ordered</th><th class="num">Already received</th><th class="num">Received now</th><th>Note (short, damaged ...)</th></tr></thead><tbody>' +
+    $('#rc-lines').innerHTML = '<thead><tr><th>Item</th><th class="num">Ordered</th><th class="num">Already received</th><th class="num">Received now</th><th>Difference</th><th>Note (short, damaged ...)</th></tr></thead><tbody>' +
       po.lines.map((l, i) => {
         const got = receivedFor(po.id, l.sku), left = Math.max(0, r2(l.qty - got));
-        return '<tr><td>' + esc(itemName(l.sku)) + '</td><td class="num">' + fmtQty(l.qty) + '</td><td class="num">' + fmtQty(got) + '</td><td class="num"><input type="number" min="0" step="any" style="width:90px" data-rc="' + i + '" value="' + left + '"></td><td><input data-note="' + i + '" placeholder="optional"></td></tr>';
+        return '<tr><td>' + esc(itemName(l.sku)) + '</td><td class="num">' + fmtQty(l.qty) + '</td><td class="num">' + fmtQty(got) + '</td><td class="num"><input type="number" min="0" step="any" style="width:90px" data-rc="' + i + '" value="' + left + '"></td><td class="receipt-variance" data-variance="' + i + '">Matches remaining</td><td><input data-note="' + i + '" placeholder="optional"></td></tr>';
       }).join('') + '</tbody>';
   }
+  $('#rc-lines').addEventListener('input', (ev) => {
+    const index = ev.target.dataset.rc; if (index === undefined) return;
+    const po = ERP.get(K.po, []).find((p) => p.id === $('#rc-po').value); if (!po) return;
+    const line = po.lines[Number(index)];
+    const remaining = Math.max(0, r2(line.qty - receivedFor(po.id, line.sku)));
+    const difference = r2(Number(ev.target.value) - remaining);
+    ev.target.closest('tr').classList.toggle('receipt-difference', difference !== 0);
+    $('[data-variance="' + index + '"]').textContent = difference ? (difference > 0 ? '+' : '') + fmtQty(difference) + ' ' + itemUnit(line.sku) : 'Matches remaining';
+  });
   $('#rc-po').addEventListener('change', renderReceiveLines);
   $('#rc-save').addEventListener('click', () => {
     const po = ERP.get(K.po, []).find((p) => p.id === $('#rc-po').value); if (!po) return;
@@ -347,5 +378,5 @@
   refreshAll();
   let saved = null;
   try { saved = sessionStorage.getItem('procurement.tab'); } catch (e) { /* ignore */ }
-  if (saved && $('#tab-' + saved)) showTab(saved);
+  showTab(saved && $('#tab-' + saved) ? saved : 'stock');
 })();

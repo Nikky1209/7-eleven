@@ -148,6 +148,18 @@ After the desk research, the group interviewed the store manager and 3–5 crew 
 
 **Ethics:** consent was asked first, names were not recorded, and notes are anonymous (e.g., "Crew A").
 
+### 2.3 Software development methodology (Agile)
+
+The requirements were gathered with the descriptive design above (2.1–2.2); the module was built with Agile software development, which delivers working software in short iterations and adapts to changing requirements [H10]. The group used a simplified Scrum: a prioritized product backlog, built from the ten problems in 3.1 and the interview answers, was worked through in short, time-boxed sprints, each ending in a review of a working version [H11]. The backlog was refined after each review as new needs came up, such as job applications and part-time crew.
+
+| Sprint | Dates | Delivered for HR |
+|---|---|---|
+| 1 | 28 Nov 2026 | Shared layout, login and data store; first working HR module (with the other five modules) |
+| 2 | 29–30 Nov 2026 | HR rebuilt around one employee record; My HR self-service and store time clock; 2026 contribution and withholding tables; short-shift warning on leave approvals |
+| 3 | 4 Dec 2026 | Defense review: public job application page and applicant tracker; part-time rush shifts with weekly hour limits; a full pay period of sample data; phone layout fixes |
+
+Each backlog item was built on its own GitHub branch, checked with automated tests of the pay, leave and staffing rules and by opening every affected page in a browser at several dates and times, and submitted as a pull request that a group member reviewed and approved. Each merge was published on GitHub Pages so the group could try the latest version and add feedback to the backlog for the next sprint.
+
 ---
 
 ## 3. Results
@@ -271,3 +283,5 @@ See [1.7 Limitations](#17-limitations).
 - **[H7]** Bossjob. (2026, Aug 6). *Store supervisor (Ayala Center Cebu)* [job posting, ALBERTO Group of Companies]. https://bossjob.ph/en-us/job/branch-supervisor-cebu-536795
 - **[H8]** PhilJobNet. (n.d.). *Store supervisor* [job vacancy, SM Fashion Group, Mandaue City]. https://philjobnet.gov.ph/job-vacancies/job/store-supervisor-1029201
 - **[H9]** Manila Bulletin. (2025, Nov 25). *7-Eleven Philippine operator's profit retreats 7.8% as same-store sales drop.* https://mb.com.ph/2025/11/25/7-eleven-philippine-operators-profit-retreats-78-as-same-store-sales-drop
+- **[H10]** Beck, K., Beedle, M., van Bennekum, A., Cockburn, A., Cunningham, W., Fowler, M., Grenning, J., Highsmith, J., Hunt, A., Jeffries, R., Kern, J., Marick, B., Martin, R. C., Mellor, S., Schwaber, K., Sutherland, J., & Thomas, D. (2001). *Manifesto for Agile Software Development.* https://agilemanifesto.org/
+- **[H11]** Schwaber, K., & Sutherland, J. (2020). *The Scrum Guide: The definitive guide to Scrum: The rules of the game.* https://scrumguides.org/scrum-guide.html

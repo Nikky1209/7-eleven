@@ -121,3 +121,9 @@ details summary { cursor: pointer; color: var(--green); margin-top: 8px; }
   .bi-layout { display: block; }
   .bi-side { display: none; }
 }
+
+/* ===== Home tab ===== */
+.hm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.hm-head h2 { margin: 0; }
+.hm-head .btn { flex: none; white-space: nowrap; }
+.hm-mini { font-size: .9rem; }

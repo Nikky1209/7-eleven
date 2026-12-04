@@ -4,7 +4,7 @@
  * and loads this script AFTER store.js, the seed files and data/accounts.js.
  *
  * Pages set <body data-module="hr"> (or "home", "login", "denied").
- * - Not logged in      -> sent to login.html
+ * - Not logged in      -> sent to the login page (index.html)
  * - Wrong module role  -> sent to denied.html
  * - admin              -> can open everything
  */
@@ -79,7 +79,7 @@
     },
     logout() {
       try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* ignore */ }
-      location.href = ROOT + 'login.html';
+      location.href = ROOT;
     },
     canOpen(moduleId, u) {
       u = u || Auth.user();
@@ -106,7 +106,7 @@
   const isCrew = !!user && user.role === 'crew';
 
   if (current !== 'login') {
-    if (!user) { document.documentElement.style.visibility = 'hidden'; location.replace(ROOT + 'login.html?next=' + encodeURIComponent(location.pathname)); return; }
+    if (!user) { document.documentElement.style.visibility = 'hidden'; location.replace(ROOT + '?next=' + encodeURIComponent(location.pathname)); return; }
     if ((isModule || isApp) && !Auth.canOpen(current, user)) { document.documentElement.style.visibility = 'hidden'; location.replace(ROOT + 'denied.html?m=' + current); return; }
   }
 
@@ -116,7 +116,7 @@
     const visible = isCrew ? [{ id: 'crew', name: 'My HR', href: ROOT + 'modules/hr/crew.html', icon: 'hr' }] : MODULES.filter((m) => Auth.canOpen(m.id, user));
     const hrefOf = (m) => m.href || ROOT + 'modules/' + m.id + '/index.html';
     nav.innerHTML =
-      '<a class="brand" href="' + (user ? Auth.homeFor(user) : ROOT + 'login.html') + '">' +
+      '<a class="brand" href="' + (user ? Auth.homeFor(user) : ROOT) + '">' +
       '<span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>' +
       '<span><strong>West Jones ERP</strong><small>7-Eleven West Jones Residences</small></span></a>' +
       (user ? '<button class="nav-toggle" aria-label="Menu" aria-expanded="false">☰</button>' +

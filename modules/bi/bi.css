@@ -1,5 +1,5 @@
 /* BI-only styles */
-.kpis { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.kpis { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 .kpis .kpi { background: #fff; border: 1px solid var(--line); }
 .bi-axis { font-size: 11px; fill: #5f6b63; font-family: "Barlow", system-ui, sans-serif; }
 .bi-target { fill: #c8102e; font-weight: 600; }
@@ -10,6 +10,7 @@
 .bi-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
 details summary { cursor: pointer; color: var(--green); margin-top: 8px; }
 
+/* ===== Tab bar: same look as Procurement ===== */
 .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -67,6 +68,24 @@ details summary { cursor: pointer; color: var(--green); margin-top: 8px; }
   font-weight: 600;
 }
 
+/* ===== Full screen width (cuts the big side gaps) ===== */
+body[data-module="bi"] main {
+  max-width: none !important;
+  width: auto !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: clamp(16px, 4.2vw, 80px) !important;
+  padding-right: clamp(16px, 4.2vw, 80px) !important;
+  box-sizing: border-box;
+}
+.grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.card { box-sizing: border-box; }
+.table-wrap { overflow-x: auto; }
+.table-wrap table { width: 100%; }
+
+@media (max-width: 900px) {
+  .grid.two { grid-template-columns: 1fr; }
+}
 @media (max-width: 600px) {
   .tabs button { padding: 10px 14px 8px; }
 }

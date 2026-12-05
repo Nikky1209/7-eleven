@@ -10,7 +10,6 @@
 .bi-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
 details summary { cursor: pointer; color: var(--green); margin-top: 8px; }
 
-/* ===== Tab bar: same look as Procurement (white card, pill tabs, green underline on active) ===== */
 .tabs {
   display: flex;
   flex-wrap: wrap;

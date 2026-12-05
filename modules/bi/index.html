@@ -27,108 +27,31 @@
       <!-- ===== Sidebar ===== -->
       <aside class="bi-side">
         <div class="tabs" role="tablist" aria-orientation="vertical">
-
-          <!-- Home keeps data-tab="dash" so bi.js and old links keep working -->
           <button class="active" data-tab="dash">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
-            <span>Home</span>
-          </button>
-
-          <div class="side-group">Analysis</div>
-          <button data-tab="sales">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg>
-            <span>Sales</span>
-          </button>
-          <button data-tab="costs">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1"/></svg>
-            <span>Costs &amp; waste</span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Dashboard</span>
           </button>
           <button data-tab="ops">
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
-            <span>Operations</span>
+            <span>Peak hours vs. staff</span>
           </button>
           <button data-tab="events">
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 18a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 6.5 18"/><path d="M12 12l-2 4h4l-2 4"/></svg>
-            <span>Weather &amp; outages</span>
+            <span>Weather / outage impact</span>
           </button>
-
-          <div class="side-group">Settings</div>
           <button data-tab="targets">
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
             <span>Targets</span>
           </button>
-
         </div>
       </aside>
 
       <div class="bi-content">
 
-        <!-- ===== Home: the important part of every page ===== -->
+        <!-- ===== Dashboard ===== -->
         <section class="tab-panel active" id="tab-dash">
           <div class="grid kpis" id="kpis"></div>
-
-          <div class="card hm-card" style="margin-top:16px">
-            <div class="hm-head">
-              <div><h2>Net sales per day</h2><p class="small muted">Orange bars = days with a logged event. Dashed line = daily target.</p></div>
-              <button class="btn btn-ghost btn-sm" data-goto="sales">Open Sales →</button>
-            </div>
-            <div id="h-ch-daily"></div>
-          </div>
-
-          <div class="grid two">
-            <div class="card hm-card">
-              <div class="hm-head">
-                <h2>Top products</h2>
-                <button class="btn btn-ghost btn-sm" data-goto="sales">Open Sales →</button>
-              </div>
-              <div id="h-ch-top" class="hbars"></div>
-            </div>
-            <div class="card hm-card">
-              <div class="hm-head">
-                <h2>Labor cost vs target</h2>
-                <button class="btn btn-ghost btn-sm" data-goto="costs">Open Costs →</button>
-              </div>
-              <div id="h-ch-labor"></div>
-            </div>
-          </div>
-
-          <div class="grid two">
-            <div class="card hm-card">
-              <div class="hm-head">
-                <div><h2>Stock alerts</h2><p class="small muted">Top items to reorder</p></div>
-                <button class="btn btn-ghost btn-sm" data-goto="ops">Open Operations →</button>
-              </div>
-              <div class="table-wrap"><table id="h-tb-stock"></table></div>
-            </div>
-            <div class="card hm-card">
-              <div class="hm-head">
-                <div><h2>Cash over / short</h2><p class="small muted">Latest shifts</p></div>
-                <button class="btn btn-ghost btn-sm" data-goto="ops">Open Operations →</button>
-              </div>
-              <div class="table-wrap"><table id="h-tb-cash"></table></div>
-            </div>
-          </div>
-
-          <div class="grid two">
-            <div class="card hm-card">
-              <div class="hm-head">
-                <div><h2>Weather &amp; outage impact</h2><p class="small muted">Event days vs normal days</p></div>
-                <button class="btn btn-ghost btn-sm" data-goto="events">Open Weather →</button>
-              </div>
-              <div class="table-wrap"><table id="h-tb-events"></table></div>
-            </div>
-            <div class="card hm-card">
-              <div class="hm-head">
-                <div><h2>Targets</h2><p class="small muted">Set the dashed lines and red tiles you see across BI, Finance and Manufacturing.</p></div>
-                <button class="btn btn-ghost btn-sm" data-goto="targets">Edit targets →</button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ===== Sales ===== -->
-        <section class="tab-panel" id="tab-sales">
-          <div class="card">
+          <div class="card" style="margin-top:16px">
             <h2>Net sales per day</h2>
             <p class="small muted">Orange bars are days with a logged event (rain, outage ...). Dashed line = daily target. Hover a bar for details.</p>
             <div id="ch-daily"></div>
@@ -136,25 +59,21 @@
           </div>
           <div class="grid two">
             <div class="card">
+              <h2>Labor cost as % of sales</h2>
+              <p class="small muted">HR attendance × pay rules ÷ Sales. Dashed line = the most it should be.</p>
+              <div id="ch-labor"></div>
+            </div>
+            <div class="card">
               <h2>Top products</h2>
               <p class="small muted">Net sales in the period.</p>
               <div id="ch-top" class="hbars"></div>
             </div>
+          </div>
+          <div class="grid two">
             <div class="card">
               <h2>How customers pay</h2>
               <div id="ch-pay"></div>
               <div class="table-wrap" style="margin-top:12px"><table id="tb-pay"></table></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ===== Costs & waste ===== -->
-        <section class="tab-panel" id="tab-costs">
-          <div class="grid two">
-            <div class="card">
-              <h2>Labor cost as % of sales</h2>
-              <p class="small muted">HR attendance × pay rules ÷ Sales. Dashed line = the most it should be.</p>
-              <div id="ch-labor"></div>
             </div>
             <div class="card">
               <h2>Wastage by item</h2>

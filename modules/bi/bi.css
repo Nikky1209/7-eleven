@@ -10,7 +10,6 @@
 .bi-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
 details summary { cursor: pointer; color: var(--green); margin-top: 8px; }
 
-/* ===== Tab bar: same look as Procurement ===== */
 .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -45,7 +44,6 @@ details summary { cursor: pointer; color: var(--green); margin-top: 8px; }
 }
 .tabs button:focus-visible { outline: 2px solid var(--green, #007a4d); outline-offset: 2px; }
 
-/* ===== Period filter: pill chips like Procurement's All / Attention / Low ===== */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips .chip {
   appearance: none;

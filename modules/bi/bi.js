@@ -15,6 +15,18 @@
   const dayLabel = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }); };
   const SHIFT = { M: 'Morning', A: 'Afternoon', N: 'Night' };
 
+  /* Hour label, safe even if ERP.t12 is missing */
+  const hourLabel = (h) => (typeof ERP.t12 === 'function' ? ERP.t12(h) : ((h % 12) || 12) + (h < 12 ? ' AM' : ' PM'));
+
+  /* Run one section; if it fails, show the reason inside that spot instead of leaving it blank */
+  function safe(host, fn) {
+    try { fn(); } catch (e) {
+      console.error(e);
+      const el = typeof host === 'string' ? $(host) : host;
+      if (el) el.innerHTML = '<div class="notice bad">Could not draw this part: ' + esc(e.message) + '</div>';
+    }
+  }
+
   /* ---------------- Tabs ---------------- */
   let tab = 'dash';
   function showTab(name) {
@@ -42,11 +54,10 @@
   function laborGross(from, to) {
     const att = ERP.get('hr.attendance', []).filter((r) => r.date >= from && r.date <= to && r.timeOut);
     const sh = ERP.get('hr.shiftTypes', []), st = ERP.get('hr.settings', {}), hol = ERP.get('hr.holidays', []);
-    const gross = ERP.get('hr.employees', []).reduce((t, e) => {
+    return ERP.get('hr.employees', []).reduce((t, e) => {
       const mine = att.filter((r) => r.employeeId === e.id);
       return mine.length ? t + HRPayroll.computePay(e, mine, sh, st, hol).gross : t;
     }, 0);
-    return gross;
   }
   /** Labor cost the way Finance counts it: gross pay + employer contributions. */
   const laborCost = (from, to) => laborGross(from, to) * (1 + (ERP.get('finance.settings', {}).employerContribPct || 0) / 100);
@@ -87,12 +98,12 @@
     const events = ERP.get(K.events, []);
     const evOn = (d) => events.filter((e) => e.date === d).map((e) => e.type).join(', ');
     const daily = days.map((d) => ({ label: dayLabel(d), value: s.byDate[d] || 0, flag: !!evOn(d), tip: '<strong>' + dayLabel(d) + '</strong><br>' + peso(s.byDate[d] || 0) + (evOn(d) ? '<br>' + esc(evOn(d)) : '') }));
-    BICharts.bars($('#ch-daily'), daily, { format: short, target: days.length > 1 ? T.dailySales : 0, targetLabel: 'Target ' + short(T.dailySales || 0), label: 'Net sales per day' });
+    safe('#ch-daily', () => BICharts.bars($('#ch-daily'), daily, { format: short, target: days.length > 1 ? T.dailySales : 0, targetLabel: 'Target ' + short(T.dailySales || 0), label: 'Net sales per day' }));
     $('#tb-daily').innerHTML = '<thead><tr><th>Date</th><th class="num">Net sales</th><th>Event</th></tr></thead><tbody>' + days.map((d) => '<tr><td>' + d + '</td><td class="num">' + peso(s.byDate[d] || 0) + '</td><td>' + esc(evOn(d)) + '</td></tr>').join('') + '</tbody>';
 
     // Labor % per day
     const labor = days.map((d) => { const sales = s.byDate[d] || 0, lab = laborCost(d, d); const v = sales ? lab / sales * 100 : 0; return { label: dayLabel(d), value: v, flag: v > (T.laborPctMax || 20), tip: '<strong>' + dayLabel(d) + '</strong><br>Labor ' + peso(lab) + '<br>Sales ' + peso(sales) + '<br>' + r1(v) + '% of sales' }; });
-    BICharts.bars($('#ch-labor'), labor, { format: (v) => Math.round(v) + '%', target: T.laborPctMax || 20, targetLabel: 'Max ' + (T.laborPctMax || 20) + '%', height: 200, label: 'Labor cost percent of sales' });
+    safe('#ch-labor', () => BICharts.bars($('#ch-labor'), labor, { format: (v) => Math.round(v) + '%', target: T.laborPctMax || 20, targetLabel: 'Max ' + (T.laborPctMax || 20) + '%', height: 200, label: 'Labor cost percent of sales' }));
 
     // Top products
     const top = Object.keys(s.byProduct).map((id) => ({ id, amount: s.byProduct[id].amount, qty: s.byProduct[id].qty })).sort((a, b) => b.amount - a.amount).slice(0, 8);
@@ -101,7 +112,7 @@
 
     // Payment mix
     const methods = ['Cash', 'GCash', 'Maya', 'Card'];
-    BICharts.stack($('#ch-pay'), methods.map((m, i) => ({ label: m, value: (s.byMethod[m] || {}).amount || 0, color: BICharts.COLORS[i] })), { format: short });
+    safe('#ch-pay', () => BICharts.stack($('#ch-pay'), methods.map((m, i) => ({ label: m, value: (s.byMethod[m] || {}).amount || 0, color: BICharts.COLORS[i] })), { format: short }));
     $('#tb-pay').innerHTML = '<thead><tr><th>Method</th><th class="num">Attempts</th><th class="num">Failed</th><th class="num">Fail rate</th><th class="num">Amount</th></tr></thead><tbody>' +
       methods.map((m) => { const x = s.byMethod[m] || { attempts: 0, failed: 0, amount: 0 }; const fr = x.attempts ? r1(x.failed / x.attempts * 100) : 0; return '<tr><td>' + m + '</td><td class="num">' + x.attempts + '</td><td class="num">' + x.failed + '</td><td class="num">' + (fr > (T.paymentFailPctMax || 3) ? '<span class="badge bad">' + fr + '%</span>' : fr + '%') + '</td><td class="num">' + peso(x.amount) + '</td></tr>'; }).join('') + '</tbody>';
 
@@ -117,39 +128,50 @@
 
   /* ---------------- Operations ---------------- */
   function renderOps(from, to) {
-    const days = datesIn(from, to), n = days.length;
+    const days = datesIn(from, to), n = Math.max(1, days.length);
     const s = SalesPOS.summarize(ERP.get('sales.transactions', []).filter((t) => t.date >= from && t.date <= to));
-    const hours = s.byHour.map((v) => v / n);
+    const hours = (Array.isArray(s.byHour) && s.byHour.length === 24 ? s.byHour : Array(24).fill(0)).map((v) => v / n);
+
     // Crew on duty each hour from the roster. Night shift (10 PM–6 AM) spills into the next date.
     const sched = ERP.get('hr.schedule', []);
     const shiftHours = { M: [6, 7, 8, 9, 10, 11, 12, 13], A: [14, 15, 16, 17, 18, 19, 20, 21], N: [22, 23, 0, 1, 2, 3, 4, 5] };
     const staff = Array(24).fill(0);
-    sched.filter((x) => x.date >= from && x.date <= to).forEach((x) => shiftHours[x.shift].forEach((h) => { staff[h] += 1; }));
+    sched.filter((x) => x.date >= from && x.date <= to).forEach((x) => {
+      const code = String(x.shift || x.shiftType || '').charAt(0).toUpperCase();
+      (shiftHours[code] || []).forEach((h) => { staff[h] += 1; });
+    });
     const crew = staff.map((v) => v / n);
-    const hl = (h) => ERP.t12(h);
-    BICharts.bars($('#ch-hour'), hours.map((v, h) => ({ label: hl(h), value: v, tip: hl(h) + '<br>Avg sales ' + peso(v) })), { format: short, height: 180, label: 'Average sales per hour' });
-    BICharts.bars($('#ch-staff'), crew.map((v, h) => ({ label: hl(h), value: v, tip: hl(h) + '<br>' + r1(v) + ' crew on duty<br>' + (v ? peso(hours[h] / v) + ' sales per crew' : ''), flag: v && hours[h] / v > 850 })), { format: (v) => r1(v), height: 150, color: '#3b6fd8', label: 'Average crew on duty per hour' });
-    const busiest = hours.map((v, h) => ({ h, per: crew[h] ? v / crew[h] : 0 })).sort((a, b) => b.per - a.per).slice(0, 3);
-    $('#hour-insight').innerHTML = '<div class="notice info" style="margin-top:12px">Busiest hours per crew member: ' + busiest.map((b) => '<strong>' + hl(b.h) + '</strong> (' + peso(b.per).replace(/\.\d\d$/, '') + ' per crew)').join(', ') + '. Orange bars above: more than ₱850 of sales per crew in the hour; consider adding a person.</div>';
+    const hl = hourLabel;
+
+    safe('#ch-hour', () => BICharts.bars($('#ch-hour'), hours.map((v, h) => ({ label: hl(h), value: v, tip: hl(h) + '<br>Avg sales ' + peso(v) })), { format: short, height: 180, label: 'Average sales per hour' }));
+    safe('#ch-staff', () => BICharts.bars($('#ch-staff'), crew.map((v, h) => ({ label: hl(h), value: v, tip: hl(h) + '<br>' + r1(v) + ' crew on duty<br>' + (v ? peso(hours[h] / v) + ' sales per crew' : ''), flag: v && hours[h] / v > 850 })), { format: (v) => r1(v), height: 150, color: '#3b6fd8', label: 'Average crew on duty per hour' }));
+    safe('#hour-insight', () => {
+      const busiest = hours.map((v, h) => ({ h, per: crew[h] ? v / crew[h] : 0 })).sort((a, b) => b.per - a.per).slice(0, 3);
+      $('#hour-insight').innerHTML = '<div class="notice info" style="margin-top:12px">Busiest hours per crew member: ' + busiest.map((b) => '<strong>' + hl(b.h) + '</strong> (' + peso(b.per).replace(/\.\d\d$/, '') + ' per crew)').join(', ') + '. Orange bars above: more than ₱850 of sales per crew in the hour; consider adding a person.</div>';
+    });
 
     // Stock alerts
-    const inv = ERPInventory.load(), onHand = ERPInventory.onHand(inv), rules = ERP.get('procurement.stockRules', {});
-    const items = ERPInventory.items(inv);
-    const low = Object.keys(rules).filter((k) => (onHand[k] || 0) <= rules[k].reorderPoint);
-    $('#tb-stock').innerHTML = '<thead><tr><th>Item</th><th class="num">On hand</th><th class="num">Reorder at</th><th>Status</th></tr></thead><tbody>' +
-      (low.map((k) => '<tr><td>' + esc((items.find((i) => i.sku === k) || { name: k }).name) + '</td><td class="num">' + r1(onHand[k] || 0) + '</td><td class="num">' + rules[k].reorderPoint + '</td><td>' + ((onHand[k] || 0) <= 0 ? '<span class="badge bad">Out</span>' : '<span class="badge warn">Low</span>') + '</td></tr>').join('') ||
-        '<tr><td colspan="4" class="muted">All stock above reorder points.</td></tr>') + '</tbody>';
+    safe('#tb-stock', () => {
+      const inv = ERPInventory.load(), onHand = ERPInventory.onHand(inv), rules = ERP.get('procurement.stockRules', {});
+      const items = ERPInventory.items(inv);
+      const low = Object.keys(rules).filter((k) => (onHand[k] || 0) <= rules[k].reorderPoint);
+      $('#tb-stock').innerHTML = '<thead><tr><th>Item</th><th class="num">On hand</th><th class="num">Reorder at</th><th>Status</th></tr></thead><tbody>' +
+        (low.map((k) => '<tr><td>' + esc((items.find((i) => i.sku === k) || { name: k }).name) + '</td><td class="num">' + r1(onHand[k] || 0) + '</td><td class="num">' + rules[k].reorderPoint + '</td><td>' + ((onHand[k] || 0) <= 0 ? '<span class="badge bad">Out</span>' : '<span class="badge warn">Low</span>') + '</td></tr>').join('') ||
+          '<tr><td colspan="4" class="muted">All stock above reorder points.</td></tr>') + '</tbody>';
+    });
 
     // Cash over/short
-    const fs = ERP.get('finance.settings', {});
-    const tx = ERP.get('sales.transactions', []);
-    const cc = ERP.get('finance.cashCounts', []).filter((c) => c.date >= from && c.date <= to);
-    $('#tb-cash').innerHTML = '<thead><tr><th>Shift</th><th class="num">Counts</th><th class="num">Net over / short</th><th class="num">Worst</th></tr></thead><tbody>' +
-      ['M', 'A', 'N'].map((sh) => {
-        const v = cc.filter((c) => c.shift === sh).map((c) => c.counted - FinancePnL.expectedCash(tx, c.date, c.shift, fs.cashFloat, ERP.shiftDate));
-        const net = v.reduce((a, b) => a + b, 0), worst = v.length ? Math.min.apply(null, v) : 0;
-        return '<tr><td>' + SHIFT[sh] + '</td><td class="num">' + v.length + '</td><td class="num">' + peso(net) + '</td><td class="num">' + (worst < -(fs.varianceTolerance || 50) ? '<span class="badge bad">' + peso(worst) + '</span>' : peso(worst)) + '</td></tr>';
-      }).join('') + '</tbody>';
+    safe('#tb-cash', () => {
+      const fs = ERP.get('finance.settings', {});
+      const tx = ERP.get('sales.transactions', []);
+      const cc = ERP.get('finance.cashCounts', []).filter((c) => c.date >= from && c.date <= to);
+      $('#tb-cash').innerHTML = '<thead><tr><th>Shift</th><th class="num">Counts</th><th class="num">Net over / short</th><th class="num">Worst</th></tr></thead><tbody>' +
+        ['M', 'A', 'N'].map((sh) => {
+          const v = cc.filter((c) => c.shift === sh).map((c) => c.counted - FinancePnL.expectedCash(tx, c.date, c.shift, fs.cashFloat, ERP.shiftDate));
+          const net = v.reduce((a, b) => a + b, 0), worst = v.length ? Math.min.apply(null, v) : 0;
+          return '<tr><td>' + SHIFT[sh] + '</td><td class="num">' + v.length + '</td><td class="num">' + peso(net) + '</td><td class="num">' + (worst < -(fs.varianceTolerance || 50) ? '<span class="badge bad">' + peso(worst) + '</span>' : peso(worst)) + '</td></tr>';
+        }).join('') + '</tbody>';
+    });
   }
 
   /* ---------------- Events ---------------- */
@@ -189,10 +211,18 @@
   function render() {
     $('#range').innerHTML = Object.keys(RANGES).map((r) => '<button class="chip' + (r === range ? ' on' : '') + '" data-r="' + r + '">' + r + '</button>').join('');
     const [from, to] = RANGES[range]();
-    if (tab === 'dash') renderDash(from, to);
-    if (tab === 'ops') renderOps(from, to);
-    if (tab === 'events') renderEvents();
-    if (tab === 'targets') renderTargets();
+    const panel = $('#tab-' + tab);
+    const old = panel && panel.querySelector('.bi-error');
+    if (old) old.remove();
+    try {
+      if (tab === 'dash') renderDash(from, to);
+      if (tab === 'ops') renderOps(from, to);
+      if (tab === 'events') renderEvents();
+      if (tab === 'targets') renderTargets();
+    } catch (e) {
+      console.error(e);
+      if (panel) panel.insertAdjacentHTML('afterbegin', '<div class="notice bad bi-error" style="margin-bottom:12px">Could not draw this tab: ' + esc(e.message) + '</div>');
+    }
   }
   $('#ev-form').date.value = today;
   let saved = 'dash';

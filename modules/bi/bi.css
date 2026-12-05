@@ -10,101 +10,64 @@
 .bi-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
 details summary { cursor: pointer; color: var(--green); margin-top: 8px; }
 
-/* ===== BI sidebar layout (HR-module style) ===== */
-.bi-layout {
-  display: grid;
-  grid-template-columns: 270px minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
-}
-
-.bi-side {
-  position: sticky;
-  top: 16px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  padding: 12px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, .05);
-}
-
-/* override the horizontal pill bar from style.css */
-.bi-side .tabs {
-  display: flex !important;
-  flex-direction: column;
-  gap: 2px;
-  background: none !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  overflow: visible;
-}
-
-.bi-side .tabs button {
+/* ===== Tab bar: same look as Procurement (white card, pill tabs, green underline on active) ===== */
+.tabs {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  text-align: left;
-  padding: 10px 14px;
-  border-radius: 12px;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+  margin: 0 0 18px;
+  background: #fff;
+  border: 1px solid var(--line, #e8e2d0);
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .04);
+  overflow-x: auto;
+}
+.tabs button {
+  appearance: none;
   background: transparent;
   border: 0;
-  box-shadow: none;
-  color: #1f2a24;
-  font-size: 1.05rem;
-  font-weight: 500;
-  white-space: normal;
+  border-bottom: 3px solid transparent;
+  border-radius: 10px;
+  padding: 12px 20px 10px;
+  font: inherit;
+  font-weight: 600;
+  color: #3d4a42;
   cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s, color .15s, border-color .15s;
 }
-
-.bi-side .tabs button:hover { background: rgba(0, 122, 77, .08); }
-
-.bi-side .tabs button .ico {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.tabs button:hover { background: #f1f6f3; }
+.tabs button.active {
+  background: #e6f2ec;
+  color: var(--green, #007a4d);
+  border-bottom-color: var(--green, #007a4d);
 }
+.tabs button:focus-visible { outline: 2px solid var(--green, #007a4d); outline-offset: 2px; }
 
-/* active item: solid green pill, like "Home" in HR */
-.bi-side .tabs button.active {
-  background: var(--green);
-  color: #fff;
-  font-weight: 700;
-  box-shadow: none;
-}
-
-/* optional count badge: <span class="side-badge">7</span> inside a button */
-.bi-side .side-badge {
-  margin-left: auto;
-  min-width: 24px;
-  padding: 2px 8px;
+/* ===== Period filter: pill chips like Procurement's All / Attention / Low ===== */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips .chip {
+  appearance: none;
+  background: #fff;
+  border: 1px solid var(--line, #e8e2d0);
   border-radius: 999px;
-  background: #f58220;
-  color: #fff;
-  font-size: .8rem;
-  font-weight: 700;
-  text-align: center;
+  padding: 7px 16px;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 500;
+  color: #1f2a24;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.chips .chip:hover { background: #f1f6f3; }
+.chips .chip.on {
+  background: #e6f2ec;
+  border-color: #b9d9c8;
+  color: var(--green, #007a4d);
+  font-weight: 600;
 }
 
-.bi-content { min-width: 0; } /* lets charts shrink instead of overflowing */
-
-/* phones / narrow screens: horizontal strip, no group labels */
-@media (max-width: 800px) {
-  .bi-layout { grid-template-columns: 1fr; }
-  .bi-side { position: static; padding: 6px; border-radius: 16px; }
-  .bi-side .tabs { flex-direction: row; overflow-x: auto; }
-  .bi-side .tabs button { width: auto; white-space: nowrap; padding: 10px 14px; font-size: 1rem; }
-}
-
-/* print: hide the sidebar */
-@media print {
-  .bi-layout { display: block; }
-  .bi-side { display: none; }
+@media (max-width: 600px) {
+  .tabs button { padding: 10px 14px 8px; }
 }

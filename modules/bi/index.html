@@ -22,121 +22,99 @@
       </div>
     </div>
 
-    <div class="bi-layout">
+    <div class="tabs" role="tablist">
+      <button class="active" data-tab="dash">Dashboard</button>
+      <button data-tab="ops">Operations</button>
+      <button data-tab="events">Weather &amp; outages</button>
+      <button data-tab="targets">Targets</button>
+    </div>
 
-      <!-- ===== Sidebar ===== -->
-      <aside class="bi-side">
-        <div class="tabs" role="tablist" aria-orientation="vertical">
-          <button class="active" data-tab="dash">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-            <span>Dashboard</span>
-          </button>
-          <button data-tab="ops">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
-            <span>Peak hours vs. staff</span>
-          </button>
-          <button data-tab="events">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 18a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 6.5 18"/><path d="M12 12l-2 4h4l-2 4"/></svg>
-            <span>Weather / outage impact</span>
-          </button>
-          <button data-tab="targets">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
-            <span>Targets</span>
-          </button>
+    <!-- ===== Dashboard ===== -->
+    <section class="tab-panel active" id="tab-dash">
+      <div class="grid kpis" id="kpis"></div>
+      <div class="card" style="margin-top:16px">
+        <h2>Net sales per day</h2>
+        <p class="small muted">Orange bars are days with a logged event (rain, outage ...). Dashed line = daily target. Hover a bar for details.</p>
+        <div id="ch-daily"></div>
+        <details><summary class="small">Show as table</summary><div class="table-wrap"><table id="tb-daily"></table></div></details>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h2>Labor cost as % of sales</h2>
+          <p class="small muted">HR attendance × pay rules ÷ Sales. Dashed line = the most it should be.</p>
+          <div id="ch-labor"></div>
         </div>
-      </aside>
+        <div class="card">
+          <h2>Top products</h2>
+          <p class="small muted">Net sales in the period.</p>
+          <div id="ch-top" class="hbars"></div>
+        </div>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h2>How customers pay</h2>
+          <div id="ch-pay"></div>
+          <div class="table-wrap" style="margin-top:12px"><table id="tb-pay"></table></div>
+        </div>
+        <div class="card">
+          <h2>Wastage by item</h2>
+          <p class="small muted">Cost of food and materials thrown away (Manufacturing).</p>
+          <div id="ch-waste" class="hbars"></div>
+        </div>
+      </div>
+    </section>
 
-      <div class="bi-content">
+    <!-- ===== Operations ===== -->
+    <section class="tab-panel" id="tab-ops">
+      <div class="card">
+        <h2>Peak hours vs staff on duty</h2>
+        <p class="small muted">Two charts on the same hours, so you can see if the roster follows the customers. Average per day over the period.</p>
+        <h3 style="margin-top:12px">Average sales per hour</h3>
+        <div id="ch-hour"></div>
+        <h3 style="margin-top:12px">Average crew on duty per hour (HR roster)</h3>
+        <div id="ch-staff"></div>
+        <div id="hour-insight"></div>
+      </div>
+      <div class="grid two">
+        <div class="card">
+          <h2>Stock alerts</h2>
+          <p class="small muted">From Procurement reorder points.</p>
+          <div class="table-wrap"><table id="tb-stock"></table></div>
+        </div>
+        <div class="card">
+          <h2>Cash over / short by shift</h2>
+          <p class="small muted">From Finance cash counts.</p>
+          <div class="table-wrap"><table id="tb-cash"></table></div>
+        </div>
+      </div>
+    </section>
 
-        <!-- ===== Dashboard ===== -->
-        <section class="tab-panel active" id="tab-dash">
-          <div class="grid kpis" id="kpis"></div>
-          <div class="card" style="margin-top:16px">
-            <h2>Net sales per day</h2>
-            <p class="small muted">Orange bars are days with a logged event (rain, outage ...). Dashed line = daily target. Hover a bar for details.</p>
-            <div id="ch-daily"></div>
-            <details><summary class="small">Show as table</summary><div class="table-wrap"><table id="tb-daily"></table></div></details>
-          </div>
-          <div class="grid two">
-            <div class="card">
-              <h2>Labor cost as % of sales</h2>
-              <p class="small muted">HR attendance × pay rules ÷ Sales. Dashed line = the most it should be.</p>
-              <div id="ch-labor"></div>
-            </div>
-            <div class="card">
-              <h2>Top products</h2>
-              <p class="small muted">Net sales in the period.</p>
-              <div id="ch-top" class="hbars"></div>
-            </div>
-          </div>
-          <div class="grid two">
-            <div class="card">
-              <h2>How customers pay</h2>
-              <div id="ch-pay"></div>
-              <div class="table-wrap" style="margin-top:12px"><table id="tb-pay"></table></div>
-            </div>
-            <div class="card">
-              <h2>Wastage by item</h2>
-              <p class="small muted">Cost of food and materials thrown away (Manufacturing).</p>
-              <div id="ch-waste" class="hbars"></div>
-            </div>
-          </div>
-        </section>
+    <!-- ===== Events ===== -->
+    <section class="tab-panel" id="tab-events">
+      <div class="card">
+        <h2>Effect on sales</h2>
+        <p class="small muted">Each event day compared with the average of normal days in the sample.</p>
+        <div class="table-wrap"><table id="tb-events"></table></div>
+      </div>
+      <div class="card">
+        <h2>Log an event</h2>
+        <form id="ev-form" class="form-grid">
+          <label>Date <input type="date" name="date" required></label>
+          <label>Type <select name="type"><option>Heavy rain</option><option>Typhoon signal</option><option>Flood</option><option>Power outage</option><option>System / POS down</option><option>Holiday</option><option>Payday</option><option>Other</option></select></label>
+          <label class="span-all">Note <input name="note"></label>
+          <div class="row"><button class="btn" type="submit">Add event</button></div>
+        </form>
+      </div>
+    </section>
 
-        <!-- ===== Operations ===== -->
-        <section class="tab-panel" id="tab-ops">
-          <div class="card">
-            <h2>Peak hours vs staff on duty</h2>
-            <p class="small muted">Two charts on the same hours, so you can see if the roster follows the customers. Average per day over the period.</p>
-            <h3 style="margin-top:12px">Average sales per hour</h3>
-            <div id="ch-hour"></div>
-            <h3 style="margin-top:12px">Average crew on duty per hour (HR roster)</h3>
-            <div id="ch-staff"></div>
-            <div id="hour-insight"></div>
-          </div>
-          <div class="grid two">
-            <div class="card">
-              <h2>Stock alerts</h2>
-              <p class="small muted">From Procurement reorder points.</p>
-              <div class="table-wrap"><table id="tb-stock"></table></div>
-            </div>
-            <div class="card">
-              <h2>Cash over / short by shift</h2>
-              <p class="small muted">From Finance cash counts.</p>
-              <div class="table-wrap"><table id="tb-cash"></table></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ===== Events ===== -->
-        <section class="tab-panel" id="tab-events">
-          <div class="card">
-            <h2>Effect on sales</h2>
-            <p class="small muted">Each event day compared with the average of normal days in the sample.</p>
-            <div class="table-wrap"><table id="tb-events"></table></div>
-          </div>
-          <div class="card">
-            <h2>Log an event</h2>
-            <form id="ev-form" class="form-grid">
-              <label>Date <input type="date" name="date" required></label>
-              <label>Type <select name="type"><option>Heavy rain</option><option>Typhoon signal</option><option>Flood</option><option>Power outage</option><option>System / POS down</option><option>Holiday</option><option>Payday</option><option>Other</option></select></label>
-              <label class="span-all">Note <input name="note"></label>
-              <div class="row"><button class="btn" type="submit">Add event</button></div>
-            </form>
-          </div>
-        </section>
-
-        <!-- ===== Targets ===== -->
-        <section class="tab-panel" id="tab-targets">
-          <div class="card">
-            <h2>Targets</h2>
-            <p class="small muted">Used for the dashed lines and red tiles. Finance and Manufacturing show them too.</p>
-            <form id="tg-form" class="form-grid"></form>
-          </div>
-        </section>
-
-      </div><!-- /.bi-content -->
-    </div><!-- /.bi-layout -->
+    <!-- ===== Targets ===== -->
+    <section class="tab-panel" id="tab-targets">
+      <div class="card">
+        <h2>Targets</h2>
+        <p class="small muted">Used for the dashed lines and red tiles. Finance and Manufacturing show them too.</p>
+        <form id="tg-form" class="form-grid"></form>
+      </div>
+    </section>
   </main>
 
   <footer id="app-footer"></footer>

@@ -17,6 +17,49 @@
   const empName = (id) => { const e = ERP.get('hr.employees', []).find((x) => x.id === id); return e ? e.firstName + ' ' + e.lastName : (id || '—'); };
   const fmtQty = (n) => (Math.round(n * 100) / 100).toLocaleString('en-PH');
 
+  const pageSize = 10;
+  const pagination = new Map();
+
+  function pageRows(tableId, label, rows, render, canChangePage = () => true) {
+    let state = pagination.get(tableId);
+    if (!state) {
+      const controls = document.createElement('nav');
+      controls.className = 'row procurement-pagination';
+      controls.setAttribute('aria-label', label + ' pagination');
+      controls.innerHTML = '<span class="small muted" aria-live="polite"></span>' +
+        '<div class="row"><button type="button" class="btn btn-ghost btn-sm">Previous</button>' +
+        '<span class="small"></span><button type="button" class="btn btn-ghost btn-sm">Next</button></div>';
+      $('#' + tableId).closest('.table-wrap').after(controls);
+      const [previous, next] = $$('button', controls);
+      state = { controls, previous, next, page: 1 };
+      pagination.set(tableId, state);
+      const move = (offset, button, otherButton) => {
+        if (!canChangePage()) return;
+        state.page += offset;
+        render();
+        if (button.disabled && !otherButton.disabled) otherButton.focus();
+      };
+      previous.addEventListener('click', () => move(-1, previous, next));
+      next.addEventListener('click', () => move(1, next, previous));
+    }
+    const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+    state.page = Math.min(state.page, pageCount);
+    const first = (state.page - 1) * pageSize;
+    const end = Math.min(first + pageSize, rows.length);
+    state.controls.hidden = pageCount === 1;
+    const [range, currentPage] = $$('span', state.controls);
+    range.textContent = 'Showing ' + (first + 1) + '–' + end + ' of ' + rows.length;
+    currentPage.textContent = 'Page ' + state.page + ' of ' + pageCount;
+    state.previous.disabled = state.page === 1;
+    state.next.disabled = state.page === pageCount;
+    return rows.slice(first, end);
+  }
+
+  function resetPage(tableId) {
+    const state = pagination.get(tableId);
+    if (state) state.page = 1;
+  }
+
   /* ---------------- Tabs ---------------- */
   $$('.tabs button').forEach((b) => {
     b.id = 'nav-' + b.dataset.tab; b.setAttribute('role', 'tab');
@@ -85,7 +128,7 @@
     });
     $('#stock-result-count').textContent = list.length + ' of ' + items.length + ' items';
     $('#stock-table').innerHTML = '<thead><tr><th>Item code</th><th>Item</th><th>Type</th><th class="num">On hand</th><th class="num">Reorder at</th><th class="num">On order</th><th class="num">Avg use / day</th><th class="num">Days left</th><th>Supplier</th><th>Status</th><th class="num">Value</th><th></th></tr></thead><tbody>' +
-      list.map((i) => {
+      pageRows('stock-table', 'Stock levels', list, renderStock).map((i) => {
         const q = onHand[i.sku] || 0, r = R[i.sku] || {}, st = statusOf(i.sku), use = avgUse[i.sku] || 0;
         const days = use ? q / use : Infinity;
         return '<tr class="' + (st === 'ok' ? '' : st) + '"><td>' + esc(i.sku) + '</td><td>' + esc(i.name) + '</td><td>' + esc(i.kind) + '</td><td class="num"><strong>' + fmtQty(q) + '</strong> ' + esc(i.unit) +
@@ -95,14 +138,17 @@
           '</td><td class="num">' + peso(q * i.cost) + '</td><td><div class="table-actions"><button class="btn btn-ghost btn-sm" data-reorder="' + esc(i.sku) + '">Reorder</button><button class="btn btn-ghost btn-sm" data-hist="' + esc(i.sku) + '">History</button></div></td></tr>';
       }).join('') + (list.length ? '' : '<tr><td colspan="12" class="muted">No items match your search and filters.</td></tr>') + '</tbody><tfoot><tr><td colspan="10">Stock value (at cost)</td><td class="num">' + peso(ERP.sum(list, (i) => (onHand[i.sku] || 0) * i.cost)) + '</td><td></td></tr></tfoot>';
   }
-  $('#stock-search').addEventListener('input', renderStock);
-  $('#stock-filter').addEventListener('click', (ev) => { const f = ev.target.dataset.f; if (f) { stockFilter = f; renderStock(); } });
+  $('#stock-search').addEventListener('input', () => { resetPage('stock-table'); renderStock(); });
+  $('#stock-filter').addEventListener('click', (ev) => { const f = ev.target.dataset.f; if (f) { stockFilter = f; resetPage('stock-table'); renderStock(); } });
   $('#stock-table').addEventListener('click', (ev) => { const s = ev.target.dataset.hist;
     if (s) { renderHistory(s); $('#hist-title').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     const sku = ev.target.dataset.reorder;
     if (sku) { const r = rules()[sku] || {}; fillPoForm(null); poForm.supplierId.value = r.supplierId || suppliers()[0]?.id || ''; poLines = [{ sku, qty: r.reorderQty || 10, unitCost: ERPInventory.unitCost(sku, inv) }]; showTab('orders'); renderPoLines(); poForm.supplierId.focus(); } });
 
+  let historySku;
   function renderHistory(sku) {
+    if (sku !== historySku) resetPage('hist-table');
+    historySku = sku;
     const mv = ERPInventory.movements(inv).filter((m) => m.sku === sku).sort((a, b) => a.date.localeCompare(b.date));
     // Group by day and type so a day's 80 sales show as one line
     const g = {};
@@ -112,7 +158,7 @@
     $('#hist-title').textContent = 'History: ' + itemName(sku);
     $('#hist-hint').textContent = 'Movements per day, newest first.';
     $('#hist-table').innerHTML = '<thead><tr><th>Date</th><th>What</th><th class="num">Qty</th><th class="num">Balance</th></tr></thead><tbody>' +
-      rows.map((x) => '<tr><td>' + esc(x.date) + '</td><td>' + esc(x.type) + '</td><td class="num" style="color:' + (x.qty < 0 ? 'var(--red)' : 'var(--green)') + '">' + (x.qty > 0 ? '+' : '') + fmtQty(x.qty) + '</td><td class="num">' + fmtQty(x.bal) + '</td></tr>').join('') + '</tbody>';
+      pageRows('hist-table', 'Item history', rows, () => renderHistory(historySku)).map((x) => '<tr><td>' + esc(x.date) + '</td><td>' + esc(x.type) + '</td><td class="num" style="color:' + (x.qty < 0 ? 'var(--red)' : 'var(--green)') + '">' + (x.qty > 0 ? '+' : '') + fmtQty(x.qty) + '</td><td class="num">' + fmtQty(x.bal) + '</td></tr>').join('') + '</tbody>';
   }
 
   /** Make one draft PO per supplier for the given { sku: qty }. */
@@ -214,7 +260,7 @@
       (poFilter === 'Open' && ['Draft', 'Sent', 'Partially received'].includes(p.status))).slice().reverse();
     const badge = { Draft: '', Sent: 'warn', 'Partially received': 'warn', Received: 'ok', Cancelled: 'bad' };
     $('#po-table').innerHTML = '<thead><tr><th>PO</th><th>Supplier</th><th>Ordered</th><th>Expected</th><th>Items</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead><tbody>' +
-      (list.map((p) => {
+      (pageRows('po-table', 'Purchase orders', list, renderPOs).map((p) => {
         const late = p.status === 'Sent' && p.expectedDate < today;
         const act = p.status === 'Draft' ? '<button class="btn btn-sm" data-send="' + p.id + '">Send</button> <button class="btn btn-ghost btn-sm" data-edit="' + p.id + '">Edit</button> <button class="btn btn-ghost btn-sm" data-cancel="' + p.id + '">Cancel</button>'
           : ['Sent', 'Partially received'].includes(p.status) ? '<button class="btn btn-sm btn-orange" data-receive="' + p.id + '">Receive</button> ' + (p.status === 'Sent' ? '<button class="btn btn-ghost btn-sm" data-cancel="' + p.id + '">Cancel</button>' : '<button class="btn btn-ghost btn-sm" data-close="' + p.id + '">Close</button>') : '';
@@ -222,7 +268,7 @@
           '</td><td>' + p.lines.length + ' items</td><td class="num">' + peso(ERP.sum(p.lines, (l) => l.qty * l.unitCost)) + '</td><td><span class="badge ' + (badge[p.status] || '') + '">' + esc(p.status === 'Sent' ? 'Ordered' : p.status) + '</span></td><td>' + act + '</td></tr>';
       }).join('') || '<tr><td colspan="8" class="muted">No orders.</td></tr>') + '</tbody>';
   }
-  $('#po-filter').addEventListener('click', (ev) => { const f = ev.target.dataset.f; if (f) { poFilter = f; refreshAll(); } });
+  $('#po-filter').addEventListener('click', (ev) => { const f = ev.target.dataset.f; if (f) { poFilter = f; resetPage('po-table'); renderPOs(); } });
   $('#po-table').addEventListener('click', (ev) => {
     const d = ev.target.dataset;
     if (d.send) { ERP.update(K.po, d.send, { status: 'Sent', sentAt: new Date().toISOString() }); refreshAll(); }
@@ -279,12 +325,12 @@
     const list = ERP.get(K.rc, []).slice().reverse();
     const paid = ERP.get('finance.payments', []);
     $('#rc-table').innerHTML = '<thead><tr><th>Receipt</th><th>PO</th><th>Supplier</th><th>Date</th><th>Received by</th><th class="num">Amount</th><th>Payment (Finance)</th></tr></thead><tbody>' +
-      (list.map((r) => '<tr><td>' + esc(r.id) + '</td><td>' + esc(r.poId) + '</td><td>' + esc(supName(r.supplierId)) + '</td><td>' + esc(r.date) + '</td><td>' + esc(empName(r.receivedBy)) + '</td><td class="num">' + peso(r.total) + '</td><td>' +
+      (pageRows('rc-table', 'Receipts', list, renderReceipts).map((r) => '<tr><td>' + esc(r.id) + '</td><td>' + esc(r.poId) + '</td><td>' + esc(supName(r.supplierId)) + '</td><td>' + esc(r.date) + '</td><td>' + esc(empName(r.receivedBy)) + '</td><td class="num">' + peso(r.total) + '</td><td>' +
         (paid.some((p) => p.receiptId === r.id) ? '<span class="badge ok">Paid</span>' : '<span class="badge warn">Unpaid</span>') + '</td></tr>').join('') || '<tr><td colspan="7" class="muted">No receipts.</td></tr>') + '</tbody>';
     const disc = [];
     ERP.get(K.rc, []).forEach((r) => r.lines.forEach((l) => { if (Number(l.qtyReceived) !== Number(l.qtyOrdered)) disc.push({ r, l }); }));
     $('#disc-table').innerHTML = '<thead><tr><th>Date</th><th>Receipt</th><th>Supplier</th><th>Item</th><th class="num">Ordered</th><th class="num">Received</th><th class="num">Difference</th><th class="num">Value</th><th>Note</th></tr></thead><tbody>' +
-      (disc.reverse().map(({ r, l }) => { const d = r2(l.qtyReceived - l.qtyOrdered); return '<tr><td>' + esc(r.date) + '</td><td>' + esc(r.id) + '</td><td>' + esc(supName(r.supplierId)) + '</td><td>' + esc(itemName(l.sku)) + '</td><td class="num">' + fmtQty(l.qtyOrdered) + '</td><td class="num">' + fmtQty(l.qtyReceived) + '</td><td class="num" style="color:var(--red)">' + fmtQty(d) + '</td><td class="num">' + peso(d * l.unitCost) + '</td><td>' + esc(l.note || '') + '</td></tr>'; }).join('') ||
+      (pageRows('disc-table', 'Discrepancy report', disc.reverse(), renderReceipts).map(({ r, l }) => { const d = r2(l.qtyReceived - l.qtyOrdered); return '<tr><td>' + esc(r.date) + '</td><td>' + esc(r.id) + '</td><td>' + esc(supName(r.supplierId)) + '</td><td>' + esc(itemName(l.sku)) + '</td><td class="num">' + fmtQty(l.qtyOrdered) + '</td><td class="num">' + fmtQty(l.qtyReceived) + '</td><td class="num" style="color:var(--red)">' + fmtQty(d) + '</td><td class="num">' + peso(d * l.unitCost) + '</td><td>' + esc(l.note || '') + '</td></tr>'; }).join('') ||
         '<tr><td colspan="9" class="muted">No discrepancies.</td></tr>') + '</tbody>';
   }
 
@@ -301,7 +347,7 @@
   function renderSuppliers() {
     const R = rules();
     $('#sup-table').innerHTML = '<thead><tr><th>Supplier</th><th>Type</th><th>Contact</th><th>Phone</th><th class="num">Lead time</th><th>Delivers</th><th class="num">Items</th><th class="num">Orders</th><th></th></tr></thead><tbody>' +
-      suppliers().map((s) => '<tr><td>' + esc(s.name) + '</td><td>' + esc(s.type) + '</td><td>' + esc(s.contact) + '</td><td>' + esc(s.phone) + '</td><td class="num">' + s.leadTimeDays + ' day(s)</td><td>' + esc(s.deliveryDays) +
+      pageRows('sup-table', 'Suppliers', suppliers(), renderSuppliers).map((s) => '<tr><td>' + esc(s.name) + '</td><td>' + esc(s.type) + '</td><td>' + esc(s.contact) + '</td><td>' + esc(s.phone) + '</td><td class="num">' + s.leadTimeDays + ' day(s)</td><td>' + esc(s.deliveryDays) +
         '</td><td class="num">' + Object.keys(R).filter((k) => R[k].supplierId === s.id).length + '</td><td class="num">' + ERP.get(K.po, []).filter((p) => p.supplierId === s.id).length +
         '</td><td><button class="btn btn-ghost btn-sm" data-sup-edit="' + esc(s.id) + '">Edit</button></td></tr>').join('') + '</tbody>';
   }
@@ -315,15 +361,14 @@
   /* ---------------- Typhoon-ready ---------------- */
   function renderDisaster() {
     const list = ERP.get(K.dis, []);
-    let ready = 0;
+    const readiness = (d) => Math.min(100, Math.round((onHand[d.sku] || 0) / d.target * 100));
     $('#dis-table').innerHTML = '<thead><tr><th>Item</th><th>Why</th><th class="num">Target</th><th class="num">On hand</th><th class="num">On order</th><th class="num">Short</th><th>Ready</th></tr></thead><tbody>' +
-      list.map((d) => {
-        const q = onHand[d.sku] || 0, oo = onOrder(d.sku), short = Math.max(0, Math.ceil(d.target - q - oo)), pct = Math.min(100, Math.round(q / d.target * 100));
-        ready += pct;
+      pageRows('dis-table', 'Typhoon-ready stock', list, renderDisaster).map((d) => {
+        const q = onHand[d.sku] || 0, oo = onOrder(d.sku), short = Math.max(0, Math.ceil(d.target - q - oo)), pct = readiness(d);
         return '<tr><td>' + esc(itemName(d.sku)) + '</td><td>' + esc(d.note) + '</td><td class="num">' + d.target + '</td><td class="num">' + fmtQty(q) + '</td><td class="num">' + (oo || '—') + '</td><td class="num">' + (short || '—') +
           '</td><td><div class="hbar" style="grid-template-columns:1fr 44px"><span class="bar"><i style="width:' + pct + '%;background:' + (pct >= 100 ? 'var(--green)' : pct >= 60 ? 'var(--orange)' : 'var(--red)') + '"></i></span><span class="val">' + pct + '%</span></div></td></tr>';
       }).join('') + '</tbody>';
-    const score = list.length ? Math.round(ready / list.length) : 0;
+    const score = list.length ? Math.round(ERP.sum(list, readiness) / list.length) : 0;
     $('#dis-score').innerHTML = '<div class="notice ' + (score >= 90 ? 'info' : '') + '">Typhoon readiness: <strong>' + score + '%</strong> of target stock is on the shelf.</div>';
   }
   $('#dis-order').addEventListener('click', () => {
@@ -334,18 +379,45 @@
   });
 
   /* ---------------- Items & rules ---------------- */
+  const rulesForm = $('#rules-form');
+  const pendingRules = new Map();
+
+  rulesForm.addEventListener('input', (ev) => {
+    const field = ev.target;
+    const sku = field.dataset.ruleSku;
+    if (!sku) return;
+    const draft = pendingRules.get(sku) || {};
+    draft[field.dataset.ruleKey] = field.value;
+    pendingRules.set(sku, draft);
+    $('#rules-msg').textContent = '';
+  });
+
   function renderRules() {
     const R = rules();
     $('#rules-table').innerHTML = '<thead><tr><th>Code</th><th>Item</th><th>Unit</th><th class="num">Cost</th><th>Reorder at</th><th>Reorder qty</th><th>Supplier</th></tr></thead><tbody>' +
-      items.map((i) => { const r = R[i.sku] || {}; return '<tr><td>' + esc(i.sku) + '</td><td>' + esc(i.name) + '</td><td>' + esc(i.unit) + '</td><td class="num">' + peso(i.cost) +
-        '</td><td><input type="number" min="0" step="any" style="width:90px" name="rp-' + i.sku + '" value="' + (r.reorderPoint || 0) + '"></td><td><input type="number" min="0" step="any" style="width:90px" name="rq-' + i.sku + '" value="' + (r.reorderQty || 0) + '"></td><td><select name="sp-' + i.sku + '">' +
+      pageRows('rules-table', 'Reorder rules', items, renderRules, () => rulesForm.reportValidity()).map((i) => {
+        const r = { ...R[i.sku], ...pendingRules.get(i.sku) };
+        const sku = esc(i.sku);
+        return '<tr><td>' + esc(i.sku) + '</td><td>' + esc(i.name) + '</td><td>' + esc(i.unit) + '</td><td class="num">' + peso(i.cost) +
+        '</td><td><input type="number" min="0" step="any" style="width:90px" data-rule-sku="' + sku + '" data-rule-key="reorderPoint" value="' + esc(r.reorderPoint ?? 0) + '"></td><td><input type="number" min="0" step="any" style="width:90px" data-rule-sku="' + sku + '" data-rule-key="reorderQty" value="' + esc(r.reorderQty ?? 0) + '"></td><td><select data-rule-sku="' + sku + '" data-rule-key="supplierId">' +
         suppliers().map((s) => '<option value="' + esc(s.id) + '"' + (s.id === (r.supplierId || 'SUP1') ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select></td></tr>'; }).join('') + '</tbody>';
   }
-  $('#rules-form').addEventListener('submit', (ev) => {
+  rulesForm.addEventListener('submit', (ev) => {
     ev.preventDefault();
-    const f = ev.target, R = rules();
-    items.forEach((i) => { R[i.sku] = { reorderPoint: Number(f['rp-' + i.sku].value), reorderQty: Number(f['rq-' + i.sku].value), supplierId: f['sp-' + i.sku].value }; });
+    const R = rules();
+    for (const [sku, draft] of pendingRules) {
+      const saved = R[sku] || {};
+      const reorderPoint = Number(draft.reorderPoint ?? saved.reorderPoint ?? 0);
+      const reorderQty = Number(draft.reorderQty ?? saved.reorderQty ?? 0);
+      if (!Number.isFinite(reorderPoint) || reorderPoint < 0 || !Number.isFinite(reorderQty) || reorderQty < 0) {
+        $('#rules-msg').textContent = 'Reorder points and quantities must be zero or greater.';
+        return;
+      }
+      R[sku] = { ...saved, reorderPoint, reorderQty, supplierId: draft.supplierId ?? saved.supplierId ?? suppliers()[0]?.id ?? '' };
+    }
     ERP.set(K.rules, R);
+    pendingRules.clear();
+    renderRules();
     $('#rules-msg').textContent = 'Saved.';
     loadStock(); renderStats();
   });

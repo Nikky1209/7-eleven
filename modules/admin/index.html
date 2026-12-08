@@ -14,7 +14,7 @@
     <div class="page-head">
       <div>
         <h1>Store Overview</h1>
-        <p class="muted small" id="period-note">The most useful numbers from every module, in one place</p>
+        <p class="muted small" id="period-note"></p>
       </div>
       <div class="chips" id="range"></div>
     </div>
@@ -28,7 +28,7 @@
     <section class="tab-panel active" id="tab-overview">
       <div class="grid kpis" id="headline"></div>
       <div class="card" id="insights-card">
-        <h2>What needs your attention</h2>
+        <h2>Fix these first</h2>
         <ul class="insights" id="insights"></ul>
       </div>
       <div class="mod-grid" id="modules"></div>
@@ -39,8 +39,8 @@
       <div class="card">
         <div class="row acc-head">
           <div>
-            <h2>Staff accounts</h2>
-            <p class="small muted">Each module account opens only its own module. The admin account sees this Overview and manages accounts.</p>
+            <h2>Accounts</h2>
+            <p class="small muted">Who can log in, and what they can open.</p>
           </div>
           <button class="btn" id="acc-new">Add account</button>
         </div>
@@ -61,11 +61,18 @@
       </div>
       <div class="card">
         <h2>Crew logins</h2>
-        <p class="small muted">Crew sign in to My HR with their employee ID and 4-digit PIN. HR creates these when it hires someone and turns them off at offboarding, so they are shown here read-only.</p>
+        <p class="small muted">Crew log in with their employee ID and PIN. HR adds and removes these, so you can only view them here.</p>
         <div class="table-wrap"><table id="crew-table"></table></div>
       </div>
-      <p class="small muted">Prototype note: accounts are saved only in this browser and passwords are stored as plain text. "Reset demo data" restores the starting accounts.</p>
+      <p class="small muted">Note: this is a class prototype. Accounts are saved only in this browser, and "Reset demo data" brings back the original accounts.</p>
     </section>
+    <dialog id="detail" class="detail" aria-labelledby="detail-title">
+      <div class="detail-head">
+        <div><h2 id="detail-title"></h2><p class="small muted" id="detail-sub"></p></div>
+        <button class="btn btn-ghost btn-sm" id="detail-close" aria-label="Close">Close</button>
+      </div>
+      <div class="detail-body" id="detail-body"></div>
+    </dialog>
   </main>
 
   <footer id="app-footer"></footer>

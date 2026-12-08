@@ -55,18 +55,20 @@
       const acc = u && (window.ERP_ACCOUNTS || []).find((a) => a.username === u.username);
       if (acc) u.name = acc.name;
       if (u && u.role === 'crew') {
-        // Crew sessions end as soon as HR deactivates the person
+        // Crew sessions end as soon as HR deactivates the person.
+        // New hires (Pre-hire) can already use My HR before their first day.
         const e = ERP.get('hr.employees', []).find((x) => x.id === u.employeeId);
-        if (!e || e.status !== 'Active') return null;
+        if (!e || (e.status !== 'Active' && e.status !== 'Pre-hire')) return null;
         u.name = e.firstName + ' ' + e.lastName;
       }
       return u;
     },
     login(username, password) {
-      // Crew sign in with their employee ID (e.g. E004) and the 4-digit PIN HR gave them
+      // Crew sign in with their employee ID (e.g. E004) and the 4-digit PIN HR gave them.
+      // HR makes this login when they hire someone, so new hires (Pre-hire) can log in too.
       if (/^e\d+$/i.test(String(username).trim())) {
         const id = String(username).trim().toUpperCase();
-        const e = ERP.get('hr.employees', []).find((x) => x.id === id && x.status === 'Active' && x.pin && String(x.pin) === String(password));
+        const e = ERP.get('hr.employees', []).find((x) => x.id === id && (x.status === 'Active' || x.status === 'Pre-hire') && x.pin && String(x.pin) === String(password));
         if (!e) return null;
         const cu = { username: e.id, role: 'crew', employeeId: e.id, name: e.firstName + ' ' + e.lastName, at: new Date().toISOString() };
         try { localStorage.setItem(SESSION_KEY, JSON.stringify(cu)); } catch (err) { /* ignore */ }

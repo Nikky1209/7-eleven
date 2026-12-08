@@ -22,6 +22,7 @@
     punch(empId, via, now) {
       now = now || new Date();
       const e = HRClock.employee(empId);
+      if (e && e.status === 'Pre-hire') return { ok: false, text: 'You can clock in from your first day' + (e.dateHired ? ', ' + e.dateHired : '') + '. HR activates you then.' };
       if (!e || e.status !== 'Active') return { ok: false, text: 'This employee is not active. Please see HR.' };
       const d = HRClock.preview(empId, now);
       const time = hm(now);

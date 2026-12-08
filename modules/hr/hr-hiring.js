@@ -115,6 +115,20 @@
     });
   }
 
+  /** Open or download the resume the applicant attached on the Apply page (kept in this browser). */
+  function openResume(a, how) {
+    let r = null;
+    try { r = JSON.parse(localStorage.getItem('erp:hr.resume.' + a.id)); } catch (e) { /* ignore */ }
+    if (!r || !r.data) { window.alert('This resume is not saved in this browser. It may have been sent from another device. Ask ' + a.firstName + ' to bring a copy.'); return; }
+    const [head, b64] = r.data.split(',');
+    const bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([bytes], { type: r.type || head.slice(5, head.indexOf(';')) }));
+    if (how === 'view') window.open(url, '_blank');
+    else { const l = document.createElement('a'); l.href = url; l.download = r.name; document.body.appendChild(l); l.click(); l.remove(); }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
   /* ---------------- one applicant ---------------- */
   function detailPage(el, id) {
     const a = HR.applicants().find((x) => x.id === id);
@@ -142,11 +156,14 @@
       '<div class="card"><h3>Application</h3><dl class="hr-dl">' +
       row('Mobile', esc(a.phone)) + row('Email', esc(a.email)) + row('Birthday', a.birthDate ? esc(HR.fmtDate(a.birthDate, true)) + (ag !== null ? ' (' + ag + ' years old)' : '') : '') +
       row('Address', esc(a.address)) + row('Shift wanted', esc(a.preferredShift)) + row('Work experience', esc(a.experience)) +
+      row('Resume', a.resume ? esc(a.resume.name) + ' <span class="muted small">(' + Math.max(1, Math.round(a.resume.size / 1024)) + ' KB)</span><br>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-resume="view">View</button> <button class="btn btn-ghost btn-sm" type="button" data-resume="download">Download</button>' : 'None attached') +
       row('Health certificate', esc(a.healthCert)) + row('Pay offered', peso(j.dailyRate) + ' a day, ' + esc((j.type || '').toLowerCase()) + (j.partTime ? ', part-time up to ' + esc(j.weeklyHours || 24) + ' hours a week' : '')) + '</dl></div>' +
       '<div class="card"><h3>Notes</h3><form id="apl-notes"><textarea name="notes" rows="5" style="width:100%" placeholder="Interview notes, references, availability">' + esc(a.notes || '') + '</textarea>' +
       '<div class="row" style="margin-top:8px"><button class="btn btn-sm" type="submit">Save notes</button><span class="small muted" id="apl-saved"></span></div></form>' +
       '<h3 style="margin-top:16px">History</h3><ul class="small">' + ['<li>' + esc(when(a.appliedAt)) + ': applied on the Apply page</li>'].concat((a.history || []).map((h) => '<li>' + esc(when(h.at)) + ': ' + esc(h.text) + ' (' + esc(h.by) + ')</li>')).join('') + '</ul></div></div>';
 
+    el.querySelectorAll('[data-resume]').forEach((b) => b.addEventListener('click', () => openResume(a, b.dataset.resume)));
     el.querySelector('#apl-notes').addEventListener('submit', (ev) => {
       ev.preventDefault();
       ERP.update(HR.K.apl, a.id, { notes: new FormData(ev.target).get('notes') });

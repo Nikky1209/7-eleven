@@ -250,7 +250,11 @@
     const ap = ERP.sum(unpaid(), (r) => r.total);
     const tol = settings().varianceTolerance || 0;
     const flagged = ERP.get(K.cash, []).filter((c) => c.date >= ERP.addDays(today, -6) && Math.abs(c.counted - expected(c.date, c.shift)) > tol).length;
-    $('#fin-stats').innerHTML = [['Today\'s sales', peso(t.netSales).replace(/\.\d\d$/, '')], ['Payables', peso(ap).replace(/\.\d\d$/, '')], ['Cash counts to check (7d)', flagged]]
+    $('#fin-stats').innerHTML = [
+      ['Today\'s sales', peso(t.netSales)],
+      ['Payables', peso(ap)],
+      ['Cash counts to check (7d)', flagged]
+    ]
       .map((x) => '<div class="card mini"><div class="muted small">' + x[0] + '</div><div class="stat">' + esc(x[1]) + '</div></div>').join('');
   }
 

@@ -13,3 +13,10 @@ table.pnl tr.total.loss td { color: var(--red); }
 .cash-result strong { font-family: var(--head-font); font-size: 1.6rem; color: var(--green); }
 .cash-result .bad strong { color: var(--red); }
 @media (max-width: 600px) { .cash-result { grid-template-columns: 1fr; } }
+
+#fin-stats .stat { overflow-wrap: anywhere; }
+
+@media (max-width: 480px) {
+  #fin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #fin-stats .mini:last-child { grid-column: 1 / -1; }
+}

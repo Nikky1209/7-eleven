@@ -1,0 +1,31 @@
+/* Admin Overview: layout only. Colors and cards come from the shared stylesheet. */
+#headline { margin-bottom: 16px; }
+.kpi.bad .stat { color: var(--red); }
+.kpi.warn .stat { color: #a35400; }
+.insights { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.insights li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.45; }
+.insights li::before { content: ""; flex: 0 0 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: var(--green); }
+.insights li.bad::before { background: var(--red); }
+.insights li.warn::before { background: var(--orange); }
+.mod-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); margin-top: 16px; }
+.mod-card { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.mod-card header { display: flex; align-items: center; gap: 10px; }
+.mod-card header svg { width: 22px; height: 22px; color: var(--green); }
+.mod-card header h2 { margin: 0; flex: 1; }
+.mod-card header small { display: block; font-weight: 400; color: #6b6b6b; font-size: .72rem; font-family: inherit; }
+.mod-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin: 0; }
+.mod-metrics div { min-width: 0; }
+.mod-metrics dt { font-size: .72rem; color: #6b6b6b; }
+.mod-metrics dd { margin: 2px 0 0; font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
+.mod-metrics dd.bad { color: var(--red); }
+.mod-metrics dd.warn { color: #a35400; }
+.mod-metrics dd small { display: block; font-weight: 400; font-size: .7rem; color: #6b6b6b; }
+.mod-insight { margin: 0; font-size: .85rem; line-height: 1.5; padding: 10px 12px; border-radius: 8px; background: #f3f7f1; }
+.mod-insight.bad { background: #fdeaec; }
+.mod-insight.warn { background: var(--warn-bg); }
+.mod-alerts { margin: 0; padding-left: 18px; font-size: .8rem; line-height: 1.5; color: #444; }
+.acc-head { justify-content: space-between; align-items: flex-start; gap: 12px; }
+.acc-form { margin: 16px 0; padding: 16px; border: 1px solid #e5e6db; border-radius: 10px; }
+.acc-form h3 { margin: 0; }
+.acc-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+@media (max-width: 550px) { .mod-grid { grid-template-columns: 1fr; } }

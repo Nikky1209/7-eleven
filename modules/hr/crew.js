@@ -47,6 +47,9 @@
     } else if (d.action === 'done') {
       status = '<span class="crew-pill">Done for today · out at ' + esc(ERP.t12(d.record.timeOut)) + '</span>';
       btn = '<button class="crew-punch done" type="button" disabled><b>All done</b><small>See you next shift</small></button>';
+    } else if (e.status === 'Pre-hire') {
+      status = '<span class="crew-pill leave">Starts ' + esc(e.dateHired ? fmtDay(e.dateHired) : 'soon') + '</span>';
+      btn = '<button class="crew-punch done" type="button" disabled><b>Welcome to the team!</b><small>You can clock in from your first day</small></button>';
     } else {
       status = leave ? '<span class="crew-pill leave">On ' + esc(policy(leave.type).name.toLowerCase()) + ' today</span>' : '<span class="crew-pill">Not clocked in</span>';
       btn = '<button class="crew-punch" id="punch" type="button"><b>Clock in</b><small>' + (d.scheduled ? esc(shiftOf(d.shift).name) + ' shift' : 'No shift on your schedule now') + '</small></button>';
@@ -55,8 +58,9 @@
       '<div class="crew-hello"><span class="crew-av" aria-hidden="true">' + esc((e.firstName || '?')[0] + (e.lastName || '')[0]) + '</span>' +
       '<div><p>' + hello + ',</p><h1>' + esc(e.firstName || me.name) + '</h1><small>' + esc(e.position || '') + ' · ' + esc(id) + '</small></div></div>' +
       '<div class="crew-clock"><time id="crew-time">' + HRClock.clockTime(now) + '</time><span>' + esc(fmtDay(today(), { weekday: 'long', month: 'long', day: 'numeric' })) + '</span></div>' +
-      '<div class="crew-today"><div><small>Today\'s shift</small><strong>' + (st ? esc(st.name) + ' · ' + esc(ERP.t12(st.start)) + ' to ' + esc(ERP.t12(st.end)) : leave ? 'On leave' : 'Day off') + '</strong></div>' + status + '</div>' +
-      btn;
+      '<div class="crew-today"><div><small>Today\'s shift</small><strong>' + (st ? esc(st.name) + ' · ' + esc(ERP.t12(st.start)) + ' to ' + esc(ERP.t12(st.end)) : leave ? 'On leave' : e.status === 'Pre-hire' ? 'Not started yet' : 'Day off') + '</strong></div>' + status + '</div>' +
+      btn +
+      (e.pinTemp ? '<a class="crew-pin-nudge" href="#me">You are still using the PIN HR gave you. Change it in Profile →</a>' : '');
     const p = $('#punch');
     if (p) p.addEventListener('click', () => {
       if (d.action === 'out' && !window.confirm('Clock out now?')) return;
@@ -234,7 +238,7 @@
       if (!/^\d{4}$/.test(v('pin'))) { err.textContent = 'Use exactly 4 numbers.'; return; }
       if (v('pin') !== v('again')) { err.textContent = 'The new PINs do not match.'; return; }
       if (/^(\d)\1{3}$|^1234$|^0000$/.test(v('pin'))) { err.textContent = 'Pick a PIN that is harder to guess.'; return; }
-      ERP.update('hr.employees', id, { pin: v('pin') });
+      ERP.update('hr.employees', id, { pin: v('pin'), pinTemp: false });
       log('changed own PIN on My HR');
       toast('PIN changed. Use it next time you log in or clock in.');
       renderAll();

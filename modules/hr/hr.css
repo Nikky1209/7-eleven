@@ -278,3 +278,10 @@ tr.hr-short-row .hr-short-note span { display: inline; }
 
 /* Hiring */
 .notice.bad { background: var(--bad-bg); border-left-color: var(--red); }
+
+/* Crew login card on a new hire's onboarding page */
+.hr-login-card { border-left: 4px solid var(--orange); }
+.hr-login-creds { display: flex; gap: 12px; flex-wrap: wrap; margin: 10px 0; }
+.hr-login-creds > div { background: var(--bg, #f5f6f8); border-radius: 12px; padding: 10px 16px; min-width: 140px; }
+.hr-login-creds small { display: block; color: var(--muted, #667); font-size: .75rem; }
+.hr-login-creds strong { font-size: 1.5rem; letter-spacing: .08em; font-variant-numeric: tabular-nums; }

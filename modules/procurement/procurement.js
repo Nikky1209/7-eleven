@@ -259,13 +259,14 @@
     const list = ERP.get(K.po, []).filter((p) => poFilter === 'All' || p.status === poFilter ||
       (poFilter === 'Open' && ['Draft', 'Sent', 'Partially received'].includes(p.status))).slice().reverse();
     const badge = { Draft: '', Sent: 'warn', 'Partially received': 'warn', Received: 'ok', Cancelled: 'bad' };
-    $('#po-table').innerHTML = '<thead><tr><th>PO</th><th>Supplier</th><th>Ordered</th><th>Expected</th><th>Item name</th><th>Items</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead><tbody>' +
+    $('#po-table').innerHTML = '<thead><tr><th>PO</th><th>Item name</th><th>Supplier</th><th>Ordered</th><th>Expected</th><th>Items</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead><tbody>' +
       (pageRows('po-table', 'Purchase orders', list, renderPOs).map((p) => {
         const late = p.status === 'Sent' && p.expectedDate < today;
         const act = p.status === 'Draft' ? '<button class="btn btn-sm" data-send="' + p.id + '">Send</button> <button class="btn btn-ghost btn-sm" data-edit="' + p.id + '">Edit</button> <button class="btn btn-ghost btn-sm" data-cancel="' + p.id + '">Cancel</button>'
           : ['Sent', 'Partially received'].includes(p.status) ? '<button class="btn btn-sm btn-orange" data-receive="' + p.id + '">Receive</button> ' + (p.status === 'Sent' ? '<button class="btn btn-ghost btn-sm" data-cancel="' + p.id + '">Cancel</button>' : '<button class="btn btn-ghost btn-sm" data-close="' + p.id + '">Close</button>') : '';
-        return '<tr><td>' + esc(p.id) + '</td><td>' + esc(supName(p.supplierId)) + '</td><td>' + esc(p.date) + '</td><td>' + esc(p.expectedDate) + (late ? ' <span class="badge bad">Late</span>' : '') +
-          '</td><td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + esc(p.lines.map((l) => itemName(l.sku)).join(', ')) + '">' + esc(p.lines.map((l) => itemName(l.sku)).join(', ')) + '</td><td>' + p.lines.length + ' items</td><td class="num">' + peso(ERP.sum(p.lines, (l) => l.qty * l.unitCost)) + '</td><td><span class="badge ' + (badge[p.status] || '') + '">' + esc(p.status === 'Sent' ? 'Ordered' : p.status) + '</span></td><td>' + act + '</td></tr>';
+        const names = esc(p.lines.map((l) => itemName(l.sku)).join(', '));
+        return '<tr><td>' + esc(p.id) + '</td><td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + names + '">' + names + '</td><td>' + esc(supName(p.supplierId)) + '</td><td>' + esc(p.date) + '</td><td>' + esc(p.expectedDate) + (late ? ' <span class="badge bad">Late</span>' : '') +
+          '</td><td>' + p.lines.length + ' items</td><td class="num">' + peso(ERP.sum(p.lines, (l) => l.qty * l.unitCost)) + '</td><td><span class="badge ' + (badge[p.status] || '') + '">' + esc(p.status === 'Sent' ? 'Ordered' : p.status) + '</span></td><td>' + act + '</td></tr>';
       }).join('') || '<tr><td colspan="9" class="muted">No orders.</td></tr>') + '</tbody>';
   }
   $('#po-filter').addEventListener('click', (ev) => { const f = ev.target.dataset.f; if (f) { poFilter = f; resetPage('po-table'); renderPOs(); } });

@@ -1,6 +1,15 @@
 /* Manufacturing module page logic (Pialan Group): in-store food prep.
  * Writes only keys that start with "manufacturing.". Reads sales history (plan),
  * raw materials and costs (Procurement), staff (HR) and stock (inventory.js). */
+/* How this file works:
+ * Everything is wrapped in a function that runs immediately, so none of the
+ * variables here leak into the rest of the app. The short helpers at the top
+ * are used everywhere below: $ and $$ find elements on the page, K holds the
+ * storage keys this module owns, product()/recipes()/settings() read saved
+ * data, and slotOf()/nextSlot() work out which cooking window a time falls in.
+ * The store cooks at fixed times (the "slots", e.g. 06:00, 10:00, 14:00), and
+ * each batch is meant to sell until the next slot starts. If no settings are
+ * saved yet, the defaults in settings() are used. */
 (function () {
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
@@ -19,6 +28,11 @@
   const nextSlot = (s) => settings().slots[settings().slots.indexOf(s) + 1] || '24:00';
   const fmt = (n) => (Math.round(n * 100) / 100).toLocaleString('en-PH');
 
+  /* Tabs: the page has five tabs (Food counter, Production plan, Batches,
+   * Wastage, Recipes). Clicking a tab button highlights it, shows the matching
+   * panel and hides the rest. The open tab is remembered in sessionStorage so
+   * that a page refresh returns to the same tab. Switching tabs also redraws
+   * everything, so the numbers are always up to date. */
   /* ---------------- Tabs ---------------- */
   function showTab(name) {
     $$('.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
@@ -28,12 +42,23 @@
   }
   $$('.tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
+  /* Shared calculations: these functions are used by several tabs.
+   * loadStock() reads the current inventory (from inventory.js) so we know how
+   * many cooked pieces and raw materials are on hand. Made-to-order items such
+   * as iced coffee are made per customer, so they never have batches and are
+   * left out of the counter, plan and batch screens. */
   /* ---------------- Shared calculations ---------------- */
   let inv, stock;
   function loadStock() { inv = ERPInventory.load(); stock = ERPInventory.onHand(inv); }
   const itemName = (sku) => (ERPInventory.items(inv).find((i) => i.sku === sku) || product(sku)).name;
   const batchRecipes = () => recipes().filter((r) => !r.madeToOrder);
 
+  /* The inventory only knows the total number of, say, hotdogs in stock, not
+   * which batch they came from. To show which batches are still on the counter
+   * (and which have expired), we hand out the stock to the batches starting
+   * with the newest one. Example: 5 hotdogs in stock, newest batch made 4 and
+   * the one before made 6, so the newest gets 4 and the older one gets 1. Each
+   * batch comes back with a new "remaining" field. */
   /**
    * Which batches are still on the counter? Stock on hand of a product is
    * matched to its newest batches first (first in, first out).
@@ -49,6 +74,11 @@
     });
   }
 
+  /* The production plan formula. For one product and one cooking window, it
+   * adds up everything sold in that window over the last 7 days (not counting
+   * today), divides by 7 to get a daily average, then adds a 10% buffer so the
+   * counter doesn't run out. The result is rounded up because you can't cook
+   * half a hotdog. The 7 days and 10% come from the module settings. */
   /** Average sold per cooking slot over the last N days (before today), plus buffer. */
   function planFor(productId, slot) {
     const st = settings(), from = ERP.addDays(today, -st.planDays);
@@ -61,12 +91,21 @@
     return Math.ceil(q / st.planDays * (1 + st.bufferPct / 100));
   }
 
+  /* Raw material check: using the product's recipe, it works out how much of
+   * each raw material is needed for the given quantity and compares it with
+   * what is in stock. Each material comes back with need, have and ok
+   * (true if there's enough), so the screens can show "OK" or "Short". */
   /** Can we make `qty` of this product with the raw materials on hand? */
   function materialCheck(productId, qty) {
     const rec = recipes().find((r) => r.productId === productId);
     return ERPInventory.materialsFor(rec, qty).map((m) => ({ sku: m.sku, need: m.qty, have: stock[m.sku] || 0, ok: (stock[m.sku] || 0) >= m.qty }));
   }
 
+  /* Saving a batch: records what was cooked, how many, when and by whom.
+   * The expiry time is the cooking time plus the recipe's holding time (for
+   * example 4 hours for hotdogs). The raw materials used are also saved with
+   * the batch as a snapshot, so if the recipe is changed later, old batches
+   * still show what they actually used, and the stock numbers stay correct. */
   function saveBatch(productId, qty, date, time, preparedBy) {
     const rec = recipes().find((r) => r.productId === productId);
     const [y, m, d] = date.split('-').map(Number), [hh, mm] = time.split(':').map(Number);
@@ -78,11 +117,24 @@
     }, 'B');
   }
 
+  /* Who is on duty right now, according to HR's shift schedule. It's used to
+   * fill in "Prepared by" automatically. Night shifts that start before
+   * midnight count as the day they started, which ERP.shiftDate handles. */
   function onDutyNow() {
     const t = ERP.nowTime(), d = ERP.isoDate();
     return ERP.get('hr.schedule', []).filter((s) => s.date === ERP.shiftDate(d, t) && s.shift === ERP.shiftOf(t)).map((s) => s.employeeId);
   }
 
+  /* Food counter tab (the "board"): this is the main screen for staff. It
+   * shows one card per cooking station with three numbers: how many fresh
+   * pieces are on the counter, how many the plan says to sell in this window,
+   * and how many were already made in this window. It also shows how long until
+   * the oldest batch expires, warns if raw materials are short, and suggests a
+   * quantity to cook (plan minus what's already on the counter). Pressing
+   * "Cook batch" saves a batch, credited to whoever is on duty. Below the cards,
+   * a table lists food that has passed its holding time but is still counted as
+   * on display; "Throw away and log" records it as wastage, which also takes it
+   * out of stock. */
   /* ---------------- Board ---------------- */
   function renderBoard() {
     const now = ERP.nowTime(), slot = slotOf(now), next = nextSlot(slot);
@@ -135,6 +187,12 @@
     refreshAll();
   });
 
+  /* Production plan tab: a table with one row per product and one column per
+   * cooking time. Each cell shows "suggested / made" for the chosen date, using
+   * planFor() for the suggested number and the saved batches for the made
+   * number. Past windows are coloured: orange if fewer were made than
+   * suggested, red if nothing was made. Future windows show a dash for "made"
+   * since they haven't happened yet. */
   /* ---------------- Plan ---------------- */
   function renderPlan() {
     const st = settings(), date = $('#plan-date').value;
@@ -157,6 +215,14 @@
   }
   $('#plan-date').addEventListener('change', renderPlan);
 
+  /* Batches tab: the top form records a batch by hand (product, quantity,
+   * date, time, who prepared it). While you type a quantity, a table below the
+   * form checks the raw materials needed against what's in stock. If something
+   * is short, you're asked to confirm before saving. The list below shows every
+   * batch for the chosen date: how many were made, how many are still on the
+   * counter, how many were thrown away, when it expires, and a status
+   * (On display, Expired on counter, or Done). Delete is only for fixing
+   * mistakes, because removing a batch changes the stock numbers. */
   /* ---------------- Batches ---------------- */
   const batchForm = $('#batch-form');
   function fillBatchForm() {
@@ -206,6 +272,13 @@
     if (id && window.confirm('Delete batch ' + id + '? Use this only for a mistake; it changes stock.')) { ERP.remove(K.batch, id); refreshAll(); }
   });
 
+  /* Wastage tab: staff log anything thrown away, either cooked food or raw
+   * materials, with a reason (expired, damaged, spoiled, etc.). wasteStats()
+   * works out the peso cost of what was wasted and of what was cooked over a
+   * period, and the wastage rate is wasted cost divided by cooked cost. The tab
+   * shows four KPI tiles (the rate turns red if it's above the BI target,
+   * default 5%), a "by item" table sorted by highest cost, and the full log
+   * (newest 150 records). */
   /* ---------------- Wastage ---------------- */
   const wasteForm = $('#waste-form');
   function fillWasteForm() {
@@ -258,6 +331,14 @@
     if (id && window.confirm('Delete this wastage record?')) { ERP.remove(K.waste, id); refreshAll(); }
   });
 
+  /* Recipes (BOM) tab: a recipe, or bill of materials, lists the raw
+   * materials needed to make one product. The table shows each recipe's food
+   * cost (from Procurement's material prices), selling price and margin. The
+   * edit form below lets you change the station, yield (how many units one
+   * recipe makes), holding time, made-to-order flag and material lines. Changes
+   * to the lines are kept in recLines and only saved when "Save recipe" is
+   * pressed. Food cost per unit = total cost of the lines / yield. Finance also
+   * uses this cost to work out the cost of food sold. */
   /* ---------------- Recipes ---------------- */
   const recForm = $('#recipe-form');
   let recLines = [];
@@ -311,6 +392,9 @@
     ERP.set(K.rec, recipes().filter((x) => x.productId !== recForm.productId.value)); refreshAll(); fillRecipeForm(null);
   });
 
+  /* Header stats: the three small cards at the top of the page, showing how
+   * many pieces were made today, how many batches have expired on the counter,
+   * and the wastage rate for the last 7 days. */
   /* ---------------- Header stats ---------------- */
   function renderStats() {
     const made = ERP.get(K.batch, []).filter((b) => b.date === today).reduce((t, b) => t + b.qty, 0);
@@ -320,6 +404,12 @@
       .map((x) => '<div class="card mini"><div class="muted small">' + x[0] + '</div><div class="stat">' + esc(x[1]) + '</div></div>').join('');
   }
 
+  /* Start-up: refreshAll() reloads stock and redraws every part of the page.
+   * It's called after every change (cooking, logging waste, saving a recipe) so
+   * all tabs stay in sync. On load, both date pickers are set to today, the
+   * recipe form is filled, the page is drawn, and the last open tab is
+   * reopened. Because expiry times move as the clock moves, the food counter
+   * tab redraws itself every 60 seconds while it's open. */
   /* ---------------- Start ---------------- */
   function refreshAll() {
     loadStock(); renderStats(); renderBoard(); renderPlan(); fillBatchForm(); renderBatches(); fillWasteForm(); renderWastage(); renderRecipes();

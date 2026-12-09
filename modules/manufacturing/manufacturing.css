@@ -1,4 +1,12 @@
-/* Manufacturing-only styles */
+/* Manufacturing-only styles.
+ * The shared look (cards, buttons, tables, badges) comes from
+ * assets/css/style.css; this file only adds what the Manufacturing page needs.
+ * .station-grid lays out the food counter cards in a grid that fits as many
+ * 250px-wide cards per row as the screen allows. .station is one card, with a
+ * thick orange top border; inside it, .station-nums puts the three numbers
+ * (on counter, plan, made) side by side on a cream background. The last two
+ * rules colour cells in the Production plan table: orange (cell-warn) when
+ * fewer were made than suggested and red (cell-bad) when nothing was made. */
 .station-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
 .station-grid .card + .card { margin-top: 0; }
 .station { border-top: 6px solid var(--orange); display: flex; flex-direction: column; gap: 6px; }

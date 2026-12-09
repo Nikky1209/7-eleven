@@ -265,7 +265,7 @@
         const late = p.status === 'Sent' && p.expectedDate < today;
         const act = p.status === 'Draft' ? '<button class="btn btn-sm" data-send="' + p.id + '">Send</button> <button class="btn btn-ghost btn-sm" data-edit="' + p.id + '">Edit</button> <button class="btn btn-ghost btn-sm" data-cancel="' + p.id + '">Cancel</button>'
           : ['Sent', 'Partially received'].includes(p.status) ? '<button class="btn btn-sm btn-orange" data-receive="' + p.id + '">Receive</button> ' + (p.status === 'Sent' ? '<button class="btn btn-ghost btn-sm" data-cancel="' + p.id + '">Cancel</button>' : '<button class="btn btn-ghost btn-sm" data-close="' + p.id + '">Close</button>') : '';
-        return '<tr><td>' + esc(p.id) + '</td><td>' + esc(supName(p.supplierId)) + '</td><td>' +  esc(p.sku) + '</td><td>' + esc(p.date) + '</td><td>' + esc(p.expectedDate) + (late ? ' <span class="badge bad">Late</span>' : '') +
+        return '<tr><td>' + esc(p.id) + '</td><td>' + esc(supName(p.supplierId)) + '</td><td>' +  esc(p.name) + '</td><td>' + esc(p.date) + '</td><td>' + esc(p.expectedDate) + (late ? ' <span class="badge bad">Late</span>' : '') +
           '</td><td>' + p.lines.length + ' items</td><td class="num">' + peso(ERP.sum(p.lines, (l) => l.qty * l.unitCost)) + '</td><td><span class="badge ' + (badge[p.status] || '') + '">' + esc(p.status === 'Sent' ? 'Ordered' : p.status) + '</span></td><td>' + act + '</td></tr>';
       }).join('') || '<tr><td colspan="9" class="muted">No orders.</td></tr>') + '</tbody>';
   }

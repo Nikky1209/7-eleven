@@ -188,7 +188,8 @@
   function coreAlerts() {
     const out = [];
     const today = ERP.isoDate();
-    const add = (mod, level, text, href) => out.push({ mod, level, text, href: ROOT + 'modules/' + mod + '/index.html' + (href || '') });
+    // `at` (optional) is when the thing happened, e.g. when an application was sent; used to put the newest first in the bell.
+    const add = (mod, level, text, href, at) => out.push({ mod, level, text, href: ROOT + 'modules/' + mod + '/index.html' + (href || ''), at });
     const name = (e) => e.firstName + ' ' + e.lastName;
 
     // HR
@@ -199,7 +200,7 @@
       const e = emps.find((x) => x.id === r.employeeId);
       const hit = r.end >= today ? ERP.leaveImpact(staff, r).filter((x) => x.date >= today) : [];
       add('hr', hit.length ? 'bad' : 'warn', 'Time off to approve: ' + (e ? name(e) : r.employeeId) + ', from ' + ERP.dayLabel(r.start) +
-        (hit.length ? '. Approving leaves the ' + ERP.shiftLabel(hit[0].date, hit[0].shift, staff.shiftTypes) + ' with ' + hit[0].have + ' of ' + hit[0].need + ' crew' + (hit.length > 1 ? ' (+' + (hit.length - 1) + ' more)' : '') : ''), '#/timeoff');
+        (hit.length ? '. Approving leaves the ' + ERP.shiftLabel(hit[0].date, hit[0].shift, staff.shiftTypes) + ' with ' + hit[0].have + ' of ' + hit[0].need + ' crew' + (hit.length > 1 ? ' (+' + (hit.length - 1) + ' more)' : '') : ''), '#/timeoff', r.requestedAt);
     });
     // Short shifts on the roster, today and the next 13 days
     const nowT = ERP.nowTime();
@@ -226,7 +227,7 @@
     // Hiring: new applications from the public Apply page, and interviews today
     ERP.get('hr.applicants', []).forEach((a) => {
       const job = ERP.get('hr.jobOpenings', []).find((j) => j.id === a.jobId);
-      if (a.status === 'New') add('hr', 'warn', 'New application: ' + a.firstName + ' ' + a.lastName + (job ? ' for ' + job.title : ''), '#/hiring/' + a.id);
+      if (a.status === 'New') add('hr', 'warn', 'New application: ' + a.firstName + ' ' + a.lastName + (job ? ' for ' + job.title : ''), '#/hiring/' + a.id, a.appliedAt);
       if (a.status === 'Interview' && (a.interviewAt || '').slice(0, 10) === today) add('hr', 'warn', 'Interview today at ' + ERP.t12(a.interviewAt.slice(11, 16)) + ': ' + a.firstName + ' ' + a.lastName, '#/hiring/' + a.id);
     });
     const open = ERP.get('hr.attendance', []).filter((r) => !r.timeOut && r.date < ERP.addDays(today, -1)).length;
@@ -261,12 +262,58 @@
     return list;
   }
   function allAlerts() { return everyAlert().filter((a) => Auth.canOpen(a.mod, user)); }
+
+  /* Newest first: every notification gets the time it first showed up, kept in this browser.
+   * If the alert says when it happened (`at`, e.g. an application's send time) that time is used instead.
+   * On the very first visit there is no history yet, so alerts with no date of their own go below the dated ones. */
+  const SEEN_KEY = 'erp:ui.alertSeen';
+  function stampAlerts(list) {
+    let seen = null;
+    try { seen = JSON.parse(localStorage.getItem(SEEN_KEY)); } catch (e) { seen = null; }
+    const firstVisit = !seen || typeof seen !== 'object';
+    if (firstVisit) seen = {};
+    const nowMs = Date.now(), todayIso = ERP.isoDate();
+    // Keep stamps of alerts not on this page too (other modules, other logins) for 14 days, so they keep their place.
+    const keep = {};
+    Object.keys(seen).forEach((k) => { if (seen[k] === 0 || nowMs - seen[k] < 14 * 86400000) keep[k] = seen[k]; });
+    list.forEach((x) => {
+      const key = x.mod + '|' + x.href + '|' + x.text;
+      let t = seen[key];
+      if (typeof t !== 'number') {
+        t = firstVisit ? 0 : nowMs;
+        if (x.at) {
+          const s = String(x.at);
+          // A date with no time that is today counts as "just now"; otherwise use the real date and time.
+          const ms = s.length <= 10 ? (s === todayIso ? nowMs : new Date(s + 'T12:00').getTime()) : new Date(s).getTime();
+          // Times are saved to the minute, so anything from the last few minutes is "just now".
+          if (!isNaN(ms)) t = nowMs - ms < 5 * 60000 ? nowMs : ms;
+        }
+      }
+      keep[key] = t;
+      x.seenAt = t;
+    });
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(keep)); } catch (e) { /* storage full: just skip */ }
+    return list;
+  }
+  function newestFirst(list) {
+    return list.map((x, i) => [x, i]).sort((a, b) => (b[0].seenAt - a[0].seenAt) ||
+      ((a[0].level === 'bad' ? 0 : 1) - (b[0].level === 'bad' ? 0 : 1)) || (a[1] - b[1])).map((p) => p[0]);
+  }
+  function agoText(ms) {
+    const m = Math.round((Date.now() - ms) / 60000);
+    if (m < 1) return 'just now';
+    if (m < 60) return m + ' min ago';
+    const h = Math.round(m / 60);
+    if (h < 24) return h + ' hr ago';
+    const d = Math.round(h / 24);
+    return d === 1 ? 'yesterday' : d + ' days ago';
+  }
   // The admin Overview counts every module's alerts without opening the modules.
   window.ERP_ALL_ALERTS = everyAlert;
 
   function renderAlerts() {
     if (!user || current === 'login' || isCrew || isAdmin) return;
-    const list = allAlerts();
+    const list = stampAlerts(allAlerts());
     const esc = ERP.esc;
     // red marks on the module links
     document.querySelectorAll('.app-nav nav a[data-mod], .tabbar a[data-mod]').forEach((a) => {
@@ -284,9 +331,9 @@
       cnt.textContent = list.length > 99 ? '99+' : list.length;
       const names = {};
       MODULES.forEach((m) => { names[m.id] = m.name; });
-      document.getElementById('bell-panel').innerHTML = '<div class="bell-head"><strong>Notifications</strong><span>' + (list.length ? list.length + ' need attention' : 'All clear') + '</span></div>' +
-        (list.length ? list.slice().sort((a, b) => (a.level === b.level ? 0 : a.level === 'bad' ? -1 : 1)).map((x) =>
-          '<a class="bell-item ' + x.level + '" href="' + esc(x.href) + '"><i></i><span>' + esc(x.text) + '<small>' + esc(names[x.mod] || x.mod) + '</small></span></a>').join('')
+      document.getElementById('bell-panel').innerHTML = '<div class="bell-head"><strong>Notifications</strong><span>' + (list.length ? list.length + ' need attention · newest first' : 'All clear') + '</span></div>' +
+        (list.length ? newestFirst(list).map((x) =>
+          '<a class="bell-item ' + x.level + '" href="' + esc(x.href) + '"><i></i><span>' + esc(x.text) + '<small>' + esc(names[x.mod] || x.mod) + (x.seenAt ? ' · ' + esc(agoText(x.seenAt)) : '') + '</small></span></a>').join('')
           : '<p class="bell-empty">Nothing needs attention right now.</p>');
     }
     // status card at the top of the module page

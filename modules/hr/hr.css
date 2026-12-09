@@ -215,6 +215,18 @@ a.hr-int:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
 .roster th.today { color: var(--green); box-shadow: inset 0 -3px 0 var(--green); }
 .hr-cal td, .hr-cal th { text-align: center; padding: 6px 4px; font-size: .78rem; }
 .hr-cal td:first-child, .hr-cal th:first-child { text-align: left; padding-left: 10px; }
+/* Spreadsheet-style grid: a line around every cell, rows and day columns */
+.hr-cal { border-collapse: collapse; }
+.hr-cal td, .hr-cal th { border: 1px solid #cfd6d2; min-width: 74px; height: 34px; }
+.hr-cal th { background: #eef2ef; border-bottom: 2px solid #b9c3bd; }
+.hr-cal td:first-child, .hr-cal th:first-child { min-width: 140px; background: #f7f9f8; font-weight: 600; }
+.hr-cal tbody tr:nth-child(even) td:not(:first-child) { background: #fbfcfb; }
+.hr-cal tbody tr:hover td { background: #fff7ea; }
+/* the outer edge is drawn by the rounded table frame, so drop the cell lines that touch it */
+.hr-cal tr > :first-child { border-left: 0; }
+.hr-cal tr > :last-child { border-right: 0; }
+.hr-cal thead tr:first-child > * { border-top: 0; }
+.hr-cal tbody tr:last-child > * { border-bottom: 0; }
 .hr-cal-dot { display: inline-block; padding: 2px 5px; border-radius: 6px; background: var(--orange); color: #fff; font-weight: 700; font-size: .7rem; }
 .hr-cal-dot.pending { background: #fff; color: #a35400; border: 1.5px dashed var(--orange); }
 

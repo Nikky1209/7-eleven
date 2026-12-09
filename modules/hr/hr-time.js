@@ -270,7 +270,7 @@
         '<button class="btn btn-sm" id="lv-new">Request time off</button></div>' +
         '<div class="card"><div class="chips" id="lv-f">' + ['Pending', 'Upcoming', 'Approved', 'Declined', 'All'].map((f) => '<button class="chip' + (f === lvFilter ? ' on' : '') + '" data-f="' + f + '">' + f +
           (f === 'Pending' && HR.pendingLeave().length ? ' <span class="badge warn">' + HR.pendingLeave().length + '</span>' : '') + '</button>').join('') + '</div><div class="hr-gap"></div>' + HR.leaveTable(shown, true) + '</div>' +
-        '<div class="card"><h3>Who is out, next 14 days</h3><div class="table-wrap"><table class="hr-cal"><thead><tr><th>Employee</th>' + days.map((d) => '<th class="' + (HR.holidays().some((h) => h.date === d) ? 'holiday' : '') + '">' + esc(HR.fmtDate(d).replace(',', '')) + '</th>').join('') + '</tr></thead><tbody>' +
+        '<div class="card"><h3>Who is out, next 14 days</h3><div class="table-wrap"><table class="hr-cal"><thead><tr><th>Employee</th>' + days.map((d) => { const hol = HR.holidays().find((h) => h.date === d); return '<th class="' + (hol ? 'holiday' : '') + '"' + (hol ? ' title="' + esc(hol.name || 'Holiday') + '"' : '') + '>' + (hol ? '★ ' : '') + esc(HR.fmtDate(d).replace(',', '')) + '</th>'; }).join('') + '</tr></thead><tbody>' +
         people.map((e) => '<tr><td>' + esc(e.firstName + ' ' + e.lastName) + '</td>' + days.map((d) => {
           const r = HR.leaveReqs().find((x) => x.employeeId === e.id && (x.status === 'Approved' || x.status === 'Pending') && x.start <= d && x.end >= d);
           return '<td>' + (r ? '<span class="hr-cal-dot ' + (r.status === 'Pending' ? 'pending' : '') + '" title="' + esc(HR.policy(r.type).name + ' · ' + r.status) + '">' + esc(r.type) + '</span>' : '') + '</td>';

@@ -44,7 +44,6 @@
       '<label>Birthday *<input name="birthDate" type="date" required max="' + today + '"></label>' +
       '<label>Home address *<input name="address" required autocomplete="street-address" placeholder="Barangay, city"></label>' +
       '<label>Shift you want<select name="preferredShift"><option>Any</option><option>Morning</option><option>Afternoon</option><option>Night</option><option>Part-time (rush hours)</option></select></label>' +
-      '<label>Health certificate<select name="healthCert"><option value="No">None yet</option><option value="Yes">Yes, I have one</option></select></label>' +
       '<label class="span-all">Work experience<textarea name="experience" rows="3" placeholder="Past jobs, or your school if this is your first job"></textarea></label>' +
       '<label class="span-all">Resume *<input name="resume" type="file" required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,application/pdf,image/*">' +
       '<small class="muted">PDF, Word file or a clear photo of your resume, up to 1 MB.</small></label>' +
@@ -73,7 +72,7 @@
       const trimmed = {};
       ['firstName', 'lastName', 'phone', 'email', 'address', 'experience'].forEach((k) => { trimmed[k] = String(d[k] || '').trim(); });
       const app = Object.assign({
-        id: nextId(), jobId: d.jobId, birthDate: d.birthDate, preferredShift: d.preferredShift, healthCert: d.healthCert,
+        id: nextId(), jobId: d.jobId, birthDate: d.birthDate, preferredShift: d.preferredShift,
         appliedAt: today + 'T' + ERP.nowTime(), status: 'New', interviewAt: '', notes: '', employeeId: '', history: []
       }, trimmed);
       try { localStorage.setItem('erp:hr.resume.' + app.id, JSON.stringify(resume)); }

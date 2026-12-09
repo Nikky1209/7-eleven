@@ -113,17 +113,26 @@ ERP.registerSeed('sales', function () {
         const subtotal = r2(lines.reduce((t, l) => t + l.qty * l.price, 0));
         const promoDiscount = r2(lines.reduce((t, l) => t + (l.discount || 0), 0));
         const seniorPwd = rnd() < 0.04;
-        const seniorDiscount = seniorPwd ? r2((subtotal - promoDiscount) * settings.seniorPwdPct / 100) : 0;
-        const total = r2(subtotal - promoDiscount - seniorDiscount);
+        let seniorDiscount = 0, vatExemptAmount = 0, total, vatAmount;
+        if (seniorPwd) {
+          // RA 9994 / RA 10754: remove VAT first, then 20% off the VAT-exempt amount
+          vatExemptAmount = r2((subtotal - promoDiscount) / (1 + settings.vatPct / 100));
+          seniorDiscount = r2(vatExemptAmount * settings.seniorPwdPct / 100);
+          total = r2(vatExemptAmount - seniorDiscount);
+          vatAmount = 0;
+        } else {
+          total = r2(subtotal - promoDiscount);
+          vatAmount = r2(total * settings.vatPct / (100 + settings.vatPct));
+        }
 
         const pr = rnd();
         const method = pr < 0.6 ? 'Cash' : pr < 0.86 ? 'GCash' : pr < 0.93 ? 'Maya' : 'Card';
         const failRate = method === 'Cash' ? 0 : recovering ? 0.45 : method === 'Card' ? 0.03 : 0.05;
         n++;
         // Zero / false fields are left out to keep the sample data small; code reads them as `x || 0`.
-        const base = { date, time, shift: ERP.shiftOf(time), cashierId: cashierFor(date, time), lines, subtotal, total };
+        const base = { date, time, shift: ERP.shiftOf(time), cashierId: cashierFor(date, time), lines, subtotal, total, vatAmount };
         if (promoDiscount) base.promoDiscount = promoDiscount;
-        if (seniorPwd) { base.seniorPwd = true; base.seniorDiscount = seniorDiscount; }
+        if (seniorPwd) { base.seniorPwd = true; base.seniorDiscount = seniorDiscount; base.vatExemptAmount = vatExemptAmount; }
         const id = 'TX-' + date.replace(/-/g, '').slice(2) + '-' + String(n).padStart(4, '0');
 
         if (rnd() < failRate) {

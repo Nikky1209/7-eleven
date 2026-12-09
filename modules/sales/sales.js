@@ -9,7 +9,7 @@
   const today = ERP.isoDate();
   const products = () => ERP.get('shared.products', []);
   const product = (id) => products().find((p) => p.id === id) || { name: id, price: 0 };
-  const settings = () => ERP.get(K.settings, { seniorPwdPct: 20, methods: ['Cash', 'GCash', 'Maya', 'Card'] });
+  const settings = () => ERP.get(K.settings, { seniorPwdPct: 20, vatPct: 12, methods: ['Cash', 'GCash', 'Maya', 'Card'] });
   const employees = () => ERP.get('hr.employees', []);
   const empName = (id) => { const e = employees().find((x) => x.id === id); return e ? e.firstName + ' ' + e.lastName : (id || '—'); };
   const SHIFT = { M: 'Morning', A: 'Afternoon', N: 'Night' };
@@ -52,9 +52,10 @@
 
   function nowParts() { return { date: ERP.isoDate(), time: ERP.nowTime() }; }
   function priced() {
-    const n = nowParts();
-    return SalesPOS.priceCart(cart, products(), ERP.get(K.promos, []), n.date, n.time, $('#pos-senior').checked, settings().seniorPwdPct);
-  }
+  const n = nowParts();
+  const s = settings();
+  return SalesPOS.priceCart(cart, products(), ERP.get(K.promos, []), n.date, n.time, $('#pos-senior').checked, s.seniorPwdPct, s.vatPct);
+}
 
   function renderItems() {
     const cats = ['All'].concat(Array.from(new Set(products().map((p) => p.category))));
@@ -84,8 +85,12 @@
     const row = (k, v, cls) => '<div class="' + (cls || '') + '"><span>' + k + '</span><span>' + v + '</span></div>';
     $('#cart-totals').innerHTML = row('Subtotal', peso(pc.subtotal)) +
       (pc.promoDiscount ? row('Promo discount', '−' + peso(pc.promoDiscount)) : '') +
-      (pc.seniorDiscount ? row('Senior / PWD discount', '−' + peso(pc.seniorDiscount)) : '') +
-      row('TOTAL', peso(pc.total), 'total') + row('VAT included (12%)', peso(pc.vat), 'small muted');
+      (pc.seniorPwd && pc.vatExemptAmount ? row('VAT-exempt amount', peso(pc.vatExemptAmount)) : '') +
+      (pc.seniorDiscount ? row('Senior / PWD discount (20% of VAT-exempt)', '−' + peso(pc.seniorDiscount)) : '') +
+      row('TOTAL', peso(pc.total), 'total') +
+      (pc.seniorPwd
+        ? row('VAT', 'Exempt (Senior/PWD)', 'small muted')
+        : row('VAT included (12%)', peso(pc.vat), 'small muted'));
     // Quick cash buttons
     const t = pc.total;
     const quick = Array.from(new Set([t, Math.ceil(t / 50) * 50, Math.ceil(t / 100) * 100, Math.ceil(t / 500) * 500, 1000].filter((x) => x >= t && x > 0))).slice(0, 4);
@@ -130,6 +135,8 @@
       date: n.date, time: n.time, shift: ERP.shiftOf(n.time), cashierId: $('#pos-cashier').value,
       lines: pc.lines.map((l) => ({ productId: l.productId, qty: l.qty, price: l.price, discount: l.discount })),
       subtotal: pc.subtotal, promoDiscount: pc.promoDiscount, seniorPwd: $('#pos-senior').checked, seniorDiscount: pc.seniorDiscount,
+      vatExemptAmount: pc.vatExemptAmount || 0,
+      vatAmount: pc.vat,
       total: pc.total, method, status
     };
     Object.assign(t, extra);
@@ -190,11 +197,17 @@
       esc(t.id) + ' · ' + esc(t.date) + ' ' + esc(ERP.t12(t.time)) + ' · Cashier: ' + esc(empName(t.cashierId)) + '</p>' +
       (t.status !== 'Paid' ? '<div class="notice">' + esc(t.status.toUpperCase()) + (t.failReason ? ': ' + esc(t.failReason) : '') + (t.voidReason ? ': ' + esc(t.voidReason) : '') + '</div>' : '') +
       '<table>' + t.lines.map((l) => row(l.qty + ' × ' + esc(product(l.productId).name) + (l.discount ? ' <span class="small muted">(−' + peso(l.discount) + ')</span>' : ''), peso(l.qty * l.price - (l.discount || 0)))).join('') + '</table>' +
-      '<table>' + row('Subtotal', peso(t.subtotal)) + (t.promoDiscount ? row('Promo', '−' + peso(t.promoDiscount)) : '') +
-      (t.seniorDiscount ? row('Senior / PWD', '−' + peso(t.seniorDiscount)) : '') +
+      '<table>' + row('Subtotal', peso(t.subtotal)) + 
+      (t.promoDiscount ? row('Promo', '−' + peso(t.promoDiscount)) : '') +
+      (t.seniorPwd ? row('VAT-exempt amount', peso(t.vatExemptAmount || 0)) : '') +
+      (t.seniorDiscount ? row('Senior / PWD (20%)', '−' + peso(t.seniorDiscount)) : '') +
       '<tr class="total"><td>TOTAL</td><td class="num">' + peso(t.total) + '</td></tr>' +
       row(esc(t.method) + (t.reference ? ' ref ' + esc(t.reference) : ''), t.tendered !== undefined ? peso(t.tendered) : peso(t.total)) +
-      (t.change !== undefined ? row('Change', peso(t.change)) : '') + row('VAT (12%) included', peso(t.total * 12 / 112)) + '</table>' +
+      (t.change !== undefined ? row('Change', peso(t.change)) : '') +
+      (t.seniorPwd
+        ? row('VAT', 'Exempt (Senior/PWD)')
+        : row('VAT (12%) included', peso(t.vatAmount != null ? t.vatAmount : t.total * 12 / 112))) + 
+      '</table>' +
       '<p class="small muted">Thank you! Class prototype receipt, not an official receipt.</p></div>';
     $('#receipt-void').hidden = t.status !== 'Paid';
     $('#receipt').showModal();

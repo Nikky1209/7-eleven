@@ -28,7 +28,7 @@
    * Returns { lines: [{ productId, qty, price, discount }], subtotal, promoDiscount, seniorDiscount, total, vat }
    * Senior / PWD: a flat % off after promos (simplified; the real rule also removes VAT).
    */
-  function priceCart(cart, products, promos, date, time, seniorPwd, seniorPct) {
+  function priceCart(cart, products, promos, date, time, seniorPwd, seniorPct, vatPct) {
     const lines = cart.filter((c) => c.qty > 0).map((c) => {
       const p = products.find((x) => x.id === c.productId) || { price: 0 };
       const promo = activePromo(promos, c.productId, date, time);
@@ -37,9 +37,21 @@
     });
     const subtotal = r2(lines.reduce((t, l) => t + l.qty * l.price, 0));
     const promoDiscount = r2(lines.reduce((t, l) => t + l.discount, 0));
-    const seniorDiscount = seniorPwd ? r2((subtotal - promoDiscount) * (seniorPct || 20) / 100) : 0;
-    const total = r2(subtotal - promoDiscount - seniorDiscount);
-    return { lines, subtotal, promoDiscount, seniorDiscount, total, vat: r2(total * 12 / 112) };
+    const afterPromo = r2(subtotal - promoDiscount);
+    const vatRate = (vatPct || 12) / 100;
+
+    let seniorDiscount = 0, vatExemptAmount = 0, total, vat;
+    
+    if(seniorPwd) {
+      vatExemptAmount = r2(afterPromo / (1 + vatRate));
+      seniorExemptAmount = r2(vatExemptAmount * (seniorPct || 20) / 100);
+      total = r2(vatExemptAmount - seniorDiscount);
+      vat = 0;
+    } else {
+      total = afterPromo;
+      vat = r2(total * vatRate / (1 + vatRate));
+    }
+    return { lines, subtotal, promoDiscount, seniorPwd: !!seniorPwd, seniorDiscount, vatExemptAmount, total, vat};
   }
 
   /** Change to give back. Returns null if the cash is not enough. */
@@ -64,7 +76,7 @@
       byMethod: {}, byShift: { M: 0, A: 0, N: 0 }, byHour: Array(24).fill(0), byProduct: {}, byDate: {}
     };
     s.avg = s.count ? r2(s.net / s.count) : 0;
-    s.vat = r2(s.net * 12 / 112);
+    s.vat = r2(paid.reduce((t, x) => t + (x.vatAmount != null ? x.vatAmount : x.total * 12 / 112), 0));
     list.forEach((t) => {
       const m = s.byMethod[t.method] = s.byMethod[t.method] || { attempts: 0, failed: 0, amount: 0 };
       if (t.status === 'Voided') return;

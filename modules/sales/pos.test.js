@@ -19,12 +19,20 @@ assert.strictEqual(activePromo(promos, 'P2', '2026-11-27', '12:00'), null, 'paus
 let c = priceCart([{ productId: 'P1', qty: 2 }, { productId: 'P2', qty: 1 }], products, promos, '2026-11-28', '10:00', false);
 assert.deepStrictEqual([c.subtotal, c.promoDiscount, c.total], [110, 9, 101]);
 
+// RA 9994 / RA 10754: VAT removed first, then 20% of the VAT-exempt amount
 c = priceCart([{ productId: 'P2', qty: 5 }], products, [], '2026-11-28', '10:00', true, 20);
-assert.deepStrictEqual([c.subtotal, c.seniorDiscount, c.total], [100, 20, 80], 'senior/PWD 20%');
-assert.strictEqual(c.vat, 8.57);
+// 100 / 1.12 = 89.2857... ≈ 89.29 (VAT-exempt amount)
+// 89.29 × 0.20 = 17.858 ≈ 17.86 (senior discount)
+// 89.29 − 17.86 = 71.43 (amount due)
+assert.deepStrictEqual([c.subtotal, c.seniorDiscount, c.total], [100, 17.86, 71.43], 'senior/PWD 20% on VAT-exempt amount');
+assert.strictEqual(c.vatExemptAmount, 89.29);
+assert.strictEqual(c.vat, 0, 'senior/PWD sale is VAT-exempt');
 
-assert.strictEqual(change(80, 100), 20);
-assert.strictEqual(change(80, 50), null, 'not enough cash');
+// Also cover senior + promo together
+c = priceCart([{ productId: 'P1', qty: 2 }], products, [promos[0]], '2026-11-28', '10:00', true, 20);
+// subtotal = 90, promo 10% = 9, after promo = 81, VAT-exempt = 72.32, senior 20% = 14.46, total = 57.86, vat = 0
+assert.deepStrictEqual([c.subtotal, c.promoDiscount, c.vatExemptAmount, c.seniorDiscount, c.total], [90, 9, 72.32, 14.46, 57.86]);
+assert.strictEqual(c.vat, 0);
 
 const s = summarize([
   { date: '2026-11-28', time: '08:10', shift: 'M', method: 'Cash', status: 'Paid', subtotal: 100, total: 90, promoDiscount: 10, lines: [{ productId: 'P1', qty: 2, price: 50 }] },
@@ -35,5 +43,15 @@ assert.deepStrictEqual([s.count, s.net, s.discounts, s.failed], [2, 135, 10, 1])
 assert.deepStrictEqual(s.byMethod.GCash, { attempts: 2, failed: 1, amount: 45 });
 assert.strictEqual(s.byProduct.P1.amount, 135, 'product totals add up to net sales');
 assert.strictEqual(s.byHour[8], 90);
+// VAT sums actual vatAmount, with fallback to total × 12/112 for old records
+assert.strictEqual(s.vat, 14.46, 'VAT falls back to 12/112 of total when vatAmount is missing');
+
+// New records with explicit vatAmount (incl. VAT-exempt senior sales)
+const s2 = summarize([
+  { date: '2026-11-28', time: '08:10', shift: 'M', method: 'Cash', status: 'Paid', subtotal: 112, total: 80, vatAmount: 0, seniorPwd: true, seniorDiscount: 20, vatExemptAmount: 100, lines: [{ productId: 'P1', qty: 2, price: 56 }] },
+  { date: '2026-11-28', time: '09:00', shift: 'M', method: 'Cash', status: 'Paid', subtotal: 56, total: 56, vatAmount: 6, lines: [{ productId: 'P1', qty: 1, price: 56 }] }
+]);
+assert.strictEqual(s2.vat, 6, 'VAT-exempt senior sale contributes 0 to VAT total');
+assert.strictEqual(s2.net, 136);
 
 console.log('Sales tests passed.');

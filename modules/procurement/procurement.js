@@ -260,7 +260,7 @@
     const list = ERP.get(K.po, []).filter((p) => poFilter === 'All' || p.status === poFilter ||
       (poFilter === 'Open' && ['Draft', 'Sent', 'Partially received'].includes(p.status))).slice().reverse();
     const badge = { Draft: '', Sent: 'warn', 'Partially received': 'warn', Received: 'ok', Cancelled: 'bad' };
-    $('#po-table').innerHTML = '<thead><tr><th>PO</th><th>Supplier</th><th>Ordered</th><th>Expected</th><th>Items</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead><tbody>' +
+    $('#po-table').innerHTML = '<thead><tr><th>PO</th><th>Item</th><th>Supplier</th><th>Ordered</th><th>Expected</th><th>Items</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead><tbody>' +
       (pageRows('po-table', 'Purchase orders', list, renderPOs).map((p) => {
         const late = p.status === 'Sent' && p.expectedDate < today;
         const act = p.status === 'Draft' ? '<button class="btn btn-sm" data-send="' + p.id + '">Send</button> <button class="btn btn-ghost btn-sm" data-edit="' + p.id + '">Edit</button> <button class="btn btn-ghost btn-sm" data-cancel="' + p.id + '">Cancel</button>'

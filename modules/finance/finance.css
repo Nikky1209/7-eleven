@@ -1,4 +1,7 @@
 /* Finance-only styles */
+/* --- Profit & loss statement (table.pnl) --- */
+/* strong = Net sales line, sub = subtotal lines with a top border, head = 'OPERATING EXPENSES' label,
+   ind = indented expense lines, neg = cost lines (grey amount), total = NET INCOME (green, red if loss) */
 table.pnl td { white-space: normal; }
 table.pnl tr.strong td { font-weight: 700; }
 table.pnl tr.sub td { font-weight: 700; border-top: 1px solid var(--ink); }
@@ -7,9 +10,27 @@ table.pnl tr.ind td:first-child { padding-left: 24px; }
 table.pnl tr.neg td.num:nth-child(2) { color: var(--muted); }
 table.pnl tr.total td { font-family: var(--head-font); font-size: 1.3rem; font-weight: 700; color: var(--green); border-top: 3px double var(--ink); }
 table.pnl tr.total.loss td { color: var(--red); }
+/* Keep amounts on one line, so '−₱1,921.37' never splits into '−' and '₱1,921.37' */
+table.pnl td.num, #pnl-daily td.num { white-space: nowrap; }
+/* --- Shift cash count --- */
+/* .denoms = the grid of bill/coin boxes; .cash-result = Expected | Counted | Over/short boxes (red when off) */
 .denoms { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 14px 0; }
 .cash-result { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
 .cash-result > div { background: #faf7ec; border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; }
 .cash-result strong { font-family: var(--head-font); font-size: 1.6rem; color: var(--green); }
 .cash-result .bad strong { color: var(--red); }
 @media (max-width: 600px) { .cash-result { grid-template-columns: 1fr; } }
+
+/* --- Header summary boxes: let long peso amounts wrap instead of overflowing --- */
+#fin-stats .stat { overflow-wrap: anywhere; }
+
+@media (max-width: 480px) {
+  #fin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #fin-stats .mini:last-child { grid-column: 1 / -1; }
+}
+
+/* --- Mark as checked (cash counts) --- */
+.badge.checked { background: #e8eef9; color: #2f4f8f; }
+.checked-note { display: block; margin-top: 2px; }
+/* --- Expense change history --- */
+#exp-log td { white-space: normal; }

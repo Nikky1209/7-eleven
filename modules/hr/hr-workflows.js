@@ -110,7 +110,7 @@
       '<div class="hr-profile-actions"><a class="btn btn-ghost btn-sm" href="#/people/' + esc(e.id) + '">Open profile</a>' +
       (type === 'onboarding' && e.status === 'Pre-hire' ? '<button class="btn btn-orange btn-sm" data-a="activate">Activate now</button>' : '') +
       '<button class="btn btn-ghost btn-sm" data-a="cancel">Cancel workflow</button></div></div>' +
-      (type === 'offboarding' ? finalPayCard(e, wf) : '') +
+      (type === 'offboarding' ? finalPayCard(e, wf) : loginCard(e)) +
       '<div class="grid two hr-tight">' + byOwner.map(([o, ts]) => '<div class="card"><h3>' + esc(o) + ' <span class="small muted">' + ts.filter((t) => t.done).length + '/' + ts.length + '</span></h3><ul class="hr-tasks">' +
         ts.map((t) => '<li class="' + (t.done ? 'done' : '') + '"><label class="check"><input type="checkbox" data-task="' + esc(t.id) + '"' + (t.done ? ' checked' : '') + '><span>' + esc(t.title) +
           (t.action ? '<small class="hr-auto">' + HR.icon('check') + esc(ACTION_HINT[t.action] || '') + '</small>' : '') + '</span></label>' +
@@ -123,6 +123,20 @@
         ERP.remove(HR.K.wf, wf.id); HR.log(e.id, type + ' cancelled'); HR.go('#/' + type);
       }
     });
+  }
+
+  /** Crew login for a new hire: what HR hands over (employee ID + starting PIN). */
+  function loginCard(e) {
+    if (!e.pin || e.status === 'Inactive') return '';
+    const url = new URL(ERP_ROOT, location.href).href.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    if (!e.pinTemp) return '<div class="card hr-login-card"><h3>Crew login</h3><p class="small">Employee ID <strong>' + esc(e.id) + '</strong>. ' +
+      esc(e.firstName) + ' already picked their own PIN on My HR, so it is hidden. To reset it, edit the profile and leave the PIN blank.</p></div>';
+    return '<div class="card hr-login-card"><h3>Crew login <span class="badge warn">Hand over</span></h3>' +
+      '<p class="small muted">Made automatically when you hired ' + esc(e.firstName) + '. Give these to them in person (or text their own mobile). They log in on the same page as everyone else.</p>' +
+      '<div class="hr-login-creds"><div><small>Employee ID</small><strong>' + esc(e.id) + '</strong></div><div><small>Starting PIN</small><strong>' + esc(e.pin) + '</strong></div></div>' +
+      '<ul class="small"><li><strong>My HR</strong> (log in at ' + esc(url) + '): works right away. They can see their first day, fill in their contact details and change this PIN.</li>' +
+      '<li><strong>Store time clock</strong>: same PIN, from their first day (' + esc(HR.fmtDate(e.dateHired)) + ') once you press Activate.</li></ul>' +
+      '<p class="small muted">This card hides the PIN once ' + esc(e.firstName) + ' changes it on My HR.</p></div>';
   }
 
   /** Final pay estimate for a leaver: unpaid days, pro-rated 13th month, unused SIL. */
@@ -170,9 +184,12 @@
       ev.preventDefault();
       const d = HR.readEmp(Object.fromEntries(new FormData(ev.target)));
       if (!HR.pinOk(d) || !HR.belowMinOk(d.dailyRate)) return;
-      const emp = Object.assign({ id: HR.nextEmpId(), status: 'Pre-hire', apps: {}, civilStatus: 'Single', emergencyName: '', emergencyRelation: '', emergencyPhone: '' }, d);
+      // The crew login (employee ID + PIN) is made here, at hire. pinTemp marks a PIN HR still
+      // has to hand over; it clears when the new hire picks their own PIN on My HR.
+      const emp = Object.assign({ id: HR.nextEmpId(), status: 'Pre-hire', apps: {}, civilStatus: 'Single', emergencyName: '', emergencyRelation: '', emergencyPhone: '' }, d, { pinTemp: true });
       ERP.add(HR.K.emp, emp);
       HR.log(emp.id, 'hired as ' + emp.position + ' (' + emp.employmentType.toLowerCase() + ')' + (apl ? ' from application ' + apl.id : ''));
+      HR.log(emp.id, 'crew login made: employee ID ' + emp.id + ' with a starting PIN');
       if (apl) HR.saveApplicant(apl.id, { status: 'Hired', employeeId: emp.id }, 'hired as ' + emp.id + ', onboarding started');
       HR.startOnboarding(emp.id, emp.dateHired);
     });

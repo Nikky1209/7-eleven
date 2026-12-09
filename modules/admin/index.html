@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Overview | West Jones ERP</title>
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body data-module="admin">
+  <header id="app-nav"></header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Store Overview</h1>
+        <p class="muted small" id="period-note"></p>
+      </div>
+      <div class="chips" id="range"></div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="active" data-tab="overview">Overview</button>
+      <button data-tab="accounts">Accounts</button>
+    </div>
+
+    <!-- ===== Overview ===== -->
+    <section class="tab-panel active" id="tab-overview">
+      <div class="grid kpis" id="headline"></div>
+      <div class="card" id="insights-card">
+        <h2>Fix these first</h2>
+        <ul class="insights" id="insights"></ul>
+      </div>
+      <div class="mod-grid" id="modules"></div>
+    </section>
+
+    <!-- ===== Accounts ===== -->
+    <section class="tab-panel" id="tab-accounts">
+      <div class="card">
+        <div class="row acc-head">
+          <div>
+            <h2>Accounts</h2>
+            <p class="small muted">Who can log in, and what they can open.</p>
+          </div>
+          <button class="btn" id="acc-new">Add account</button>
+        </div>
+        <form id="acc-form" class="form-grid acc-form" hidden autocomplete="off">
+          <h3 class="span-all" id="acc-form-title">New account</h3>
+          <label>Full name <input name="name" required maxlength="60"></label>
+          <label>Username <input name="username" required maxlength="30" pattern="[a-z0-9._\-]+" title="Lowercase letters, numbers, dot, dash or underscore"></label>
+          <label>Role <select name="role" id="acc-role"></select></label>
+          <label><span id="pw-label">Password</span> <input name="password" type="text" minlength="6" maxlength="40"></label>
+          <p class="span-all small muted" id="acc-form-hint"></p>
+          <p class="span-all auth-error" id="acc-error" role="alert"></p>
+          <div class="row span-all">
+            <button class="btn" type="submit">Save</button>
+            <button class="btn btn-ghost" type="button" id="acc-cancel">Cancel</button>
+          </div>
+        </form>
+        <div class="table-wrap"><table id="acc-table"></table></div>
+      </div>
+      <div class="card">
+        <h2>Crew logins</h2>
+        <p class="small muted">Crew log in with their employee ID and PIN. HR adds and removes these, so you can only view them here.</p>
+        <div class="table-wrap"><table id="crew-table"></table></div>
+      </div>
+      <p class="small muted">Note: this is a class prototype. Accounts are saved only in this browser, and "Reset demo data" brings back the original accounts.</p>
+    </section>
+    <dialog id="detail" class="detail" aria-labelledby="detail-title">
+      <div class="detail-head">
+        <div><h2 id="detail-title"></h2><p class="small muted" id="detail-sub"></p></div>
+        <button class="btn btn-ghost btn-sm" id="detail-close" aria-label="Close">Close</button>
+      </div>
+      <div class="detail-body" id="detail-body"></div>
+    </dialog>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <!-- Shared data: every page loads ALL seed files, in this order -->
+  <script src="../../assets/js/store.js"></script>
+  <script src="../../data/shared.seed.js"></script>
+  <script src="../../data/hr.seed.js"></script>
+  <script src="../../data/sales.seed.js"></script>
+  <script src="../../data/manufacturing.seed.js"></script>
+  <script src="../../data/procurement.seed.js"></script>
+  <script src="../../data/finance.seed.js"></script>
+  <script src="../../data/bi.seed.js"></script>
+  <script src="../../data/accounts.js"></script>
+  <script src="../../assets/js/nav.js"></script>
+  <script src="../../assets/js/inventory.js"></script>
+  <!-- Other modules' rules this page reuses (read only) -->
+  <script src="../hr/payroll.js"></script>
+  <script src="../sales/pos.js"></script>
+  <script src="../finance/pnl.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

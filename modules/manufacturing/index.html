@@ -8,6 +8,10 @@
   <link rel="stylesheet" href="manufacturing.css">
 </head>
 <body data-module="manufacturing">
+  <!-- This page is only the layout. The tables, cards and dropdowns start
+       empty and are filled in by manufacturing.js. The header and footer are
+       built by nav.js, which also checks that the user is logged in and is
+       allowed to open this module (data-module="manufacturing" on <body>). -->
   <header id="app-nav"></header>
 
   <main>
@@ -19,6 +23,8 @@
       <div class="grid mini-stats" id="mfg-stats"></div>
     </div>
 
+    <!-- Tab buttons: each data-tab value matches a panel below with the id
+         "tab-<value>". manufacturing.js shows one panel at a time. -->
     <div class="tabs" role="tablist">
       <button class="active" data-tab="board">Food counter now</button>
       <button data-tab="plan">Production plan</button>
@@ -27,6 +33,9 @@
       <button data-tab="recipes">Recipes (BOM)</button>
     </div>
 
+    <!-- Food counter tab: the station cards (#board) and the table of
+         expired food still on display (#expired-table). This is the screen
+         staff use during the shift. -->
     <!-- ===== Board ===== -->
     <section class="tab-panel active" id="tab-board">
       <div class="notice info" id="board-slot"></div>
@@ -38,6 +47,8 @@
       </div>
     </section>
 
+    <!-- Production plan tab: a date picker and a table of suggested vs. made
+         quantities for each product and cooking time. -->
     <!-- ===== Plan ===== -->
     <section class="tab-panel" id="tab-plan">
       <div class="card">
@@ -53,6 +64,9 @@
       </div>
     </section>
 
+    <!-- Batches tab: a form to record a batch (with a raw material check
+         shown under it in #batch-check) and a list of batches for a chosen
+         date. The name="" of each form field becomes the field saved. -->
     <!-- ===== Batches ===== -->
     <section class="tab-panel" id="tab-batches">
       <div class="card">
@@ -76,6 +90,9 @@
       </div>
     </section>
 
+    <!-- Wastage tab: KPI tiles, a form to log thrown-away items (cooked food
+         or raw materials), then two tables side by side: wastage by item for
+         the last 7 days and the full wastage log. -->
     <!-- ===== Wastage ===== -->
     <section class="tab-panel" id="tab-wastage">
       <div class="grid" id="waste-kpis"></div>
@@ -102,6 +119,9 @@
       </div>
     </section>
 
+    <!-- Recipes tab: a table of all recipes with food cost and margin, and a
+         form to edit one recipe, including its raw material lines. Buttons
+         with type="button" don't submit the form; only "Save recipe" does. -->
     <!-- ===== Recipes ===== -->
     <section class="tab-panel" id="tab-recipes">
       <div class="card">
@@ -132,6 +152,12 @@
 
   <footer id="app-footer"></footer>
 
+  <!-- Script order matters. store.js comes first because it provides the
+       ERP storage functions everything else uses. The seed files fill in
+       sample data the first time the app runs; sales must load before
+       manufacturing because sample batches are built from sample sales.
+       nav.js builds the header and checks login, inventory.js does the stock
+       math, and manufacturing.js (this module) runs last. -->
   <!-- Shared data: every page loads ALL seed files, in this order -->
   <script src="../../assets/js/store.js"></script>
   <script src="../../data/shared.seed.js"></script>

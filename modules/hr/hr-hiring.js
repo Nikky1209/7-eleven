@@ -89,13 +89,13 @@
       '<div class="card"><div class="row" style="justify-content:space-between"><h3>Applicants</h3><div class="chips" id="apl-filter">' +
       [['active', 'In progress ' + apps.filter((a) => ACTIVE.includes(a.status)).length]].concat(STAGES.map((s) => [s, s + ' ' + count(s)]), [['all', 'All ' + apps.length]])
         .map(([v, l]) => '<button class="chip' + (v === filter ? ' on' : '') + '" data-f="' + esc(v) + '">' + esc(l) + '</button>').join('') + '</div></div>' +
-      (shown.length ? '<div class="table-wrap"><table><thead><tr><th>Applicant</th><th>Position</th><th>Shift wanted</th><th>Age</th><th>Health cert.</th><th>Stage</th><th>Next step</th><th></th></tr></thead><tbody>' +
+      (shown.length ? '<div class="table-wrap"><table><thead><tr><th>Applicant</th><th>Position</th><th>Shift wanted</th><th>Age</th><th>Stage</th><th>Next step</th><th></th></tr></thead><tbody>' +
         shown.map((a) => {
           const ag = age(a.birthDate);
           const next = a.status === 'New' ? 'Review and set an interview' : a.status === 'Interview' ? 'Interview ' + when(a.interviewAt) : a.status === 'Offer' ? 'Hire when they accept' : a.status === 'Hired' ? (a.employeeId ? 'Now ' + a.employeeId : 'Hired') : '—';
           return '<tr><td><a class="hr-person" href="#/hiring/' + esc(a.id) + '">' + avatar(a) + '<span><strong>' + esc(fullName(a)) + '</strong><small>Applied ' + esc(ago(a.appliedAt)) + '</small></span></a></td>' +
             '<td>' + esc(job(a.jobId).title) + '</td><td>' + esc(a.preferredShift || '—') + '</td>' +
-            '<td>' + (ag === null ? '—' : ag < 18 ? '<span class="badge bad">' + ag + '</span>' : ag) + '</td><td>' + esc(a.healthCert || '—') + '</td>' +
+            '<td>' + (ag === null ? '—' : ag < 18 ? '<span class="badge bad">' + ag + '</span>' : ag) + '</td>' +
             '<td>' + HR.statusBadge(a.status) + '</td><td class="small">' + esc(next) + '</td><td><a class="btn btn-ghost btn-sm" href="#/hiring/' + esc(a.id) + '">Open</a></td></tr>';
         }).join('') + '</tbody></table></div>' : HR.empty(filter === 'active' ? 'No applications in progress. Share the Apply page to get some.' : 'No applicants in this stage.')) + '</div>' +
 
@@ -115,6 +115,20 @@
     });
   }
 
+  /** Open or download the resume the applicant attached on the Apply page (kept in this browser). */
+  function openResume(a, how) {
+    let r = null;
+    try { r = JSON.parse(localStorage.getItem('erp:hr.resume.' + a.id)); } catch (e) { /* ignore */ }
+    if (!r || !r.data) { window.alert('This resume is not saved in this browser. It may have been sent from another device. Ask ' + a.firstName + ' to bring a copy.'); return; }
+    const [head, b64] = r.data.split(',');
+    const bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([bytes], { type: r.type || head.slice(5, head.indexOf(';')) }));
+    if (how === 'view') window.open(url, '_blank');
+    else { const l = document.createElement('a'); l.href = url; l.download = r.name; document.body.appendChild(l); l.click(); l.remove(); }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
   /* ---------------- one applicant ---------------- */
   function detailPage(el, id) {
     const a = HR.applicants().find((x) => x.id === id);
@@ -122,7 +136,6 @@
     const j = job(a.jobId), ag = age(a.birthDate);
     const flags = [];
     if (ag !== null && ag < 18) flags.push(['bad', 'Under 18 (' + ag + '). Crew must be at least 18 for night work and most store tasks (RA 9231).']);
-    if (a.healthCert !== 'Yes') flags.push(['warn', 'No health certificate yet. Food handlers need one from the Cebu City Health Department before their first shift; onboarding adds it as a task.']);
     const acts = {
       New: '<button class="btn" data-a="interview">Set interview</button><button class="btn btn-ghost" data-a="reject">Not selected</button>',
       Interview: '<button class="btn" data-a="offer">Make offer</button><button class="btn btn-ghost" data-a="interview">Change interview</button><button class="btn btn-ghost" data-a="reject">Not selected</button>',
@@ -142,11 +155,14 @@
       '<div class="card"><h3>Application</h3><dl class="hr-dl">' +
       row('Mobile', esc(a.phone)) + row('Email', esc(a.email)) + row('Birthday', a.birthDate ? esc(HR.fmtDate(a.birthDate, true)) + (ag !== null ? ' (' + ag + ' years old)' : '') : '') +
       row('Address', esc(a.address)) + row('Shift wanted', esc(a.preferredShift)) + row('Work experience', esc(a.experience)) +
-      row('Health certificate', esc(a.healthCert)) + row('Pay offered', peso(j.dailyRate) + ' a day, ' + esc((j.type || '').toLowerCase()) + (j.partTime ? ', part-time up to ' + esc(j.weeklyHours || 24) + ' hours a week' : '')) + '</dl></div>' +
+      row('Resume', a.resume ? esc(a.resume.name) + ' <span class="muted small">(' + Math.max(1, Math.round(a.resume.size / 1024)) + ' KB)</span><br>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-resume="view">View</button> <button class="btn btn-ghost btn-sm" type="button" data-resume="download">Download</button>' : 'None attached') +
+      row('Pay offered', peso(j.dailyRate) + ' a day, ' + esc((j.type || '').toLowerCase()) + (j.partTime ? ', part-time up to ' + esc(j.weeklyHours || 24) + ' hours a week' : '')) + '</dl></div>' +
       '<div class="card"><h3>Notes</h3><form id="apl-notes"><textarea name="notes" rows="5" style="width:100%" placeholder="Interview notes, references, availability">' + esc(a.notes || '') + '</textarea>' +
       '<div class="row" style="margin-top:8px"><button class="btn btn-sm" type="submit">Save notes</button><span class="small muted" id="apl-saved"></span></div></form>' +
       '<h3 style="margin-top:16px">History</h3><ul class="small">' + ['<li>' + esc(when(a.appliedAt)) + ': applied on the Apply page</li>'].concat((a.history || []).map((h) => '<li>' + esc(when(h.at)) + ': ' + esc(h.text) + ' (' + esc(h.by) + ')</li>')).join('') + '</ul></div></div>';
 
+    el.querySelectorAll('[data-resume]').forEach((b) => b.addEventListener('click', () => openResume(a, b.dataset.resume)));
     el.querySelector('#apl-notes').addEventListener('submit', (ev) => {
       ev.preventDefault();
       ERP.update(HR.K.apl, a.id, { notes: new FormData(ev.target).get('notes') });

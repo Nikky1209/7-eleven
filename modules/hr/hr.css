@@ -215,6 +215,18 @@ a.hr-int:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
 .roster th.today { color: var(--green); box-shadow: inset 0 -3px 0 var(--green); }
 .hr-cal td, .hr-cal th { text-align: center; padding: 6px 4px; font-size: .78rem; }
 .hr-cal td:first-child, .hr-cal th:first-child { text-align: left; padding-left: 10px; }
+/* Spreadsheet-style grid: a line around every cell, rows and day columns */
+.hr-cal { border-collapse: collapse; }
+.hr-cal td, .hr-cal th { border: 1px solid #cfd6d2; min-width: 74px; height: 34px; }
+.hr-cal th { background: #eef2ef; border-bottom: 2px solid #b9c3bd; }
+.hr-cal td:first-child, .hr-cal th:first-child { min-width: 140px; background: #f7f9f8; font-weight: 600; }
+.hr-cal tbody tr:nth-child(even) td:not(:first-child) { background: #fbfcfb; }
+.hr-cal tbody tr:hover td { background: #fff7ea; }
+/* the outer edge is drawn by the rounded table frame, so drop the cell lines that touch it */
+.hr-cal tr > :first-child { border-left: 0; }
+.hr-cal tr > :last-child { border-right: 0; }
+.hr-cal thead tr:first-child > * { border-top: 0; }
+.hr-cal tbody tr:last-child > * { border-bottom: 0; }
 .hr-cal-dot { display: inline-block; padding: 2px 5px; border-radius: 6px; background: var(--orange); color: #fff; font-weight: 700; font-size: .7rem; }
 .hr-cal-dot.pending { background: #fff; color: #a35400; border: 1.5px dashed var(--orange); }
 
@@ -278,3 +290,20 @@ tr.hr-short-row .hr-short-note span { display: inline; }
 
 /* Hiring */
 .notice.bad { background: var(--bad-bg); border-left-color: var(--red); }
+
+/* Crew login card on a new hire's onboarding page */
+.hr-login-card { border-left: 4px solid var(--orange); }
+.hr-login-creds { display: flex; gap: 12px; flex-wrap: wrap; margin: 10px 0; }
+.hr-login-creds > div { background: var(--bg, #f5f6f8); border-radius: 12px; padding: 10px 16px; min-width: 140px; }
+.hr-login-creds small { display: block; color: var(--muted, #667); font-size: .75rem; }
+.hr-login-creds strong { font-size: 1.5rem; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+/* Reports pie charts */
+.hr-pie-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin: 8px 0; }
+.hr-pie { position: relative; flex: none; width: 168px; height: 168px; border-radius: 50%; display: grid; place-items: center; }
+.hr-pie::before { content: ''; position: absolute; inset: 21%; border-radius: 50%; background: var(--card, #fff); }
+.hr-pie span { position: relative; font-family: var(--head-font); font-weight: 700; font-size: 1.1rem; line-height: 1; text-align: center; }
+.hr-pie small { display: block; font-size: .68rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+.hr-pie-legend { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 170px; display: grid; gap: 6px; }
+.hr-pie-legend li { display: grid; grid-template-columns: 12px 1fr auto 42px; gap: 8px; align-items: center; font-size: .88rem; }
+.hr-pie-legend i { width: 12px; height: 12px; border-radius: 3px; }
+.hr-pie-legend em { font-style: normal; color: var(--muted, #6b7280); text-align: right; font-size: .82rem; }

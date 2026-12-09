@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="finance.css">
 </head>
 <body data-module="finance">
+  <!-- Top bar, menu and the pink 'needs attention' bar are drawn by assets/js/nav.js -->
   <header id="app-nav"></header>
 
   <main>
@@ -16,9 +17,11 @@
         <h1>Finance</h1>
         <p class="muted small">Profit &amp; loss, shift cash count, expenses, supplier payables and payroll cost</p>
       </div>
+      <!-- 3 summary boxes (today's sales, payables, cash counts to check), filled by renderStats() in finance.js -->
       <div class="grid mini-stats" id="fin-stats"></div>
     </div>
 
+    <!-- The 6 tabs. data-tab="x" opens the <section id="tab-x"> below (see showTab() in finance.js) -->
     <div class="tabs" role="tablist">
       <button class="active" data-tab="pnl">Profit &amp; loss</button>
       <button data-tab="cash">Shift cash count</button>
@@ -28,6 +31,7 @@
       <button data-tab="settings">Settings</button>
     </div>
 
+    <!-- Empty tables/boxes below (ids like pnl-table) are filled in by JavaScript in finance.js -->
     <!-- ===== P&L ===== -->
     <section class="tab-panel active" id="tab-pnl">
       <div class="card">
@@ -62,6 +66,7 @@
     <section class="tab-panel" id="tab-cash">
       <div class="card">
         <h2>Count the drawer at end of shift</h2>
+        <!-- Cash count form: pick date, shift and counter; the bill/coin boxes are added into #denoms by finance.js -->
         <form id="cash-form">
           <div class="form-grid">
             <label>Shift date <input type="date" name="date" required></label>
@@ -69,6 +74,7 @@
             <label>Counted by <select name="countedBy"></select></label>
           </div>
           <div class="denoms" id="denoms"></div>
+          <!-- Live Expected | Counted | Over / short boxes -->
           <div class="cash-result" id="cash-result"></div>
           <div class="form-grid"><label class="span-all">Note (explain any over / short) <input name="note"></label></div>
           <div class="row" style="margin-top:12px"><button class="btn" type="submit">Save count</button></div>
@@ -88,6 +94,7 @@
       <div class="card">
         <h2 id="exp-form-title">Record expense</h2>
         <form id="exp-form" class="form-grid">
+          <!-- Hidden id: empty = new expense, filled = editing an existing one -->
           <input type="hidden" name="id">
           <label>Date <input name="date" type="date" required></label>
           <label>Category <select name="category"></select></label>
@@ -95,21 +102,29 @@
           <label>Amount (₱) <input name="amount" type="number" min="0" step="0.01" required></label>
           <label>Paid to <input name="paidTo"></label>
           <label>Reference / OR no. <input name="reference"></label>
+          <!-- Ticked = bill covers the whole month; the P&L spreads it evenly per day -->
           <label class="check"><input type="checkbox" name="monthly"> Monthly bill (spread over the month)</label>
           <div class="row"><button class="btn" type="submit">Save</button><button class="btn btn-ghost" type="button" id="exp-cancel">Clear</button></div>
         </form>
       </div>
-      <div class="grid two">
-        <div class="card">
+      <!-- Expenses list uses the full page width so Amount and Edit / Delete fit without sideways scrolling -->
+      <div class="card">
           <div class="row" style="justify-content:space-between">
             <h2>Expenses</h2>
             <label>Month <input type="month" id="exp-month"></label>
           </div>
           <div class="table-wrap"><table id="exp-table"></table></div>
-        </div>
+      </div>
+      <div class="grid two">
         <div class="card">
           <h2>By category</h2>
           <div id="exp-cats" class="hbars"></div>
+        </div>
+        <!-- Change history: every edit or delete of an expense is recorded here (who, when, old -> new) -->
+        <div class="card">
+          <h2>Change history</h2>
+          <p class="small muted">Every edit or delete of an expense is saved here, so changes can't be made quietly.</p>
+          <div class="table-wrap"><table id="exp-log"></table></div>
         </div>
       </div>
     </section>
@@ -152,6 +167,8 @@
 
   <footer id="app-footer"></footer>
 
+  <!-- ORDER MATTERS: store.js first (the ERP data helper), then sample data, then shared helpers,
+       then other modules' rules, and finance.js LAST because it uses everything above. -->
   <!-- Shared data: every page loads ALL seed files, in this order -->
   <script src="../../assets/js/store.js"></script>
   <script src="../../data/shared.seed.js"></script>

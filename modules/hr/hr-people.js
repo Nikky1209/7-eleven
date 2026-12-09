@@ -75,6 +75,7 @@
         if (patch.dailyRate !== e.dailyRate && !HR.belowMinOk(patch.dailyRate)) return false;
         const changed = Object.keys(patch).filter((k) => String(patch[k]) !== String(e[k] === undefined ? '' : e[k]));
         if (!changed.length) return;
+        if (changed.includes('pin')) patch.pinTemp = true; // HR set it, so HR has to hand it over
         let note = 'profile updated: ' + changed.map((k) => LABEL[k] || k).join(', ');
         if (changed.includes('dailyRate')) note += ' (pay ' + peso(e.dailyRate) + ' → ' + peso(patch.dailyRate) + ')';
         HR.saveEmp(id, patch, note);

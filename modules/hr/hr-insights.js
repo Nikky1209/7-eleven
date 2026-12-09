@@ -101,6 +101,15 @@
     const max = Math.max(1, ...rows.map((r) => r[1]));
     return '<div class="hbars hr-bars">' + rows.map(([l, v]) => '<div class="hbar"><span class="lbl" title="' + esc(l) + '">' + esc(l) + '</span><span class="bar"><i style="width:' + Math.round(v / max * 100) + '%"></i></span><span class="val">' + (fmt ? fmt(v) : v) + '</span></div>').join('') + '</div>';
   };
+  // Pie for share-of-a-whole data: CSS conic-gradient donut plus a legend with value and percent.
+  const PIE = ['#007a4d', '#f47b20', '#e4002b', '#2f6fd6', '#8a5cc2', '#00a3a3', '#c9a400', '#7a7a7a'];
+  const pie = (rows, fmt, unit, center) => {
+    const tot = rows.reduce((t, r) => t + r[1], 0) || 1;
+    let at = 0;
+    const stops = rows.map(([, v], i) => { const a = at; at += v / tot * 100; return PIE[i % PIE.length] + ' ' + a.toFixed(2) + '% ' + at.toFixed(2) + '%'; });
+    return '<div class="hr-pie-wrap"><div class="hr-pie" role="img" aria-label="' + esc(rows.map(([l, v]) => l + ' ' + v).join(', ')) + '" style="background:conic-gradient(' + stops.join(',') + ')"><span>' + (center || tot) + '<small>' + esc(unit || 'people') + '</small></span></div>' +
+      '<ul class="hr-pie-legend">' + rows.map(([l, v], i) => '<li><i style="background:' + PIE[i % PIE.length] + '"></i><span>' + esc(l) + '</span><strong>' + (fmt ? fmt(v) : v) + '</strong><em>' + Math.round(v / tot * 100) + '%</em></li>').join('') + '</ul></div>';
+  };
   let days = 30;
 
   HR.view('reports', {
@@ -140,7 +149,7 @@
         HR.kpi('Average tenure', Math.floor(avgTenure / 12) + 'y ' + (avgTenure % 12) + 'm') + HR.kpi('Left this year', left, '', 'Turnover ' + (cur.length + left ? Math.round(left / (cur.length + left) * 100) : 0) + '%') + '</div>' +
         '<div class="grid two hr-tight">' +
         '<div class="card"><h3>Headcount by position</h3>' + bars(count(cur, 'position')) + '<h3 class="hr-sub">By employment type</h3>' + bars(count(cur, 'employmentType')) + '<h3 class="hr-sub">Full-time and part-time</h3>' + bars(count(cur.map((e) => Object.assign({}, e, { workSchedule: e.workSchedule || 'Full-time' })), 'workSchedule')) + '</div>' +
-        '<div class="card"><h3>Gross pay per pay period</h3>' + bars(cost, (v) => peso(v)) + '<p class="small muted">Same pay rules as Payroll. The current period is still running.</p></div>' +
+        '<div class="card"><h3>Gross pay per pay period</h3>' + pie(cost, (v) => peso(v), 'total pay', '₱' + (cost.reduce((t, c) => t + c[1], 0) / 1000).toFixed(1) + 'k') + '<p class="small muted">Same pay rules as Payroll. The current period is still running.</p></div>' +
         '<div class="card"><h3>Attendance rate by person</h3>' + bars(per.map((x) => [x.e.firstName + ' ' + x.e.lastName[0] + '.', x.rate]).sort((a, b) => a[1] - b[1]), (v) => v + '%') + '</div>' +
         '<div class="card"><h3>Late minutes by person</h3>' + bars(per.map((x) => [x.e.firstName + ' ' + x.e.lastName[0] + '.', x.late]).sort((a, b) => b[1] - a[1]), (v) => v + ' min') + '</div>' +
         '<div class="card"><h3>Overtime by person</h3>' + bars(per.map((x) => [x.e.firstName + ' ' + x.e.lastName[0] + '.', x.ot]).sort((a, b) => b[1] - a[1]), (v) => HR.hm(v)) + '</div>' +

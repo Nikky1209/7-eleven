@@ -297,3 +297,13 @@ tr.hr-short-row .hr-short-note span { display: inline; }
 .hr-login-creds > div { background: var(--bg, #f5f6f8); border-radius: 12px; padding: 10px 16px; min-width: 140px; }
 .hr-login-creds small { display: block; color: var(--muted, #667); font-size: .75rem; }
 .hr-login-creds strong { font-size: 1.5rem; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+/* Reports pie charts */
+.hr-pie-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin: 8px 0; }
+.hr-pie { position: relative; flex: none; width: 168px; height: 168px; border-radius: 50%; display: grid; place-items: center; }
+.hr-pie::before { content: ''; position: absolute; inset: 21%; border-radius: 50%; background: var(--card, #fff); }
+.hr-pie span { position: relative; font-family: var(--head-font); font-weight: 700; font-size: 1.1rem; line-height: 1; text-align: center; }
+.hr-pie small { display: block; font-size: .68rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+.hr-pie-legend { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 170px; display: grid; gap: 6px; }
+.hr-pie-legend li { display: grid; grid-template-columns: 12px 1fr auto 42px; gap: 8px; align-items: center; font-size: .88rem; }
+.hr-pie-legend i { width: 12px; height: 12px; border-radius: 3px; }
+.hr-pie-legend em { font-style: normal; color: var(--muted, #6b7280); text-align: right; font-size: .82rem; }

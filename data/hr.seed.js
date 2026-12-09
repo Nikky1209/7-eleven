@@ -29,7 +29,7 @@ ERP.registerSeed('hr', function () {
     base({ id: 'E003', firstName: 'Ana', lastName: 'Cruz', position: 'Shift Supervisor', employmentType: 'Regular', dailyRate: 650, dateHired: '2024-01-10', phone: '0917 000 0003', status: 'Active',
       email: 'ana.cruz@westjones.example', birthDate: '1997-' + rel(9).slice(5), address: 'Lahug, Cebu City', emergencyName: 'Pedro Cruz', emergencyRelation: 'Father', emergencyPhone: '0917 100 0003',
       sssNo: '06-1000003-3', philhealthNo: '12-000000003-3', pagibigNo: '1210-0000-0003', tin: '100-000-003-000', healthCardExpiry: '2027-01-20',
-      apps: { pos: true, food: true, receiving: true, cashCount: true, erp: false } }),
+      apps: { pos: true, food: true, receiving: true, cashCount: false, erp: false } }),
     base({ id: 'E004', firstName: 'Mark', lastName: 'Villanueva', position: 'Store Crew', employmentType: 'Regular', dailyRate: 582, dateHired: '2024-05-20', phone: '0917 000 0004', status: 'Active', managerId: 'E002',
       email: 'mark.v@westjones.example', birthDate: '2000-07-21', address: 'Labangon, Cebu City', emergencyName: 'Rosa Villanueva', emergencyRelation: 'Mother', emergencyPhone: '0917 100 0004',
       sssNo: '06-1000004-4', philhealthNo: '12-000000004-4', pagibigNo: '1210-0000-0004', tin: '100-000-004-000', healthCardExpiry: '2027-04-30',

@@ -82,7 +82,7 @@ body[data-module="bi"] main {
 .table-wrap table { width: 100%; }
 
 @media (max-width: 900px) {
-  .grid.two { grid-template-columns: 1fr; }
+  .grid.two { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
   .tabs button { padding: 10px 14px 8px; }

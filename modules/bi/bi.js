@@ -229,5 +229,6 @@
   try { saved = sessionStorage.getItem('bi.tab') || 'dash'; } catch (e) { /* ignore */ }
   showTab($('#tab-' + saved) ? saved : 'dash');
   let rt;
-  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 200); });
+  // Redraw charts on resize, but not the forms: a phone keyboard opening resizes the page and would wipe what was typed.
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (tab === 'dash' || tab === 'ops') render(); }, 200); });
 })();

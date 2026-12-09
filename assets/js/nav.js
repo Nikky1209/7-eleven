@@ -240,7 +240,7 @@
 
     // Finance: shift cash counts over / short in the last 7 days
     const fs = ERP.get('finance.settings', {});
-    const flagged = ERP.get('finance.cashCounts', []).filter((c) => c.date >= ERP.addDays(today, -6)).filter((c) => {
+    const flagged = ERP.get('finance.cashCounts', []).filter((c) => c.date >= ERP.addDays(today, -6) && !c.checked).filter((c) => { // Finance: counts marked 'checked' by the manager no longer warn
       const exp = (fs.cashFloat || 0) + tx.filter((t) => t.status === 'Paid' && t.method === 'Cash' && t.shift === c.shift && ERP.shiftDate(t.date, t.time) === c.date).reduce((a, t) => a + t.total, 0);
       return Math.abs(c.counted - exp) > (fs.varianceTolerance || 50);
     }).length;

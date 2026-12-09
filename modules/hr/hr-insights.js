@@ -101,7 +101,7 @@
     const max = Math.max(1, ...rows.map((r) => r[1]));
     return '<div class="hbars hr-bars">' + rows.map(([l, v]) => '<div class="hbar"><span class="lbl" title="' + esc(l) + '">' + esc(l) + '</span><span class="bar"><i style="width:' + Math.round(v / max * 100) + '%"></i></span><span class="val">' + (fmt ? fmt(v) : v) + '</span></div>').join('') + '</div>';
   };
-  // Pie for share-of-a-whole data: CSS conic-gradient donut plus a legend with value and percent.
+  
   const PIE = ['#007a4d', '#f47b20', '#e4002b', '#2f6fd6', '#8a5cc2', '#00a3a3', '#c9a400', '#7a7a7a'];
   const pie = (rows, fmt, unit, center) => {
     const tot = rows.reduce((t, r) => t + r[1], 0) || 1;

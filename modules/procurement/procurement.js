@@ -236,6 +236,7 @@
     poForm.supplierId.innerHTML = suppliers().map((s) => '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>').join('');
     poForm.id.value = po ? po.id : '';
     poForm.date.value = po ? po.date : today;
+    poForm.sku.value = po ? po.sku : '';
     poForm.expectedDate.value = po ? po.expectedDate : ERP.addDays(today, 1);
     if (po) { poForm.supplierId.value = po.supplierId; poForm.note.value = po.note || ''; }
     poLines = po ? po.lines.map((l) => Object.assign({}, l)) : [];

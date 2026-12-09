@@ -32,5 +32,19 @@ table.pnl td.num, #pnl-daily td.num { white-space: nowrap; }
 /* --- Mark as checked (cash counts) --- */
 .badge.checked { background: #e8eef9; color: #2f4f8f; }
 .checked-note { display: block; margin-top: 2px; }
+/* --- 1292026 - NEW: Expenses "By category" as a VERTICAL bar graph ---
+   .vbars       the chart area: 240px tall, columns side by side
+   .vbar        one category; every category gets an equal share of the width
+   .vbar .col   the space a column grows in; flex-end = bars grow UP from the bottom line
+   .vbar .col i the red bar itself (its height % is set in finance.js)
+   .vbar .val   the short amount on top (₱33.9k)
+   .vbar .lbl   the category name underneath; long names wrap onto 2-3 lines */
+.vbars { display: flex; gap: 6px; height: 240px; }
+.vbar { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.vbar .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border-bottom: 2px solid #e6e0cc; }
+.vbar .col i { display: block; width: 100%; max-width: 46px; min-height: 2px; background: var(--red); border-radius: 5px 5px 0 0; }
+.vbar .val { font-size: .7rem; color: var(--muted); margin-bottom: 3px; white-space: nowrap; }
+.vbar .lbl { font-size: .68rem; line-height: 1.15; text-align: center; margin-top: 5px; height: 3.5em; overflow-wrap: anywhere; }
+
 /* --- Expense change history --- */
 #exp-log td { white-space: normal; }

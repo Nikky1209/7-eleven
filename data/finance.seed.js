@@ -16,6 +16,8 @@
 // finance.settings, finance.expenses, finance.cashCounts and finance.payments.
 ERP.registerSeed('finance', function () {
   // Starting values for the Settings tab. The '(check)' ones are assumptions to confirm with the store.
+  // ======== KEY 19: DEFAULT SETTINGS = 20% franchise, 12% employer, fees, ₱3,000 float, ₱50 tolerance ========
+  // (Changes here only show after "Reset demo data". To change them live, use Finance -> Settings tab.)
   const settings = {
     cashFloat: 3000,            // starting change in the drawer each shift
     varianceTolerance: 50,      // over/short within ±₱50 is "OK"

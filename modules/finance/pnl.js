@@ -23,6 +23,36 @@
  * A: pnl.test.js checks it with simple numbers whose answers we know
  *    (run in cmd:  node modules/finance/pnl.test.js  ->  "Finance tests passed.").
  */
+/*
+ * ============================================================================
+ *  FORMULA MAP - press Ctrl+F and type "KEY 4" (for example) to jump to a formula.
+ *  Ctrl+Shift+F and "KEY " lists every marker in the whole project.
+ * ============================================================================
+ *  PROFIT & LOSS (this file)
+ *   KEY 1   Net sales            = total of PAID sales in the date range
+ *   KEY 2   Cost of goods sold   = quantity sold x item cost
+ *   KEY 3   Gross profit         = net sales - cost of goods sold
+ *   KEY 4   Franchise share      = gross profit x 20%   (0 when gross is negative)
+ *   KEY 5   Payment fees         = each sale x its GCash/Maya/card fee %
+ *   KEY 6   Food wastage         = wasted quantity x item cost
+ *   KEY 7   Labor + employer     = wages from HR + 12% employer share
+ *   KEY 8   Monthly bills        = bill x days in range / days in month
+ *   KEY 9   Operating expenses   = labor + employer + wastage + fees + bills
+ *   KEY 10  NET INCOME           = gross profit - franchise share - operating expenses
+ *   KEY 11  VAT (display only)   = net sales x 12 / 112
+ *   KEY 12  % of sales           = amount / net sales x 100
+ *  CASH COUNT
+ *   KEY 13  Expected cash        = cash float + that shift's CASH sales   (this file)
+ *   KEY 14  Counted cash         = pieces x bill value + loose coins      (finance.js)
+ *   KEY 15  Over / short         = counted - expected, flag if > ₱50      (finance.js)
+ *  OTHER (finance.js / data/finance.seed.js)
+ *   KEY 16  Wages from HR        = HR attendance x HR pay rules
+ *   KEY 17  Unpaid supplier bills + days unpaid (aging)
+ *   KEY 18  Weekly labor % of sales = (wages + employer share) / net sales
+ *   KEY 19  Default settings     = 20% franchise, 12% employer, fees, ₱3,000 float, ₱50 tolerance
+ *  Item cost (used by KEY 2 and KEY 6): unitCost() in assets/js/inventory.js
+ * ============================================================================
+ */
 (function (root) {
   // Inv = inventory helper (assets/js/inventory.js). We use Inv.unitCost() to get what one item
   // COSTS the store (from Procurement prices or Manufacturing recipes), not what we sell it for.
@@ -47,6 +77,7 @@
    * One-off expenses count on their date. Monthly bills (monthly: true) are spread
    * evenly over the days of the month they belong to.
    */
+  // ======== KEY 8: MONTHLY BILLS = bill x days in range / days in month ========
   function expenseShare(e, from, to) {
     // One-time expense: counts fully if its date is inside the range, otherwise 0.
     if (!e.monthly) return e.date >= from && e.date <= to ? Number(e.amount) : 0;
@@ -72,23 +103,30 @@
     const s = d.settings || {};
     const inRange = (x) => x.date >= d.from && x.date <= d.to;
     const paid = (d.transactions || []).filter((t) => t.status === 'Paid' && inRange(t));
+    // ======== KEY 1: NET SALES = total of PAID sales in the date range ========
     const netSales = r2(paid.reduce((t, x) => t + x.total, 0));
+    // ======== KEY 2: COST OF GOODS SOLD = quantity sold x item cost ========
     // STEP 2 - COST OF GOODS SOLD: for every item sold, quantity x what that item cost us.
     const cogs = r2(paid.reduce((t, x) => t + x.lines.reduce((a, l) => a + l.qty * Inv.unitCost(l.productId, d), 0), 0));
+    // ======== KEY 3: GROSS PROFIT = net sales - cost of goods sold ========
     // STEP 3 - GROSS PROFIT = sales - cost of goods.
     const gross = r2(netSales - cogs);
     // STEP 4 - FRANCHISE SHARE: a % of gross profit goes to the franchisor (Philippine Seven Corp.).
     // Math.max(0, ...) means no share is taken when gross profit is negative.
+    // ======== KEY 4: FRANCHISE SHARE = gross profit x 20% (0 if gross is negative) ========
     const franchise = r2(Math.max(0, gross) * (s.franchiseSharePct || 0) / 100);
 
     // STEP 5 - OPERATING EXPENSES
     // a) Payment fees (MDR): the % that GCash, Maya or the card company keeps from each sale.
     const mdr = s.mdrPct || {};
+    // ======== KEY 5: PAYMENT FEES = each sale x its fee % (GCash 2%, Maya 2%, card 2.5%) ========
     const paymentFees = r2(paid.reduce((t, x) => t + x.total * (mdr[x.method] || 0) / 100, 0));
     // b) Food wastage from Manufacturing: wasted quantity x cost of that item.
+    // ======== KEY 6: FOOD WASTAGE = wasted quantity x item cost ========
     const wastage = r2((d.wastage || []).filter(inRange).reduce((t, w) => t + w.qty * Inv.unitCost(w.sku, d), 0));
     // c) Labor: gross pay from HR (worked out by the finance page), plus
     // d) Employer contributions: the employer's share (e.g. 12%) for SSS, PhilHealth and Pag-IBIG.
+    // ======== KEY 7: LABOR = wages from HR;  EMPLOYER SHARE = wages x 12% ========
     const labor = r2(d.laborCost || 0);
     const employer = r2(labor * (s.employerContribPct || 0) / 100);
 
@@ -101,12 +139,16 @@
     });
     const otherExpenses = r2(Object.keys(byCat).reduce((t, k) => t + byCat[k], 0));
     // Total operating expenses = labor + employer share + wastage + payment fees + bills.
+    // ======== KEY 9: OPERATING EXPENSES = labor + employer + wastage + fees + bills ========
     const opex = r2(labor + employer + wastage + paymentFees + otherExpenses);
+    // ======== KEY 10: NET INCOME = gross profit - franchise share - operating expenses ========
     // STEP 6 - NET INCOME = gross profit - franchise share - operating expenses.
     const net = r2(gross - franchise - opex);
     // Show any amount as % of net sales, 1 decimal (e.g. 23.5). Returns 0 when there are no sales.
+    // ======== KEY 12: % OF SALES = amount / net sales x 100 ========
     const pct = (n) => (netSales ? Math.round(n / netSales * 1000) / 10 : 0);
     return {
+      // ======== KEY 11: VAT = net sales x 12 / 112 (display only, prices already include VAT) ========
       // vatIncluded: prices already include 12% VAT, so VAT inside sales = sales x 12 / 112 (shown only, not subtracted).
       from: d.from, to: d.to, days: daysBetween(d.from, d.to), transactions: paid.length,
       netSales, vatIncluded: r2(netSales * 12 / 112), cogs, gross, grossPct: pct(gross), franchise,
@@ -117,6 +159,7 @@
   /** Expected cash in the drawer for one shift = float + cash sales of that shift. */
   // Example: float ₱3,000 + Night shift cash sales ₱6,000 = ₱9,000 should be in the drawer.
   // shiftDateFn moves sales between midnight and 6 AM to the previous day's Night shift.
+  // ======== KEY 13: EXPECTED CASH = cash float + that shift's CASH sales ========
   function expectedCash(transactions, date, shift, cashFloat, shiftDateFn) {
     const cash = (transactions || []).filter((t) => t.status === 'Paid' && t.method === 'Cash' && t.shift === shift && shiftDateFn(t.date, t.time) === date);
     return r2((cashFloat || 0) + cash.reduce((a, t) => a + t.total, 0));

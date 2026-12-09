@@ -24,6 +24,15 @@
  *   ERP.set(key, value)     replace the whole value (used for settings)
  */
 /*
+ * FORMULA MAP: the full list of KEY 1 to KEY 19 is at the top of pnl.js.
+ * Markers in THIS file (Ctrl+F "KEY 14" etc.):
+ *   KEY 14  Counted cash   = pieces x bill value + loose coins
+ *   KEY 15  Over / short   = counted - expected, flag if more than ₱50
+ *   KEY 16  Wages from HR  = HR attendance x HR pay rules
+ *   KEY 17  Unpaid supplier bills + days unpaid (aging)
+ *   KEY 18  Weekly labor % of sales = (wages + employer share) / net sales
+ */
+/*
  * QUICK ANSWERS FOR THE PANEL - each section below starts with "Q: ... A: ..." comments.
  *
  * Q: What does the Finance module do?
@@ -96,6 +105,7 @@
   // (only finished shifts, i.e. with a time-out) and uses HR's own pay rules
   // (HRPayroll.computePay in modules/hr/payroll.js) so both modules always agree.
   // Returns the total GROSS pay of all employees for the dates from..to.
+  // ======== KEY 16: WAGES FROM HR = HR attendance x HR pay rules (not typed in Finance) ========
   function laborCost(from, to) {
     const att = ERP.get('hr.attendance', []).filter((r) => r.date >= from && r.date <= to && r.timeOut);
     const sh = ERP.get('hr.shiftTypes', []), st = ERP.get('hr.settings', {}), hol = ERP.get('hr.holidays', []);
@@ -255,6 +265,7 @@
   $('#denoms').innerHTML = DENOMS.map((d) => '<label>₱' + d + ' × <input type="number" min="0" data-d="' + d + '" value="0"></label>').join('') +
     '<label>Coins below ₱1 (₱) <input type="number" min="0" step="0.01" data-d="cents" value="0"></label>';
   // COUNTED = add up every box: (number of pieces x bill value) + loose coins.
+  // ======== KEY 14: COUNTED CASH = pieces x bill value + loose coins ========
   const counted = () => r2($$('#denoms input').reduce((t, i) => t + (i.dataset.d === 'cents' ? Number(i.value) : Number(i.value) * Number(i.dataset.d)), 0));
   // EXPECTED = what SHOULD be in the drawer = cash float (e.g. ₱3,000) + that shift's CASH sales.
   // GCash, Maya and card sales are not counted because that money never goes into the drawer.
@@ -262,6 +273,7 @@
   const expected = (date, shift) => FinancePnL.expectedCash(ERP.get('sales.transactions', []), date, shift, settings().cashFloat, ERP.shiftDate);
   // Live result boxes under the form: Expected | Counted | Over / short.
   // Over / short = Counted - Expected. If it is bigger than the tolerance (e.g. ₱50), it turns red.
+  // ======== KEY 15: OVER / SHORT = counted - expected; red if more than ₱50 either way ========
   function renderCashResult() {
     const exp = expected(cashForm.date.value, cashForm.shift.value), c = counted(), v = r2(c - exp);
     const tol = settings().varianceTolerance || 0;
@@ -410,7 +422,14 @@
     const by = {};
     list.forEach((e) => { by[e.category] = (by[e.category] || 0) + Number(e.amount); });
     const max = Math.max.apply(null, Object.values(by).concat([1]));
-    $('#exp-cats').innerHTML = Object.keys(by).sort((a, b) => by[b] - by[a]).map((k) => '<div class="hbar" style="grid-template-columns:150px 1fr 90px"><span class="lbl">' + esc(k) + '</span><span class="bar"><i style="width:' + (by[k] / max * 100) + '%;background:var(--red)"></i></span><span class="val">' + peso(by[k]) + '</span></div>').join('') || '<p class="muted">Nothing yet.</p>';
+    // 1292026 - CHANGED: "By category" is now a VERTICAL bar graph (columns), not horizontal bars.
+    //   Column height = this category's total / the biggest category x 85%
+    //   (85, not 100, leaves room for the amount label on top of the tallest column).
+    //   Example: Rent ₱25,000 / Electricity ₱33,920 = 74% as tall as the Electricity column.
+    // 1292026 - short(): makes amounts fit on top of a column, e.g. 33920 -> '₱33.9k'.
+    //   Hover a column to see the exact amount (the title="..." part).
+    const short = (v) => (v >= 1000 ? '₱' + (v / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : peso(v));
+    $('#exp-cats').innerHTML = Object.keys(by).sort((a, b) => by[b] - by[a]).map((k) => '<div class="vbar" title="' + esc(k) + ': ' + peso(by[k]) + '"><span class="col"><span class="val">' + short(by[k]) + '</span><i style="height:' + (by[k] / max * 85) + '%"></i></span><span class="lbl">' + esc(k) + '</span></div>').join('') || '<p class="muted">Nothing yet.</p>';
   }
   $('#exp-month').addEventListener('change', renderExpenses);
   // Edit / Delete buttons in the list. Delete asks first.
@@ -435,6 +454,8 @@
   // Supplier payables (money we owe suppliers).
   // Every delivery recorded in Procurement (procurement.receipts) is a bill.
   // A bill is UNPAID until Finance saves a payment for that receipt.
+  // ======== KEY 17: UNPAID SUPPLIER BILLS = Procurement deliveries with no payment yet ========
+  //          (the "Days" column = days since delivery, worked out in renderPayables below)
   function unpaid() {
     const paid = ERP.get(K.pay, []).map((p) => p.receiptId);
     return ERP.get('procurement.receipts', []).filter((r) => !paid.includes(r.id));
@@ -485,6 +506,7 @@
       const rows = [];
       for (; mon <= today; mon = ERP.addDays(mon, 7)) {
         const sun = ERP.addDays(mon, 6), to = sun < today ? sun : today;
+        // ======== KEY 18: WEEKLY LABOR % OF SALES = (wages + employer share) / net sales ========
         const lab = laborCost(mon, to), emp = r2(lab * (settings().employerContribPct || 0) / 100);
         const sales = SalesPOS.summarize(ERP.get('sales.transactions', []).filter((t) => t.date >= mon && t.date <= to)).net;
         rows.push('<tr><td>' + mon + ' to ' + to + '</td><td class="num">' + peso(lab) + '</td><td class="num">' + peso(emp) + '</td><td class="num"><strong>' + peso(lab + emp) + '</strong></td><td class="num">' + peso(sales) + '</td><td class="num">' + (sales ? Math.round((lab + emp) / sales * 1000) / 10 + '%' : '—') + '</td></tr>');
